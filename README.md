@@ -8,20 +8,20 @@ The **Arrival** demo reads [the same timeline file](shared/arrival.motion.json) 
 
 | Platform | Run Arrival | Library usage |
 | --- | --- | --- |
-| iOS | Open [MotionDemo.xcodeproj](Demo/MotionDemo.xcodeproj) in Xcode 16+, run the **MotionDemo** scheme, and select **Arrival**. | Use `MotionDocument` with the SwiftUI or UIKit player. |
+| iOS | Open [MotionDemo.xcodeproj](Demo/MotionDemo.xcodeproj) in Xcode 16+, run the **MotionDemo** scheme, and select **Arrival**. | Decode a `MotionDocument` and play its timeline. |
 | Android | Open [android](android) as a Gradle project in Android Studio and run the demo module. | See [Android](android/README.md). |
 | React | In [web](web), run `npm ci` and `npm run dev`. | See [React](web/README.md). |
 
-Bundle the JSON with your app and decode it before starting playback on iOS. Use the track strings with `.motionTarget(_:player:)` for SwiftUI and `MotionPlayer.bind(_:to:)` for UIKit. A single player can bind both kinds of target.
+Bundle the JSON with your app and decode it before starting playback on iOS. Connect its track IDs with `.motionTarget(_:timeline:)` for SwiftUI or `timeline.bind(_:to:)` for UIKit.
 
 ```swift
-let player = MotionPlayer<String>()
 let document = try MotionDocument(contentsOf: timelineURL)
-// Connect the views for the document's target IDs before calling play.
-try player.play(document)
+let timeline = document.timeline(reduceMotion: UIAccessibility.isReduceMotionEnabled)
+// Connect the views for the document's target IDs.
+try timeline.play()
 ```
 
-Document playback reads the system Reduce Motion setting unless you pass an explicit value. A SwiftUI view can pass its local `accessibilityReduceMotion` environment value.
+A SwiftUI view can pass its local `accessibilityReduceMotion` environment value when selecting the document's timeline.
 
 The runtimes use seconds, radians, and logical display units. Shared tests compare sampled properties across platforms. The view layout, fonts, and accessibility settings come from each host app.
 
@@ -84,7 +84,16 @@ After `import Motion`, use type names directly, such as `MotionPlayer` or `Motio
 
 ## UIKit
 
-Keep a player on the main actor and bind each view after you create it. The player holds weak references, so your view hierarchy remains responsible for their lifetime.
+Pass a UIKit view directly to a standalone track. Motion holds view bindings weakly.
+
+```swift
+try Track(view: iconView, playCount: 2) {
+    Motion(easing: .easeOut, duration: 0.18).translateY(to: -18)
+    Motion(duration: 0.32).translateY(to: 0)
+}.play()
+```
+
+A timeline accepts tracks whose targets are UIKit views. For a timeline with stable IDs, bind the views before playing it.
 
 ```swift
 import Motion
@@ -92,22 +101,22 @@ import UIKit
 
 @MainActor
 final class EntrancePlayback {
-    private let player = MotionPlayer<Part>()
+    private let timeline = entrance()
 
     func connect(icon: UIView, caption: UIView) throws {
-        try player.bind(icon, to: .icon)
-        try player.bind(caption, to: .caption)
+        try timeline.bind(icon, to: .icon)
+        try timeline.bind(caption, to: .caption)
     }
 
     func play() throws {
-        try entrance().play(on: player)
+        try timeline.play()
     }
 }
 ```
 
 ## SwiftUI
 
-Keep a player in `@StateObject` and attach `.motionTarget` to the views that should move. Start playback after the targets appear. The modifier composites the content and animated background into the view bounds before applying the projection.
+Keep the timeline in `@State` so its bindings and playhead survive body updates. Start playback after the targets appear. For a standalone track, attach `.motionTarget(track)` to its view.
 
 ```swift
 import Motion
@@ -115,29 +124,33 @@ import SwiftUI
 
 @MainActor
 struct EntranceView: View {
-    @StateObject private var player = MotionPlayer<Part>()
+    @State private var timeline = entrance()
     @State private var errorMessage: String?
 
     var body: some View {
         VStack {
             Image(systemName: "sparkle")
-                .motionTarget(.icon, player: player)
+                .motionTarget(.icon, timeline: timeline)
             Text("Welcome")
-                .motionTarget(.caption, player: player)
+                .motionTarget(.caption, timeline: timeline)
 
-            Button("Play entrance") {
-                player.cancel()
-                do {
-                    try player.play(entrance())
-                    errorMessage = nil
-                } catch {
-                    errorMessage = error.localizedDescription
-                }
-            }
+            Button("Play") { perform { try timeline.play() } }
+            Button("Pause") { timeline.pause() }
+            Button("Seek to 0.25 seconds") { perform { try timeline.seek(0.25) } }
+            Button("Play backward") { perform { try timeline.backward.play() } }
 
             if let errorMessage {
                 Text(errorMessage)
             }
+        }
+    }
+
+    private func perform(_ action: () throws -> Void) {
+        do {
+            try action()
+            errorMessage = nil
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 }
@@ -145,23 +158,23 @@ struct EntranceView: View {
 
 ## Mix SwiftUI and UIKit
 
-Use the same `MotionPlayer<Part>` when attaching the SwiftUI caption and registering a UIKit icon, including an icon hosted in a representable. Register the UIKit view during setup and call `player.unbind(.icon)` when it is dismantled. Play the timeline after the SwiftUI caption appears and the UIKit view is registered.
+Use the same `Timeline<Part>` when attaching the SwiftUI caption and registering a UIKit icon, including an icon hosted in a representable. Register the UIKit view during setup and call `timeline.unbind(.icon)` when it is dismantled. Play the timeline after both targets are connected.
 
 ```swift
 // Apply this modifier to the SwiftUI caption.
-Text("Welcome").motionTarget(Part.caption, player: player)
+Text("Welcome").motionTarget(Part.caption, timeline: timeline)
 
 // In the UIKit view's setup and teardown, respectively.
-try player.bind(iconView, to: .icon)
-player.unbind(.icon)
+try timeline.bind(iconView, to: .icon)
+timeline.unbind(.icon)
 ```
-
-To migrate existing code, change the player type from `SwiftUIMotionPlayer` or `UIKitMotionPlayer` to `MotionPlayer`. The legacy type names are still available.
 
 ## Playback
 
-- A player runs one timeline at a time. `play` throws for an active run, unavailable targets, invalid values, or overlapping writes to the same property on the same target. Adjacent writes and concurrent writes to different properties are allowed.
-- Use `repeating: .count(3)` for three total iterations or `repeating: .forever` until you call `cancel()`. Iterations restart from the run's captured pose. A finite run applies its final pose. Cancellation and target loss leave the last applied pose on the remaining targets. The optional completion receives `.finished`, `.cancelled`, or `.targetLost`.
+- `play()` starts or resumes from the current position. `pause()` holds the last rendered frame. `seek(seconds)` applies a frame immediately, clamps to `0...duration()`, and preserves the running or paused state. Use `currentTime` and `isPlaying` to read the playhead.
+- `backward.play()` traverses the same frames toward time zero. Use `forward.play()` to switch direction explicitly. Forward playback at the end restarts at zero, and backward playback at zero starts at the end.
+- Copies of a track or timeline share their target bindings and playhead. Construct a new declaration for independent playback. When grouping declarations, register SwiftUI views with the parent timeline or pass UIKit views directly to the tracks.
+- Cancellation and target loss leave the last rendered frame on the remaining targets. The optional completion receives `.finished`, `.cancelled`, or `.targetLost`. `MotionPlayer` and `play(on:)` remain available for existing callers that manage bindings separately.
 - Transforms rotate about the view's center, then scale, translate, and project using an 800-point perspective. Geometry parity applies to the projected plane of the view.
 
 ## Tests

@@ -25,6 +25,8 @@ public class MotionPlayer<ID: Hashable>: ObservableObject {
     }
 
     public var isRunning: Bool { session.isRunning }
+    var isPrepared: Bool { session.isPrepared }
+    var currentTime: Double { session.currentTime }
 
     /// Registers a UIKit view weakly. All targets share the same ID namespace at playback.
     public func bind(_ view: UIView, to id: ID) throws {
@@ -52,10 +54,33 @@ public class MotionPlayer<ID: Hashable>: ObservableObject {
         repeating: MotionRepeat = .once,
         completion: (@MainActor (MotionOutcome) -> Void)? = nil
     ) throws {
+        try configure(timeline, repeating: repeating, prepareOnly: false, completion: completion)
+    }
+
+    func prepare(_ timeline: Timeline<ID>, completion: @escaping @MainActor (MotionOutcome) -> Void) throws {
+        try configure(timeline, repeating: .once, prepareOnly: true, completion: completion)
+    }
+
+    func resume(_ direction: MotionDirection) throws { try session.resume(direction) }
+    func pause() { session.pause() }
+    func seek(_ seconds: Double) throws { try session.seek(seconds) }
+
+    func bindIfNeeded(_ view: UIView, to id: ID) throws {
+        if liveRegistrations(for: id).contains(where: { $0.uiKit?.view === view }) { return }
+        try bind(view, to: id)
+    }
+
+    private func configure(
+        _ timeline: Timeline<ID>,
+        repeating: MotionRepeat,
+        prepareOnly: Bool,
+        completion: (@MainActor (MotionOutcome) -> Void)?
+    ) throws {
         let targets = RunTargets()
         try session.play(
             timeline,
             repeating: repeating,
+            prepareOnly: prepareOnly,
             captureBaseline: { id, channels in
                 guard let registration = uniqueRegistration(for: id), let target = registration.resolve() else {
                     return nil
@@ -77,7 +102,9 @@ public class MotionPlayer<ID: Hashable>: ObservableObject {
                 self?.apply(frames, to: targets)
             },
             completion: { [weak self] outcome in
-                if self?.activeTargets === targets { self?.activeTargets = nil }
+                if self?.activeTargets === targets, !prepareOnly || outcome != .finished {
+                    self?.activeTargets = nil
+                }
                 completion?(outcome)
             }
         )
@@ -86,6 +113,7 @@ public class MotionPlayer<ID: Hashable>: ObservableObject {
     /// Stops playback and leaves the last sampled pose in place.
     public func cancel() {
         session.cancel()
+        if !session.isPrepared { activeTargets = nil }
     }
 
     func register(_ target: SwiftUIMotionTargetState<ID>, for id: ID, token: UUID) {
@@ -102,6 +130,7 @@ public class MotionPlayer<ID: Hashable>: ObservableObject {
     func checkBinding(for id: ID) {
         if let captured = activeTargets?.bindings[id], uniqueRegistration(for: id) !== captured {
             session.targetLost()
+            if !session.isPrepared { activeTargets = nil }
         }
     }
 

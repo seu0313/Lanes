@@ -14,6 +14,10 @@ public struct Timeline<ID: Hashable> {
     }
 
     let content: Content
+    #if os(iOS)
+    var playbackState = TimelinePlaybackState<ID>()
+    var direction = MotionDirection.forward
+    #endif
 
     public init(playback: TimelinePlayback = .serial, @TimelineBuilder<ID> _ content: () -> [Timeline]) {
         self.content = .group(playback, content())
@@ -47,6 +51,11 @@ public struct Track<ID: Hashable> {
     let target: ID
     let playCount: Int
     let motions: [Motion]
+    #if os(iOS)
+    var playbackState = TimelinePlaybackState<ID>()
+    var direction = MotionDirection.forward
+    var nativeTarget: WeakMotionView?
+    #endif
 
     /// `playCount` is the total number of plays, including the first.
     public init(target: ID, playCount: Int = 1, @MotionBuilder _ content: () -> [Motion]) {
@@ -54,6 +63,9 @@ public struct Track<ID: Hashable> {
         self.playCount = playCount
         motions = content()
     }
+
+    /// The duration in seconds, including all iterations.
+    public func duration() throws -> Double { try Timeline(content: .track(self)).duration() }
 }
 
 public typealias MotionTimeline<ID: Hashable> = Timeline<ID>

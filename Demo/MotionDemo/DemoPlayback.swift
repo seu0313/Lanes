@@ -16,11 +16,12 @@ final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
         case error(String)
     }
 
-    @Published private(set) var player = MotionPlayer<ID>()
+    @Published private(set) var timeline = Timeline<ID> {}
     @Published private(set) var status: Status = .ready
+    private(set) var targetIdentity = UUID()
     private var activeRun: UUID?
 
-    func start(_ timeline: Timeline<ID>) throws {
+    func start() throws {
         guard activeRun == nil else { throw MotionError.busy }
         let run = UUID()
         activeRun = run
@@ -39,7 +40,7 @@ final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
         }
 
         do {
-            try timeline.play(on: player, completion: completion)
+            try timeline.play(completion: completion)
         } catch {
             activeRun = nil
             throw error
@@ -52,13 +53,14 @@ final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
     }
 
     func cancel() {
-        player.cancel()
+        timeline.cancel()
     }
 
-    func reset() {
+    func reset(to timeline: Timeline<ID>) {
         activeRun = nil
         cancel()
-        player = MotionPlayer()
+        targetIdentity = UUID()
+        self.timeline = timeline
         status = .ready
     }
 }

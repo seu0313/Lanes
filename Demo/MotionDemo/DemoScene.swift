@@ -14,7 +14,8 @@ struct DemoSceneContext<ID: Hashable & Sendable> {
     let viewport: DemoViewport
     let reduceMotion: Bool
     let renderer: DemoRenderer
-    let player: MotionPlayer<ID>
+    let timeline: Timeline<ID>
+    let targetIdentity: UUID
     let status: DemoPlayback<ID>.Status
     let replay: @MainActor () -> Void
 
@@ -33,8 +34,8 @@ struct DemoSceneContext<ID: Hashable & Sendable> {
         @ViewBuilder content: () -> Content
     ) -> some View {
         content()
-            .demoAnimatedTarget(id, using: renderer, player: player)
-            .id(ObjectIdentifier(player))
+            .demoAnimatedTarget(id, using: renderer, timeline: timeline)
+            .id(targetIdentity)
             .opacity(initiallyHidden && !hasSamples ? 0 : 1)
             .accessibilityHidden(initiallyHidden && !finished)
     }
@@ -93,7 +94,8 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
 
             content(DemoSceneContext(
                 viewport: viewport, reduceMotion: reduceMotion, renderer: renderer,
-                player: playback.player, status: status, replay: restart
+                timeline: playback.timeline, targetIdentity: playback.targetIdentity,
+                status: status, replay: restart
             ))
             .frame(width: geometry.size.width, height: geometry.size.height)
             .transaction { transaction in
@@ -201,8 +203,8 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
     private func run(_ request: RunRequest) async {
         guard !Task.isCancelled, request.viewport.width > 0, request.viewport.height > 0 else { return }
         activeRequest = nil
-        playback.reset()
         let sequence = timeline(request.viewport, request.reduceMotion)
+        playback.reset(to: sequence)
 
         // Give both renderers a chance to register the targets after reset.
         for attempt in 0..<24 {
@@ -210,7 +212,7 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
                 await Task.yield()
                 try Task.checkCancellation()
                 guard canStart else { return }
-                try playback.start(sequence)
+                try playback.start()
                 activeRequest = request
                 return
             } catch is CancellationError {

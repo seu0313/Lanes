@@ -8,13 +8,13 @@ extension View {
     func demoAnimatedTarget<ID: Hashable & Sendable>(
         _ id: ID,
         using renderer: DemoRenderer,
-        player: MotionPlayer<ID>
+        timeline: Timeline<ID>
     ) -> some View {
         switch renderer {
         case .swiftUI:
-            motionTarget(id, player: player)
+            motionTarget(id, timeline: timeline)
         case .uiKit:
-            UIKitInterfaceTarget(id: id, player: player, content: self)
+            UIKitInterfaceTarget(id: id, timeline: timeline, content: self)
         }
     }
 }
@@ -22,11 +22,11 @@ extension View {
 @MainActor
 private struct UIKitInterfaceTarget<ID: Hashable & Sendable, Content: View>: UIViewControllerRepresentable {
     let id: ID
-    let player: MotionPlayer<ID>
+    let timeline: Timeline<ID>
     let content: Content
 
     func makeUIViewController(context: Context) -> HostedMotionTarget<ID, Content> {
-        HostedMotionTarget(id: id, player: player, content: content)
+        HostedMotionTarget(id: id, timeline: timeline, content: content)
     }
 
     func updateUIViewController(_ controller: HostedMotionTarget<ID, Content>, context: Context) {
@@ -48,12 +48,12 @@ private struct UIKitInterfaceTarget<ID: Hashable & Sendable, Content: View>: UIV
 private final class HostedMotionTarget<ID: Hashable & Sendable, Content: View>: UIViewController {
     let host: UIHostingController<Content>
     private let id: ID
-    private let player: MotionPlayer<ID>
+    private let timeline: Timeline<ID>
     private var isBound = false
 
-    init(id: ID, player: MotionPlayer<ID>, content: Content) {
+    init(id: ID, timeline: Timeline<ID>, content: Content) {
         self.id = id
-        self.player = player
+        self.timeline = timeline
         host = UIHostingController(rootView: content)
         super.init(nibName: nil, bundle: nil)
     }
@@ -87,12 +87,12 @@ private final class HostedMotionTarget<ID: Hashable & Sendable, Content: View>: 
         ])
         host.didMove(toParent: self)
 
-        isBound = (try? player.bind(target, to: id)) != nil
+        isBound = (try? timeline.bind(target, to: id)) != nil
     }
 
     func unbind() {
         guard isBound else { return }
         isBound = false
-        player.unbind(id)
+        timeline.unbind(id)
     }
 }

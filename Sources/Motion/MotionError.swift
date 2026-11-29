@@ -1,6 +1,6 @@
 import Foundation
 
-/// Validation and playback errors thrown before a run starts.
+/// Validation and playback errors.
 public enum MotionError: LocalizedError, Equatable, Sendable {
     case invalidStepDuration(id: String, duration: Double)
     case invalidStaggerDelay(Double)
@@ -12,6 +12,7 @@ public enum MotionError: LocalizedError, Equatable, Sendable {
     case invalidRepeatCount(Int)
     case missingTarget(id: String)
     case invalidClockTime
+    case invalidSeekTime
     case busy
 
     public var errorDescription: String? {
@@ -36,6 +37,8 @@ public enum MotionError: LocalizedError, Equatable, Sendable {
             "Motion target \(id) is unavailable."
         case .invalidClockTime:
             "Motion clock returned a nonfinite start time."
+        case .invalidSeekTime:
+            "Motion seek time must be finite."
         case .busy:
             "Motion playback is already running."
         }

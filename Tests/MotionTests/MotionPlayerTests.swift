@@ -6,6 +6,79 @@ import XCTest
 
 final class MotionPlayerTests: XCTestCase {
     @MainActor
+    func testStandaloneTrackAndParentTimelineReuseTheViewWithoutAPlayerArgument() async throws {
+        let view = UIView()
+        var track = Track(view: view) {
+            Motion(easing: .linear, duration: 1).opacity(from: 0, to: 1)
+        }
+        let _: Track<ObjectIdentifier> = track
+        let clock = MixedTestClock()
+        track.playbackState = TimelinePlaybackState(clock: clock)
+        try track.seek(0.25)
+        XCTAssertEqual(view.layer.opacity, 0.25)
+        try track.play()
+        clock.fire(at: 0.25)
+        track.pause()
+        XCTAssertEqual(track.currentTime, 0.5)
+        XCTAssertFalse(track.isPlaying)
+        try track.backward.play()
+        clock.fire(at: 0.5)
+        XCTAssertEqual(view.layer.opacity, 0.25)
+        track.cancel()
+
+        let scene = Timeline { track }
+        try scene.seek(0.75)
+        XCTAssertEqual(view.layer.opacity, 0.75)
+        XCTAssertFalse(scene.isPlaying)
+    }
+
+    @MainActor
+    func testTimelineCanSeekBothKindsAndLosesAPausedBinding() async throws {
+        var scene = Timeline {
+            Track(target: "card") { Motion(easing: .linear, duration: 1).opacity(from: 0, to: 1) }
+            Track(target: "title") { Motion(easing: .linear, duration: 1).translateY(to: 24) }
+        }
+        let clock = MixedTestClock()
+        scene.playbackState = TimelinePlaybackState(clock: clock)
+        let view = UIView()
+        let title = SwiftUIMotionTargetState<String>()
+        try scene.bind(view, to: "card")
+        title.appear(id: "title", player: scene.playbackState.player)
+        var outcomes: [MotionOutcome] = []
+        try scene.backward.play { outcomes.append($0) }
+        clock.fire(at: 0.5)
+        XCTAssertEqual(title.pose.translateY, 12)
+        scene.pause()
+        try scene.seek(0.75)
+        XCTAssertEqual(view.layer.opacity, 0.75)
+        XCTAssertEqual(title.pose.translateY, 0)
+        title.disappear()
+        XCTAssertEqual(outcomes, [.targetLost])
+        XCTAssertThrowsError(try scene.play()) {
+            XCTAssertEqual($0 as? MotionError, .missingTarget(id: "title"))
+        }
+    }
+
+    @MainActor
+    func testTemporaryDirectTrackIsRetainedOnlyUntilPlaybackFinishes() async throws {
+        let view = UIView()
+        let clock = MixedTestClock()
+        weak var playback: TimelinePlaybackState<ObjectIdentifier>?
+
+        do {
+            var track = Track(view: view) { Motion(duration: 1).opacity(to: 0.5) }
+            track.playbackState = TimelinePlaybackState(clock: clock)
+            playback = track.playbackState
+            try track.play()
+        }
+
+        XCTAssertNotNil(playback)
+        clock.fire(at: 1)
+        XCTAssertEqual(view.layer.opacity, 0.5)
+        XCTAssertNil(playback)
+    }
+
+    @MainActor
     func testMixedTargetsShareTheSerialTimelineAndRepeatBoundary() async throws {
         let clock = MixedTestClock()
         let player = MotionPlayer<String>(clock: clock)

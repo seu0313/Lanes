@@ -251,6 +251,135 @@ final class MotionPlaybackTests: XCTestCase {
         XCTAssertEqual(clock.stopCount, 1)
     }
 
+    @MainActor
+    func testDirectPauseResumeAndReverseReuseOneBaseline() async throws {
+        let clock = TestClock(time: 100)
+        let session = MotionPlaybackSession<Int>(clock: clock)
+        var captureCount = 0
+        var samples: [Double] = []
+        var outcomes: [MotionOutcome] = []
+        try session.play(
+            move(to: 10), prepareOnly: true,
+            captureBaseline: { _, _ in
+                captureCount += 1
+                return MotionPose(translateY: 2)
+            },
+            isTargetAvailable: { _ in true },
+            applyFrame: { if let frame = $0[1] { samples.append(frame.pose.translateY) } },
+            completion: { outcomes.append($0) }
+        )
+        XCTAssertEqual(clock.readCount, 0)
+        try session.seek(0.25)
+        XCTAssertEqual(samples, [4])
+        XCTAssertFalse(session.isRunning)
+
+        try session.resume(.forward)
+        clock.fire(at: 100.25)
+        XCTAssertEqual(samples.last, 6)
+        let stale = try XCTUnwrap(clock.handler)
+        session.pause()
+        XCTAssertFalse(session.isRunning)
+        XCTAssertEqual(session.currentTime, 0.5)
+        XCTAssertEqual(outcomes, [])
+
+        clock.time = 200
+        try session.resume(.backward)
+        stale(100.75)
+        XCTAssertEqual(samples.last, 6)
+        clock.fire(at: 200.25)
+        XCTAssertEqual(samples.last, 4)
+        let staleReverse = try XCTUnwrap(clock.handler)
+        clock.time = 201
+        try session.resume(.forward)
+        staleReverse(200.75)
+        XCTAssertEqual(samples.last, 4)
+        clock.fire(at: 201.25)
+        XCTAssertEqual(samples.last, 6)
+        clock.time = 202
+        try session.resume(.backward)
+        clock.fire(at: 202.5)
+        XCTAssertEqual(samples.last, 2)
+        XCTAssertEqual(session.currentTime, 0)
+        XCTAssertEqual(outcomes, [.finished])
+        XCTAssertEqual(captureCount, 1)
+
+        clock.time = 300
+        try session.resume(.backward)
+        XCTAssertEqual(samples.last, 10)
+        clock.fire(at: 301)
+        XCTAssertEqual(samples.last, 2)
+        XCTAssertEqual(outcomes, [.finished, .finished])
+        XCTAssertEqual(captureCount, 1)
+    }
+
+    @MainActor
+    func testDirectSeekDuringPlaybackReanchorsAndClamps() async throws {
+        let clock = TestClock()
+        let session = MotionPlaybackSession<Int>(clock: clock)
+        var samples: [Double] = []
+        var outcomes: [MotionOutcome] = []
+        try session.play(
+            move(to: 8), prepareOnly: true,
+            captureBaseline: { _, _ in MotionPose() }, isTargetAvailable: { _ in true },
+            applyFrame: { if let frame = $0[1] { samples.append(frame.pose.translateY) } },
+            completion: { outcomes.append($0) }
+        )
+        try session.resume(.forward)
+        clock.fire(at: 0.25)
+        let stale = try XCTUnwrap(clock.handler)
+        XCTAssertThrowsError(try session.seek(.nan)) {
+            XCTAssertEqual($0 as? MotionError, .invalidSeekTime)
+        }
+        clock.time = 10
+        try session.seek(0.5)
+        stale(1)
+        XCTAssertTrue(session.isRunning)
+        XCTAssertEqual(samples.last, 4)
+        clock.fire(at: 10.25)
+        XCTAssertEqual(samples.last, 6)
+        clock.fire(at: 10.5)
+        XCTAssertEqual(samples.last, 8)
+        XCTAssertFalse(session.isRunning)
+        XCTAssertEqual(outcomes, [.finished])
+
+        try session.seek(-10)
+        XCTAssertEqual(samples.last, 0)
+        try session.seek(10)
+        XCTAssertEqual(samples.last, 8)
+        XCTAssertEqual(outcomes, [.finished])
+    }
+
+    @MainActor
+    func testBackwardSamplesNestedTimelineAndEveryTrackIteration() async throws {
+        let clock = TestClock()
+        let session = MotionPlaybackSession<Int>(clock: clock)
+        let timeline = Timeline(playback: .serial) {
+            Track(target: 1, playCount: 2) {
+                Motion(easing: .easeIn, duration: 1).translateY(from: 0, to: 10)
+            }
+            Timeline(playback: .stagger(delay: 0.25)) {
+                Track(target: 1) { Motion(easing: .linear, duration: 1).opacity(to: 0.5) }
+                Track(target: 2) { Motion(easing: .linear, duration: 0.5).translateX(to: 20) }
+            }
+        }
+        let schedule = try MotionSchedule(timeline)
+        let sampler = try schedule.resolve { _, _ in MotionPose() }
+        var frame: [Int: MotionFrame] = [:]
+        var outcomes: [MotionOutcome] = []
+        try session.play(
+            timeline, prepareOnly: true,
+            captureBaseline: { _, _ in MotionPose() }, isTargetAvailable: { _ in true },
+            applyFrame: { frame = $0 }, completion: { outcomes.append($0) }
+        )
+        try session.resume(.backward)
+        XCTAssertEqual(frame, sampler.frame(at: 3))
+        for time in [0.5, 0.75, 1.5, 2.0, 2.5, 3.0] {
+            clock.fire(at: time)
+            XCTAssertEqual(frame, sampler.frame(at: 3 - time))
+        }
+        XCTAssertEqual(outcomes, [.finished])
+    }
+
     private func move(to end: Double, duration: Double = 1) -> MotionTimeline<Int> {
         MotionTimeline<Int> {
             MotionNode.track(1) { MotionStep(duration: duration) { .translateY(to: end) } }

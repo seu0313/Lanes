@@ -42,6 +42,11 @@ protocol MotionClock: AnyObject {
     func stop()
 }
 
+enum MotionDirection: Equatable {
+    case forward
+    case backward
+}
+
 @MainActor
 final class MotionPlaybackSession<ID: Hashable> {
     private let clock: any MotionClock
@@ -49,19 +54,19 @@ final class MotionPlaybackSession<ID: Hashable> {
     private var isPreparing = false
     private var isStopping = false
 
-    var isRunning: Bool { run != nil }
+    var isRunning: Bool { run?.flight != nil }
+    var isPrepared: Bool { run != nil }
+    var currentTime: Double { run?.position ?? 0 }
 
     init(clock: any MotionClock) {
         self.clock = clock
     }
 
-    /// Captures each affected target's pose and supplies its animated channels before reading the clock.
-    /// Preflight failures throw. Timelines with no affected channels finish without reading the clock.
-    /// Frames are delivered as a batch. Report a loss discovered while applying via `targetLost()`.
-    /// The initial frame and completion for a timeline with no effects are delivered synchronously.
+    /// Prepares the targets and their baselines. Direct playback can schedule its first frame later.
     func play(
         _ timeline: Timeline<ID>,
         repeating: MotionRepeat = .once,
+        prepareOnly: Bool = false,
         captureBaseline: @MainActor (ID, Set<MotionChannel>) throws -> MotionPose?,
         isTargetAvailable: @escaping @MainActor (ID) -> Bool,
         applyFrame: @escaping @MainActor ([ID: MotionFrame]) -> Void,
@@ -70,6 +75,7 @@ final class MotionPlaybackSession<ID: Hashable> {
         guard run == nil, !isPreparing, !isStopping else { throw MotionError.busy }
 
         let nextRun: Run?
+        let time: Double?
         do {
             isPreparing = true
             defer { isPreparing = false }
@@ -78,17 +84,17 @@ final class MotionPlaybackSession<ID: Hashable> {
             let totalDuration = try repeating.totalDuration(for: schedule.duration)
             if schedule.targetIDs.isEmpty {
                 nextRun = nil
+                time = nil
             } else {
                 let sampler = try schedule.resolve { try captureBaseline($0, $1) }
                 if let unavailable = schedule.targetIDs.first(where: { !isTargetAvailable($0) }) {
                     throw MotionError.missingTarget(id: String(describing: unavailable))
                 }
-                let start = clock.now
-                guard start.isFinite else { throw MotionError.invalidClockTime }
+                time = try prepareOnly ? nil : clockTime()
                 nextRun = Run(
-                    start: start,
                     duration: schedule.duration,
                     totalDuration: totalDuration,
+                    retainsPosition: prepareOnly,
                     targetIDs: schedule.targetIDs,
                     sampler: sampler,
                     isTargetAvailable: isTargetAvailable,
@@ -99,18 +105,48 @@ final class MotionPlaybackSession<ID: Hashable> {
         }
 
         guard let nextRun else {
-            completion(.finished)
+            if !prepareOnly { completion(.finished) }
             return
         }
 
         run = nextRun
-        nextRun.applyFrame(nextRun.sampler.frame(at: 0))
-        guard run === nextRun else { return }
+        if let time { begin(nextRun, direction: .forward, time: time) }
+    }
 
-        nextRun.clockStarted = true
-        clock.start { [weak self, weak nextRun] time in
-            guard let nextRun else { return }
-            self?.tick(time, run: nextRun)
+    func resume(_ direction: MotionDirection) throws {
+        guard !isPreparing, !isStopping else { throw MotionError.busy }
+        guard let run, run.retainsPosition, run.flight?.direction != direction else { return }
+        let flight = run.flight
+        let time = try clockTime()
+        guard self.run === run, run.flight === flight else { return }
+
+        switch direction {
+        case .forward:
+            if run.position == run.duration { run.position = 0 }
+        case .backward:
+            if run.position == 0 { run.position = run.duration }
+        }
+        begin(run, direction: direction, time: time)
+    }
+
+    /// Freezes the last applied frame and keeps the run's captured baselines.
+    func pause() {
+        if let run, run.retainsPosition { stopClock(for: run) }
+    }
+
+    func seek(_ seconds: Double) throws {
+        guard seconds.isFinite else { throw MotionError.invalidSeekTime }
+        guard !isPreparing, !isStopping else { throw MotionError.busy }
+        guard let run, run.retainsPosition else { return }
+        let position = min(run.duration, max(0, seconds))
+        if let flight = run.flight {
+            let time = try clockTime()
+            guard self.run === run, run.flight === flight else { return }
+            run.position = position
+            begin(run, direction: flight.direction, time: time)
+        } else if targetsAreAvailable(for: run) {
+            run.position = position
+            run.applyFrame(run.sampler.frame(at: position))
         }
     }
 
@@ -122,65 +158,125 @@ final class MotionPlaybackSession<ID: Hashable> {
         if let run { finish(run, outcome: .targetLost) }
     }
 
-    private func tick(_ time: Double, run: Run) {
-        guard self.run === run, !run.isTicking, time.isFinite else { return }
-        run.isTicking = true
-        defer { run.isTicking = false }
-
-        for id in run.targetIDs {
-            let available = run.isTargetAvailable(id)
-            guard self.run === run else { return }
-            if !available {
-                finish(run, outcome: .targetLost)
-                return
-            }
-        }
-
-        let elapsed = min(Double.greatestFiniteMagnitude, max(run.lastElapsed, time - run.start))
-        run.lastElapsed = elapsed
-        let finished = run.totalDuration.map { elapsed >= $0 } ?? false
-        let local = finished ? run.duration : motionTimeWithinIteration(elapsed, duration: run.duration)
-        run.applyFrame(run.sampler.frame(at: local))
-        if finished { finish(run, outcome: .finished) }
+    private func clockTime() throws -> Double {
+        let time = clock.now
+        guard time.isFinite else { throw MotionError.invalidClockTime }
+        return time
     }
 
-    private func finish(_ run: Run, outcome: MotionOutcome) {
-        guard self.run === run else { return }
-        self.run = nil
-        if run.clockStarted {
+    private func begin(_ run: Run, direction: MotionDirection, time: Double) {
+        stopClock(for: run)
+        let flight = Flight(direction: direction, start: time, position: run.position)
+        run.flight = flight
+        run.hasStarted = true
+        if run.retainsPosition && !targetsAreAvailable(for: run) { return }
+        guard self.run === run, run.flight === flight else { return }
+        run.applyFrame(run.sampler.frame(at: run.position))
+        guard self.run === run, run.flight === flight else { return }
+
+        flight.clockStarted = true
+        clock.start { [weak self, weak run, weak flight] time in
+            guard let run, let flight else { return }
+            self?.tick(time, run: run, flight: flight)
+        }
+    }
+
+    private func targetsAreAvailable(for run: Run) -> Bool {
+        for id in run.targetIDs {
+            let available = run.isTargetAvailable(id)
+            guard self.run === run else { return false }
+            if !available {
+                finish(run, outcome: .targetLost)
+                return false
+            }
+        }
+        return true
+    }
+
+    private func tick(_ time: Double, run: Run, flight: Flight) {
+        guard self.run === run, run.flight === flight, !flight.isTicking, time.isFinite else { return }
+        flight.isTicking = true
+        defer { flight.isTicking = false }
+        guard targetsAreAvailable(for: run), run.flight === flight else { return }
+
+        let elapsed = min(Double.greatestFiniteMagnitude, max(flight.lastElapsed, time - flight.start))
+        flight.lastElapsed = elapsed
+        let finished: Bool
+        switch flight.direction {
+        case .forward:
+            let position = min(Double.greatestFiniteMagnitude, flight.position + elapsed)
+            finished = run.totalDuration.map { position >= $0 } ?? false
+            run.position = min(run.totalDuration ?? position, position)
+        case .backward:
+            run.position = max(0, flight.position - elapsed)
+            finished = run.position == 0
+        }
+        let local = run.retainsPosition ? run.position
+            : finished ? run.duration : motionTimeWithinIteration(run.position, duration: run.duration)
+        run.applyFrame(run.sampler.frame(at: local))
+        if finished, run.flight === flight { finish(run, outcome: .finished) }
+    }
+
+    private func stopClock(for run: Run) {
+        let flight = run.flight
+        run.flight = nil
+        if flight?.clockStarted == true {
             isStopping = true
             clock.stop()
             isStopping = false
         }
+    }
+
+    private func finish(_ run: Run, outcome: MotionOutcome) {
+        guard self.run === run else { return }
+        if !run.retainsPosition || outcome != .finished { self.run = nil }
+        stopClock(for: run)
+        guard run.hasStarted else { return }
+        run.hasStarted = false
         run.completion(outcome)
     }
 
-    private final class Run {
+    private final class Flight {
+        let direction: MotionDirection
         let start: Double
+        let position: Double
+        var lastElapsed = 0.0
+        var clockStarted = false
+        var isTicking = false
+
+        init(direction: MotionDirection, start: Double, position: Double) {
+            self.direction = direction
+            self.start = start
+            self.position = position
+        }
+    }
+
+    private final class Run {
         let duration: Double
         let totalDuration: Double?
+        let retainsPosition: Bool
         let targetIDs: [ID]
         let sampler: MotionSampler<ID>
         let isTargetAvailable: @MainActor (ID) -> Bool
         let applyFrame: @MainActor ([ID: MotionFrame]) -> Void
         let completion: @MainActor (MotionOutcome) -> Void
-        var lastElapsed = 0.0
-        var clockStarted = false
-        var isTicking = false
+        var position = 0.0
+        var flight: Flight?
+        var hasStarted = false
 
         init(
-            start: Double,
             duration: Double,
             totalDuration: Double?,
+            retainsPosition: Bool,
             targetIDs: [ID],
             sampler: MotionSampler<ID>,
             isTargetAvailable: @escaping @MainActor (ID) -> Bool,
             applyFrame: @escaping @MainActor ([ID: MotionFrame]) -> Void,
             completion: @escaping @MainActor (MotionOutcome) -> Void
         ) {
-            self.start = start
             self.duration = duration
             self.totalDuration = totalDuration
+            self.retainsPosition = retainsPosition
             self.targetIDs = targetIDs
             self.sampler = sampler
             self.isTargetAvailable = isTargetAvailable
