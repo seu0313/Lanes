@@ -23,7 +23,7 @@ struct DemoSceneContext<ID: Hashable & Sendable> {
 
     var hasSamples: Bool {
         switch status {
-        case .playing, .finished, .cancelled, .targetLost: true
+        case .playing, .paused, .finished, .cancelled, .targetLost: true
         case .ready, .error: false
         }
     }
@@ -52,6 +52,7 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
     @State private var activeRequest: RunRequest?
     @State private var isSceneVisible = false
     @State private var showsDefinition = false
+    @State private var showsPlayback = false
 
     private let scenario: DemoScenario
     private let backdrop: Color
@@ -102,7 +103,7 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
                 transaction.animation = nil
                 transaction.disablesAnimations = true
             }
-            .overlay(alignment: .top) { controls }
+            .overlay(alignment: .top) { controls(status: status) }
             .overlay(alignment: .bottom) {
                 if case .error(let message) = status {
                     Text(message)
@@ -140,7 +141,20 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
         isSceneVisible && scenePhase == .active && !showsDefinition
     }
 
-    private var controls: some View {
+    private func controls(status: DemoPlayback<ID>.Status) -> some View {
+        VStack(spacing: 8) {
+            toolbar
+            if showsPlayback, playback.duration > 0 {
+                playbackControls(status: status)
+                    .disabled(!canStart || status == .ready)
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
+    }
+
+    private var toolbar: some View {
         HStack(spacing: 8) {
             Button {
                 isSceneVisible = false
@@ -154,11 +168,11 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
             Spacer()
 
             Button {
-                restart()
+                showsPlayback.toggle()
             } label: {
-                controlLabel { Image(systemName: "arrow.counterclockwise") }
+                controlLabel { Image(systemName: "slider.horizontal.3") }
             }
-            .accessibilityLabel("Replay")
+            .accessibilityLabel(showsPlayback ? "Hide playback controls" : "Show playback controls")
             .disabled(!canStart)
 
             Button {
@@ -180,9 +194,57 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
             }
             .disabled(!canStart)
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 16)
-        .padding(.top, 6)
+    }
+
+    private func playbackControls(status: DemoPlayback<ID>.Status) -> some View {
+        let duration = playback.duration
+        return TimelineView(.animation(minimumInterval: 0.05, paused: status != .playing)) { _ in
+            VStack(spacing: 6) {
+                HStack(spacing: 12) {
+                    playbackButton("arrow.counterclockwise", label: "Replay", action: restart)
+                    playbackButton("backward.fill", label: "Play backward") { play(backward: true) }
+                    playbackButton("pause.fill", label: "Pause", action: playback.pause)
+                        .disabled(!playback.timeline.isPlaying)
+                    playbackButton("play.fill", label: "Play forward") { play(backward: false) }
+                }
+
+                Slider(
+                    value: Binding(
+                        get: { playback.timeline.currentTime },
+                        set: { playback.seek(to: $0) }
+                    ),
+                    in: 0...duration
+                )
+                .accessibilityLabel("Timeline position")
+
+                Text("\(playback.timeline.currentTime, specifier: "%.2f") / \(duration, specifier: "%.2f") s")
+                    .font(.caption.monospacedDigit())
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(.white)
+            .padding(12)
+            .background(.black.opacity(0.86), in: RoundedRectangle(cornerRadius: 16))
+            .frame(maxWidth: 340)
+        }
+    }
+
+    private func playbackButton(
+        _ symbol: String, label: String, action: @escaping @MainActor () -> Void
+    ) -> some View {
+        Button { action() } label: {
+            Image(systemName: symbol)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 44, height: 44)
+        }
+        .accessibilityLabel(label)
+    }
+
+    private func play(backward: Bool) {
+        do {
+            try playback.start(backward: backward)
+        } catch {
+            playback.report(error)
+        }
     }
 
     private func restart() {

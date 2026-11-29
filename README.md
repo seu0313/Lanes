@@ -27,7 +27,7 @@ The runtimes use seconds, radians, and logical display units. Shared tests compa
 
 ## iOS demo gallery
 
-Use **Replay** to rerun a scene and tap the current renderer name to switch between SwiftUI and UIKit. When iOS Reduce Motion is enabled, each demo uses a short opacity-only sequence. **Definition** shows the source used by the current scene, including the shared JSON in Arrival.
+Open the playback panel with the sliders icon to replay, pause, play in either direction, or scrub to a time. Tap the current renderer name to switch between SwiftUI and UIKit. When iOS Reduce Motion is enabled, each demo uses a short opacity-only sequence. **Definition** shows the source used by the current scene, including the shared JSON in Arrival.
 
 - **Spark Sequence** connects two mascot bounces to a full-screen card expansion and a four-part reveal.
 - **Gate Pass** lifts a compact wallet card and unfolds it into a boarding pass.
