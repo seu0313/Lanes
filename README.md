@@ -6,13 +6,16 @@ Motion is a declarative iOS animation library for UIKit and SwiftUI. Define a ti
 
 Open [Demo/MotionDemo.xcodeproj](Demo/MotionDemo.xcodeproj) in Xcode 16 or newer. Select the **MotionDemo** scheme and an iOS Simulator, then press **Run**. The app uses the local package from this checkout.
 
-Open **App Interfaces → Spark Sequence** for the full-screen choreography. A character bounces twice before its white card expands to cover the display. Four content elements follow at 100 ms intervals. The scene plays when opened. Use the top **Replay** button to see the character entrance again or the adjacent menu to switch renderers. When iOS Reduce Motion is enabled, the same scene uses a short opacity-only timeline.
+The demo opens each scene full screen.
 
-Three other coordinated screens are available under **App Interfaces**. **Inbox Refresh** staggers message arrivals, **Now Playing** brings in artwork and a queue, and **Checkout Confirmation** reveals a success indicator and receipt. The same content runs in both modes. The UIKit mode hosts the content in child views and animates them with `UIKitMotionPlayer`.
+- **Spark Sequence** connects two mascot bounces to a full-screen card expansion and a four-part reveal.
+- **Gate Pass** lifts a compact wallet card and unfolds it into a boarding pass.
+- **Focus Session** lifts the dial and rotates its arc, then sends a pulse through the timer and session details.
+- **Delivery Route** advances a parcel and progress line through the same waypoints before revealing the delivery confirmation.
 
-Use **Timing**, **Effects**, and **Playback** for smaller examples. Each scenario shows what to watch for, the cycle duration, and the playback result. Open **Definition** to view and copy the Swift timeline and its helpers. The demo bundles the file it compiles, so the displayed code follows the implementation.
+Use **Replay** to rerun a scene and the adjacent menu to switch between SwiftUI and UIKit. The same timeline drives both renderers. When iOS Reduce Motion is enabled, the scene uses a short opacity-only sequence.
 
-Use **Once**, **3×**, or **Loop** to change repetition. In **Cancel Mid-Flight**, tap **Cancel** while the tiles move and check that they hold their pose. In **Target Loss**, tap **Remove Center** during playback and check that **Target Lost** appears and the side tiles stop. Use **Reset** to restore the stage and try again.
+Each example has a folder under [Examples](Demo/MotionDemo/Examples) with its own view and timeline files. **Definition** shows and copies the full timeline file that Xcode compiled for that example.
 
 ## Install
 
