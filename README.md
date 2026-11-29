@@ -13,7 +13,7 @@ The demo opens each scene full screen.
 - **Focus Session** lifts the dial and rotates its arc, then sends a pulse through the timer and session details.
 - **Delivery Route** advances a parcel and progress line through the same waypoints before revealing the delivery confirmation.
 
-Use **Replay** to rerun a scene and the adjacent menu to switch between SwiftUI and UIKit. The same timeline drives both renderers. When iOS Reduce Motion is enabled, the scene uses a short opacity-only sequence.
+Use **Replay** to rerun a scene and tap the current renderer name to switch between SwiftUI and UIKit. The same timeline drives both renderers. When iOS Reduce Motion is enabled, the scene uses a short opacity-only sequence.
 
 Each example has a folder under [Examples](Demo/MotionDemo/Examples) with its own view and timeline files. **Definition** shows and copies the full timeline file that Xcode compiled for that example.
 
