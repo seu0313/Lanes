@@ -1,6 +1,6 @@
 # Motion for React
 
-Run these commands from `web/` with Node 22.12 or later, or Node 20.19 or later on the Node 20 line.
+Run these commands from `react/` with Node 22.12 or later, or Node 20.19 or later on the Node 20 line.
 
 ```sh
 npm ci
@@ -11,13 +11,13 @@ npm run build
 
 `npm run dev` serves the Arrival demo. `npm test` compiles the library and runs the shared parity fixture and deterministic playback tests. `npm run build` emits the ESM library and TypeScript declarations in `dist/library/` and a static demo in `dist/demo/`. Use `npm run preview` to serve the built demo. The demo imports the same source timeline as the native demos. [Arrival timeline](../shared/arrival.motion.json)
 
-To install a local build into another React app, pack the library from `web/` and install the resulting tarball from the app directory.
+To install a local build into another React app, pack the library from `react/` and install the resulting tarball from the app directory.
 
 ```sh
 npm run build:library
 npm pack
 cd /path/to/react-app
-npm install /path/to/motion/web/motion-project-react-0.1.0.tgz
+npm install /path/to/motion/react/motion-project-react-0.1.0.tgz
 ```
 
 ## Play a timeline in React

@@ -10,7 +10,7 @@ The **Arrival** demo reads [the same timeline file](shared/arrival.motion.json) 
 | --- | --- | --- |
 | iOS | Open [MotionDemo.xcodeproj](Demo/MotionDemo.xcodeproj) in Xcode 16+, run the **MotionDemo** scheme, and select **Arrival**. | Decode a `MotionDocument` and play its timeline. |
 | Android | Open [android](android) as a Gradle project in Android Studio and run the demo module. | See [Android](android/README.md). |
-| React | In [web](web), run `npm ci` and `npm run dev`. | See [React](web/README.md). |
+| React | In [react](react), run `npm ci` and `npm run dev`. | See [React](react/README.md). |
 
 Bundle the JSON with your app and decode it before starting playback on iOS. Connect its track IDs with `.motionTarget(_:timeline:)` for SwiftUI or `timeline.bind(_:to:)` for UIKit.
 

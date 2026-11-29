@@ -9,7 +9,7 @@ Motion plays declarative animation timelines across iOS, Android, and React. The
 - `MotionSchedule.swift`, `MotionEasing.swift`, `MotionGeometry.swift`, and `MotionPlayback.swift` handle validation, scheduling, interpolation, projection, and the run lifecycle. These files build on Linux.
 - `TimelinePlaybackControls.swift` gives iOS tracks and timelines their own controls and target bindings. `MotionPlayer.swift` shares one playback session across weak `UIView` bindings and mounted SwiftUI targets. The iOS adapters, display-link clock, and Core Graphics conversion are guarded by `#if os(iOS)`.
 - `Demo/MotionDemo.xcodeproj` is the runnable iOS demo. Scene views live in `Demo/MotionDemo/Examples`. The Definition sheet shows the bundled timeline source. Arrival bundles the JSON directly from `shared/`.
-- `android/` contains the Kotlin runtime, the `MotionDocument.timeline()` view adapter, and the native demo. `web/` contains the TypeScript runtime, the `useMotion` hook, and the web demo. Both demos expose the same transport controls as iOS.
+- `android/` contains the Kotlin runtime, the `MotionDocument.timeline()` view adapter, and the native demo. `react/` contains the TypeScript runtime, the `useMotion` hook, and the web demo. Both demos expose the same transport controls as iOS.
 - `Tests/MotionTests` contains XCTest coverage for the core, each adapter, and parity between UIKit and SwiftUI.
 
 ## Behavior to preserve
