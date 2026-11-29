@@ -19,20 +19,26 @@ enum DemoStyle {
 @MainActor
 struct SwiftUIDemoStage: View {
     let player: SwiftUIMotionPlayer<DemoTarget>
+    let includesCenter: Bool
 
     var body: some View {
         HStack(spacing: DemoStyle.tileSpacing) {
             ForEach(DemoTarget.allCases, id: \.self) { target in
-                Image(systemName: target.symbol)
-                    .font(.system(size: target.symbolSize, weight: .semibold))
-                    .foregroundStyle(.white.opacity(DemoStyle.tileInk))
-                    .frame(width: target.size, height: target.size)
-                    .background(.white.opacity(DemoStyle.tileFill))
-                    .overlay {
-                        Rectangle()
-                            .strokeBorder(.white.opacity(DemoStyle.tileBorder), lineWidth: 1)
+                ZStack {
+                    if target != .center || includesCenter {
+                        Image(systemName: target.symbol)
+                            .font(.system(size: target.symbolSize, weight: .semibold))
+                            .foregroundStyle(.white.opacity(DemoStyle.tileInk))
+                            .frame(width: target.size, height: target.size)
+                            .background(.white.opacity(DemoStyle.tileFill))
+                            .overlay {
+                                Rectangle()
+                                    .strokeBorder(.white.opacity(DemoStyle.tileBorder), lineWidth: 1)
+                            }
+                            .motionTarget(target, player: player)
                     }
-                    .motionTarget(target, player: player)
+                }
+                .frame(width: target.size, height: target.size)
             }
         }
     }
@@ -41,12 +47,15 @@ struct SwiftUIDemoStage: View {
 @MainActor
 struct UIKitDemoStage: UIViewRepresentable {
     let player: UIKitMotionPlayer<DemoTarget>
+    let includesCenter: Bool
 
     func makeUIView(context: Context) -> UIKitTileStageView {
-        UIKitTileStageView(player: player)
+        UIKitTileStageView(player: player, includesCenter: includesCenter)
     }
 
-    func updateUIView(_ uiView: UIKitTileStageView, context: Context) {}
+    func updateUIView(_ uiView: UIKitTileStageView, context: Context) {
+        if !includesCenter { uiView.removeCenterTarget() }
+    }
 
     static func dismantleUIView(_ uiView: UIKitTileStageView, coordinator: ()) {
         uiView.unbindTargets()
@@ -57,8 +66,9 @@ struct UIKitDemoStage: UIViewRepresentable {
 final class UIKitTileStageView: UIView {
     private let player: UIKitMotionPlayer<DemoTarget>
     private var boundTargets: [DemoTarget] = []
+    private var centerTile: UIView?
 
-    init(player: UIKitMotionPlayer<DemoTarget>) {
+    init(player: UIKitMotionPlayer<DemoTarget>, includesCenter: Bool) {
         self.player = player
         super.init(frame: .zero)
         let row = UIStackView()
@@ -73,11 +83,27 @@ final class UIKitTileStageView: UIView {
         ])
 
         for target in DemoTarget.allCases {
+            let slot = UIView()
+            slot.translatesAutoresizingMaskIntoConstraints = false
+            row.addArrangedSubview(slot)
+            NSLayoutConstraint.activate([
+                slot.widthAnchor.constraint(equalToConstant: target.size),
+                slot.heightAnchor.constraint(equalToConstant: target.size),
+            ])
+            guard target != .center || includesCenter else { continue }
+
             let tile = makeTile(for: target)
-            row.addArrangedSubview(tile)
+            slot.addSubview(tile)
+            NSLayoutConstraint.activate([
+                tile.leadingAnchor.constraint(equalTo: slot.leadingAnchor),
+                tile.trailingAnchor.constraint(equalTo: slot.trailingAnchor),
+                tile.topAnchor.constraint(equalTo: slot.topAnchor),
+                tile.bottomAnchor.constraint(equalTo: slot.bottomAnchor),
+            ])
             do {
                 try player.bind(tile, to: target)
                 boundTargets.append(target)
+                if target == .center { centerTile = tile }
             } catch {
                 showBindingError(error)
                 unbindTargets()
@@ -88,6 +114,14 @@ final class UIKitTileStageView: UIView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("Use init(player:)") }
+
+    func removeCenterTarget() {
+        guard let centerTile else { return }
+        centerTile.removeFromSuperview()
+        self.centerTile = nil
+        boundTargets.removeAll { $0 == .center }
+        player.unbind(.center)
+    }
 
     func unbindTargets() {
         for target in boundTargets {
@@ -111,8 +145,6 @@ final class UIKitTileStageView: UIView {
         tile.addSubview(icon)
 
         NSLayoutConstraint.activate([
-            tile.widthAnchor.constraint(equalToConstant: target.size),
-            tile.heightAnchor.constraint(equalToConstant: target.size),
             icon.leadingAnchor.constraint(equalTo: tile.leadingAnchor),
             icon.trailingAnchor.constraint(equalTo: tile.trailingAnchor),
             icon.topAnchor.constraint(equalTo: tile.topAnchor),

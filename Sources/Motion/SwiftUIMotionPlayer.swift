@@ -188,7 +188,13 @@ private struct SwiftUIMotionTargetModifier<ID: Hashable>: ViewModifier {
 
     let id: ID
     let player: SwiftUIMotionPlayer<ID>
-    @StateObject private var target = SwiftUIMotionTargetState<ID>()
+    @StateObject private var target: SwiftUIMotionTargetState<ID>
+
+    init(id: ID, player: SwiftUIMotionPlayer<ID>) {
+        self.id = id
+        self.player = player
+        _target = StateObject(wrappedValue: SwiftUIMotionTargetState<ID>())
+    }
 
     func body(content: Content) -> some View {
         let pose = target.pose

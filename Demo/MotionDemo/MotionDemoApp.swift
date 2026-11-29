@@ -1,3 +1,4 @@
+import Foundation
 import Motion
 import SwiftUI
 
@@ -6,33 +7,68 @@ import SwiftUI
 struct MotionDemoApp: App {
     var body: some Scene {
         WindowGroup {
-            MotionDemoView()
+            DemoCatalogView()
                 .preferredColorScheme(.dark)
         }
     }
 }
 
 @MainActor
-private struct MotionDemoView: View {
+private struct DemoCatalogView: View {
+    @State private var renderer: DemoRenderer = .swiftUI
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(DemoScenario.Group.allCases) { group in
+                    Section(group.rawValue) {
+                        ForEach(DemoScenario.allCases.filter { $0.group == group }) { scenario in
+                            NavigationLink(value: scenario) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(scenario.rawValue)
+                                        .font(.headline)
+                                    Text(scenario.detail)
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, 4)
+                            }
+                        }
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .navigationTitle("Motion Demo")
+            .navigationDestination(for: DemoScenario.self) { scenario in
+                DemoScenarioView(scenario: scenario, renderer: $renderer)
+            }
+        }
+        .tint(Color(red: 0.74, green: 0.68, blue: 1))
+    }
+}
+
+@MainActor
+private struct DemoScenarioView: View {
+    let scenario: DemoScenario
+    @Binding var renderer: DemoRenderer
+
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var playback = DemoPlayback()
-    @State private var renderer: DemoRenderer = .swiftUI
-    @State private var preset: DemoPreset = .stagger
-    @State private var loops = false
+    @State private var repeatSelection: DemoRepeat
+    @State private var includesCenter = true
 
-    private let accent = Color(red: 0.74, green: 0.68, blue: 1)
+    init(scenario: DemoScenario, renderer: Binding<DemoRenderer>) {
+        self.scenario = scenario
+        _renderer = renderer
+        _repeatSelection = State(initialValue: scenario.defaultRepeat)
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Motion Demo")
-                        .font(.largeTitle.weight(.semibold))
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Play the same timeline in SwiftUI and UIKit.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+            VStack(alignment: .leading, spacing: 18) {
+                Text(scenario.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
                 Picker("Renderer", selection: $renderer) {
                     ForEach(DemoRenderer.allCases) { renderer in
@@ -43,40 +79,51 @@ private struct MotionDemoView: View {
 
                 stage
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Timeline")
-                        .font(.headline)
-                        .accessibilityAddTraits(.isHeader)
-                    Picker("Timeline", selection: $preset) {
-                        ForEach(DemoPreset.allCases) { preset in
-                            Text(preset.rawValue).tag(preset)
-                        }
+                HStack(alignment: .firstTextBaseline) {
+                    Text(playback.status.text)
+                        .accessibilityIdentifier("playback-status")
+                    Spacer()
+                    if let duration = try? scenario.timeline.duration() {
+                        Text("\(duration, specifier: "%.2f") s per cycle")
+                            .monospacedDigit()
                     }
-                    .pickerStyle(.segmented)
-                    Text(preset.detail)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
 
-                Toggle("Loop", isOn: $loops)
-                    .disabled(playback.status == .playing)
+                Picker("Repeat", selection: $repeatSelection) {
+                    ForEach(DemoRepeat.allCases) { option in
+                        Text(option.rawValue).tag(option)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .disabled(playback.status == .playing)
 
                 controls
-                Text(playback.status.text)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+
+                if scenario == .targetLoss {
+                    Button(role: .destructive) {
+                        includesCenter = false
+                    } label: {
+                        Label("Remove Center", systemImage: "minus.circle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(playback.status != .playing || !includesCenter)
+                }
             }
             .padding(22)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
         .background(Color(red: 0.065, green: 0.063, blue: 0.09).ignoresSafeArea())
-        .tint(accent)
-        .onChange(of: renderer) { _ in playback.reset() }
-        .onChange(of: preset) { _ in playback.reset() }
+        .navigationTitle(scenario.rawValue)
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: renderer) { _ in resetStage() }
         .onChange(of: scenePhase) { phase in
             if phase == .background { playback.cancel() }
         }
+        .onDisappear { playback.cancel() }
     }
 
     private var stage: some View {
@@ -84,15 +131,15 @@ private struct MotionDemoView: View {
             StageGrid()
             switch renderer {
             case .swiftUI:
-                SwiftUIDemoStage(player: playback.session.swiftUI)
+                SwiftUIDemoStage(player: playback.session.swiftUI, includesCenter: includesCenter)
                     .id(ObjectIdentifier(playback.session.swiftUI))
             case .uiKit:
-                UIKitDemoStage(player: playback.session.uiKit)
+                UIKitDemoStage(player: playback.session.uiKit, includesCenter: includesCenter)
                     .id(ObjectIdentifier(playback.session.uiKit))
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 290)
+        .frame(height: 258)
         .background(Color(red: 0.115, green: 0.11, blue: 0.16))
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .overlay {
@@ -105,24 +152,29 @@ private struct MotionDemoView: View {
     private var controls: some View {
         HStack {
             Button {
-                playback.play(preset.timeline, using: renderer, repeating: loops ? .forever : .once)
+                playback.play(scenario.timeline, using: renderer, repeating: repeatSelection.mode)
             } label: {
                 Label("Play", systemImage: "play.fill")
                     .frame(maxWidth: .infinity)
                     .foregroundStyle(.black)
             }
             .buttonStyle(.borderedProminent)
-            .disabled(playback.status == .playing)
+            .disabled(playback.status == .playing || !includesCenter)
 
             Button("Cancel") { playback.cancel() }
                 .buttonStyle(.bordered)
                 .disabled(playback.status != .playing)
 
-            Button("Reset") { playback.reset() }
+            Button("Reset") { resetStage() }
                 .buttonStyle(.bordered)
                 .disabled(playback.status == .ready)
         }
         .controlSize(.large)
+    }
+
+    private func resetStage() {
+        includesCenter = true
+        playback.reset()
     }
 }
 
@@ -177,7 +229,7 @@ private final class DemoPlayback: ObservableObject {
             case .playing: "Playing"
             case .finished: "Finished"
             case .cancelled: "Cancelled"
-            case .targetLost: "A target left the stage"
+            case .targetLost: "Target Lost"
             case .error(let message): message
             }
         }
@@ -185,14 +237,23 @@ private final class DemoPlayback: ObservableObject {
 
     @Published private(set) var session = Session()
     @Published private(set) var status: Status = .ready
+    private var activeRun: UUID?
 
     func play(_ timeline: MotionTimeline<DemoTarget>, using renderer: DemoRenderer, repeating: MotionRepeat) {
+        guard activeRun == nil else { return }
+        let run = UUID()
+        activeRun = run
         status = .playing
         let completion: @MainActor (MotionOutcome) -> Void = { [weak self] outcome in
-            self?.status = switch outcome {
-            case .finished: .finished
-            case .cancelled: .cancelled
-            case .targetLost: .targetLost
+            // Target removal can finish while SwiftUI is updating the stage.
+            Task { @MainActor [weak self] in
+                guard let self, activeRun == run else { return }
+                activeRun = nil
+                status = switch outcome {
+                case .finished: .finished
+                case .cancelled: .cancelled
+                case .targetLost: .targetLost
+                }
             }
         }
 
@@ -204,6 +265,7 @@ private final class DemoPlayback: ObservableObject {
                 try session.uiKit.play(timeline, repeating: repeating, completion: completion)
             }
         } catch {
+            activeRun = nil
             status = .error(error.localizedDescription)
         }
     }
@@ -214,6 +276,7 @@ private final class DemoPlayback: ObservableObject {
     }
 
     func reset() {
+        activeRun = nil
         cancel()
         session = Session()
         status = .ready

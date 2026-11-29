@@ -6,7 +6,9 @@ Motion is a declarative iOS animation library for UIKit and SwiftUI. Define a ti
 
 Open [Demo/MotionDemo.xcodeproj](Demo/MotionDemo.xcodeproj) in Xcode 16 or newer. Select the **MotionDemo** scheme and an iOS Simulator, then press **Run**. The app uses the local package from this checkout.
 
-Switch between SwiftUI and UIKit to compare the same stagger, spring, and 3D tilt timelines. Turn on **Loop** to repeat a timeline, use **Cancel** to freeze it mid-playback, and use **Reset** to restore the starting pose.
+Choose a scenario from **Timing**, **Effects**, or **Playback**. Compare serial, parallel, and staggered timing, then try spring, 3D tilt, and color and opacity changes. Each scenario shows what to watch for, the duration of one cycle, and the playback result. Switch between SwiftUI and UIKit to compare the same declaration.
+
+Use **Once**, **3×**, or **Loop** to change repetition. In **Cancel Mid-Flight**, tap **Cancel** while the tiles move and check that they hold their pose. In **Target Loss**, tap **Remove Center** during playback and check that **Target Lost** appears and the side tiles stop. Use **Reset** to restore the stage and try again.
 
 ## Install
 
