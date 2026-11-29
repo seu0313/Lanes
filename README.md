@@ -6,7 +6,7 @@ Motion is a declarative iOS animation library for UIKit and SwiftUI. Define a ti
 
 Open [Demo/MotionDemo.xcodeproj](Demo/MotionDemo.xcodeproj) in Xcode 16 or newer. Select the **MotionDemo** scheme and an iOS Simulator, then press **Run**. The app uses the local package from this checkout.
 
-Open **App Interfaces → Spark Sequence** for the full-screen choreography. A character bounces twice before its white card expands to cover the display. Four content elements follow at 100 ms intervals. The scene plays when opened, and the top menu offers replay and renderer selection. When iOS Reduce Motion is enabled, the same scene uses a short opacity-only timeline.
+Open **App Interfaces → Spark Sequence** for the full-screen choreography. A character bounces twice before its white card expands to cover the display. Four content elements follow at 100 ms intervals. The scene plays when opened. Use the top **Replay** button to see the character entrance again or the adjacent menu to switch renderers. When iOS Reduce Motion is enabled, the same scene uses a short opacity-only timeline.
 
 Three other coordinated screens are available under **App Interfaces**. **Inbox Refresh** staggers message arrivals, **Now Playing** brings in artwork and a queue, and **Checkout Confirmation** reveals a success indicator and receipt. The same content runs in both modes. The UIKit mode hosts the content in child views and animates them with `UIKitMotionPlayer`.
 

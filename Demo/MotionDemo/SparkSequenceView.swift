@@ -93,7 +93,7 @@ struct SparkSequenceView: View {
             .offset(y: mascotSize * 0.39)
 
             target(.sparkMascot) {
-                Image("SparkMascot")
+                Image(decorative: "SparkMascot", bundle: .main)
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -184,12 +184,14 @@ struct SparkSequenceView: View {
 
             Spacer()
 
+            Button {
+                replay += 1
+            } label: {
+                controlLabel { Image(systemName: "arrow.counterclockwise") }
+            }
+            .accessibilityLabel("Replay")
+
             Menu {
-                Button {
-                    replay += 1
-                } label: {
-                    Label("Replay", systemImage: "arrow.counterclockwise")
-                }
                 Picker("Renderer", selection: $renderer) {
                     ForEach(DemoRenderer.allCases) { renderer in
                         Text(renderer.rawValue).tag(renderer)
@@ -198,7 +200,7 @@ struct SparkSequenceView: View {
             } label: {
                 controlLabel { Image(systemName: "ellipsis") }
             }
-            .accessibilityLabel("Replay and renderer")
+            .accessibilityLabel("Renderer")
 
             Button {
                 showsDefinition = true

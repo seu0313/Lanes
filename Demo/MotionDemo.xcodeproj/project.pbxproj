@@ -13,7 +13,7 @@
 		D3A7E1000000000000000015 /* InterfaceDemoStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000025 /* InterfaceDemoStage.swift */; };
 		D3A7E1000000000000000016 /* DemoDefinitionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000026 /* DemoDefinitionView.swift */; };
 		D3A7E1000000000000000017 /* SparkSequenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000027 /* SparkSequenceView.swift */; };
-		D3A7E1000000000000000018 /* SparkMascot.png in Resources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000028 /* SparkMascot.png */; };
+		D3A7E1000000000000000018 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000028 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,7 +24,7 @@
 		D3A7E1000000000000000025 /* InterfaceDemoStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceDemoStage.swift; sourceTree = "<group>"; };
 		D3A7E1000000000000000026 /* DemoDefinitionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDefinitionView.swift; sourceTree = "<group>"; };
 		D3A7E1000000000000000027 /* SparkSequenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparkSequenceView.swift; sourceTree = "<group>"; };
-		D3A7E1000000000000000028 /* SparkMascot.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Assets/SparkMascot.png; sourceTree = "<group>"; };
+		D3A7E1000000000000000028 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D3A7E1000000000000000029 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -55,7 +55,7 @@
 				D3A7E1000000000000000025 /* InterfaceDemoStage.swift */,
 				D3A7E1000000000000000026 /* DemoDefinitionView.swift */,
 				D3A7E1000000000000000027 /* SparkSequenceView.swift */,
-				D3A7E1000000000000000028 /* SparkMascot.png */,
+				D3A7E1000000000000000028 /* Assets.xcassets */,
 				D3A7E1000000000000000029 /* Info.plist */,
 			);
 			path = MotionDemo;
@@ -117,7 +117,7 @@
 		D3A7E1000000000000000033 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (D3A7E1000000000000000018 /* SparkMascot.png in Resources */,);
+			files = (D3A7E1000000000000000018 /* Assets.xcassets in Resources */,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
