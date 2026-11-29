@@ -16,6 +16,19 @@ enum DemoStyle {
     static let tileInk = 0.96
 }
 
+private extension DemoTile {
+    var symbol: String {
+        switch self {
+        case .left: "circle.hexagongrid.fill"
+        case .center: "sparkle"
+        case .right: "waveform"
+        }
+    }
+
+    var size: Double { self == .center ? 88 : 48 }
+    var symbolSize: Double { self == .center ? 37 : 20 }
+}
+
 @MainActor
 struct SwiftUIDemoStage: View {
     let player: SwiftUIMotionPlayer<DemoTarget>
@@ -23,22 +36,22 @@ struct SwiftUIDemoStage: View {
 
     var body: some View {
         HStack(spacing: DemoStyle.tileSpacing) {
-            ForEach(DemoTarget.allCases, id: \.self) { target in
+            ForEach(DemoTile.allCases, id: \.self) { tile in
                 ZStack {
-                    if target != .center || includesCenter {
-                        Image(systemName: target.symbol)
-                            .font(.system(size: target.symbolSize, weight: .semibold))
+                    if tile != .center || includesCenter {
+                        Image(systemName: tile.symbol)
+                            .font(.system(size: tile.symbolSize, weight: .semibold))
                             .foregroundStyle(.white.opacity(DemoStyle.tileInk))
-                            .frame(width: target.size, height: target.size)
+                            .frame(width: tile.size, height: tile.size)
                             .background(.white.opacity(DemoStyle.tileFill))
                             .overlay {
                                 Rectangle()
                                     .strokeBorder(.white.opacity(DemoStyle.tileBorder), lineWidth: 1)
                             }
-                            .motionTarget(target, player: player)
+                            .motionTarget(tile.target, player: player)
                     }
                 }
-                .frame(width: target.size, height: target.size)
+                .frame(width: tile.size, height: tile.size)
             }
         }
     }
@@ -82,17 +95,17 @@ final class UIKitTileStageView: UIView {
             row.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
 
-        for target in DemoTarget.allCases {
+        for tileID in DemoTile.allCases {
             let slot = UIView()
             slot.translatesAutoresizingMaskIntoConstraints = false
             row.addArrangedSubview(slot)
             NSLayoutConstraint.activate([
-                slot.widthAnchor.constraint(equalToConstant: target.size),
-                slot.heightAnchor.constraint(equalToConstant: target.size),
+                slot.widthAnchor.constraint(equalToConstant: tileID.size),
+                slot.heightAnchor.constraint(equalToConstant: tileID.size),
             ])
-            guard target != .center || includesCenter else { continue }
+            guard tileID != .center || includesCenter else { continue }
 
-            let tile = makeTile(for: target)
+            let tile = makeTile(for: tileID)
             slot.addSubview(tile)
             NSLayoutConstraint.activate([
                 tile.leadingAnchor.constraint(equalTo: slot.leadingAnchor),
@@ -101,9 +114,9 @@ final class UIKitTileStageView: UIView {
                 tile.bottomAnchor.constraint(equalTo: slot.bottomAnchor),
             ])
             do {
-                try player.bind(tile, to: target)
-                boundTargets.append(target)
-                if target == .center { centerTile = tile }
+                try player.bind(tile, to: tileID.target)
+                boundTargets.append(tileID.target)
+                if tileID == .center { centerTile = tile }
             } catch {
                 showBindingError(error)
                 unbindTargets()
@@ -119,8 +132,8 @@ final class UIKitTileStageView: UIView {
         guard let centerTile else { return }
         centerTile.removeFromSuperview()
         self.centerTile = nil
-        boundTargets.removeAll { $0 == .center }
-        player.unbind(.center)
+        boundTargets.removeAll { $0 == .tile(.center) }
+        player.unbind(.tile(.center))
     }
 
     func unbindTargets() {
@@ -130,7 +143,7 @@ final class UIKitTileStageView: UIView {
         boundTargets.removeAll()
     }
 
-    private func makeTile(for target: DemoTarget) -> UIView {
+    private func makeTile(for target: DemoTile) -> UIView {
         let tile = UIView()
         tile.translatesAutoresizingMaskIntoConstraints = false
         tile.layer.borderWidth = 1

@@ -56,6 +56,7 @@ private struct DemoScenarioView: View {
     @StateObject private var playback = DemoPlayback()
     @State private var repeatSelection: DemoRepeat
     @State private var includesCenter = true
+    @State private var showsDefinition = false
 
     init(scenario: DemoScenario, renderer: Binding<DemoRenderer>) {
         self.scenario = scenario
@@ -119,6 +120,14 @@ private struct DemoScenarioView: View {
         .background(Color(red: 0.065, green: 0.063, blue: 0.09).ignoresSafeArea())
         .navigationTitle(scenario.rawValue)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("Definition") { showsDefinition = true }
+            }
+        }
+        .sheet(isPresented: $showsDefinition) {
+            DemoDefinitionView(source: DemoDefinitionSource.read(for: scenario))
+        }
         .onChange(of: renderer) { _ in resetStage() }
         .onChange(of: scenePhase) { phase in
             if phase == .background { playback.cancel() }
@@ -126,7 +135,22 @@ private struct DemoScenarioView: View {
         .onDisappear { playback.cancel() }
     }
 
+    @ViewBuilder
     private var stage: some View {
+        if let interface = scenario.interface {
+            InterfaceDemoStage(
+                interface: interface,
+                renderer: renderer,
+                swiftUIPlayer: playback.session.swiftUI,
+                uiKitPlayer: playback.session.uiKit
+            )
+            .id(ObjectIdentifier(playback.session.swiftUI))
+        } else {
+            tileStage
+        }
+    }
+
+    private var tileStage: some View {
         ZStack {
             StageGrid()
             switch renderer {
