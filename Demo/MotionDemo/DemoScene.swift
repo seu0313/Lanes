@@ -14,7 +14,7 @@ struct DemoSceneContext<ID: Hashable & Sendable> {
     let viewport: DemoViewport
     let reduceMotion: Bool
     let renderer: DemoRenderer
-    let session: DemoPlayback<ID>.Session
+    let player: MotionPlayer<ID>
     let status: DemoPlayback<ID>.Status
     let replay: @MainActor () -> Void
 
@@ -33,8 +33,8 @@ struct DemoSceneContext<ID: Hashable & Sendable> {
         @ViewBuilder content: () -> Content
     ) -> some View {
         content()
-            .demoAnimatedTarget(id, using: renderer, swiftUI: session.swiftUI, uiKit: session.uiKit)
-            .id(ObjectIdentifier(session.swiftUI))
+            .demoAnimatedTarget(id, using: renderer, player: player)
+            .id(ObjectIdentifier(player))
             .opacity(initiallyHidden && !hasSamples ? 0 : 1)
             .accessibilityHidden(initiallyHidden && !finished)
     }
@@ -93,7 +93,7 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
 
             content(DemoSceneContext(
                 viewport: viewport, reduceMotion: reduceMotion, renderer: renderer,
-                session: playback.session, status: status, replay: restart
+                player: playback.player, status: status, replay: restart
             ))
             .frame(width: geometry.size.width, height: geometry.size.height)
             .transaction { transaction in
@@ -210,7 +210,7 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
                 await Task.yield()
                 try Task.checkCancellation()
                 guard canStart else { return }
-                try playback.start(sequence, using: request.renderer)
+                try playback.start(sequence)
                 activeRequest = request
                 return
             } catch is CancellationError {

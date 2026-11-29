@@ -8,14 +8,13 @@ extension View {
     func demoAnimatedTarget<ID: Hashable & Sendable>(
         _ id: ID,
         using renderer: DemoRenderer,
-        swiftUI: SwiftUIMotionPlayer<ID>,
-        uiKit: UIKitMotionPlayer<ID>
+        player: MotionPlayer<ID>
     ) -> some View {
         switch renderer {
         case .swiftUI:
-            motionTarget(id, player: swiftUI)
+            motionTarget(id, player: player)
         case .uiKit:
-            UIKitInterfaceTarget(id: id, player: uiKit, content: self)
+            UIKitInterfaceTarget(id: id, player: player, content: self)
         }
     }
 }
@@ -23,7 +22,7 @@ extension View {
 @MainActor
 private struct UIKitInterfaceTarget<ID: Hashable & Sendable, Content: View>: UIViewControllerRepresentable {
     let id: ID
-    let player: UIKitMotionPlayer<ID>
+    let player: MotionPlayer<ID>
     let content: Content
 
     func makeUIViewController(context: Context) -> HostedMotionTarget<ID, Content> {
@@ -49,10 +48,10 @@ private struct UIKitInterfaceTarget<ID: Hashable & Sendable, Content: View>: UIV
 private final class HostedMotionTarget<ID: Hashable & Sendable, Content: View>: UIViewController {
     let host: UIHostingController<Content>
     private let id: ID
-    private let player: UIKitMotionPlayer<ID>
+    private let player: MotionPlayer<ID>
     private var isBound = false
 
-    init(id: ID, player: UIKitMotionPlayer<ID>, content: Content) {
+    init(id: ID, player: MotionPlayer<ID>, content: Content) {
         self.id = id
         self.player = player
         host = UIHostingController(rootView: content)

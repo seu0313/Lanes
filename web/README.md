@@ -20,10 +20,10 @@ cd /path/to/react-app
 npm install /path/to/motion/web/motion-project-react-0.1.0.tgz
 ```
 
-## Bind a React target
+## Play a timeline in React
 
 ```tsx
-import { useMotionPlayer, useMotionTarget } from '@motion-project/react';
+import { useMotion } from '@motion-project/react';
 
 const timeline = {
   version: 1,
@@ -35,19 +35,26 @@ const timeline = {
 };
 
 export function Example() {
-  const player = useMotionPlayer();
-  const title = useMotionTarget<HTMLHeadingElement>(player, 'title');
+  const motion = useMotion(timeline);
 
   return (
     <>
-      <h1 ref={title}>Arrival confirmed</h1>
-      <button onClick={() => { player.cancel(); player.play(timeline); }}>Replay</button>
+      <h1 ref={motion.target('title')}>Arrival confirmed</h1>
+      <button onClick={motion.play}>Replay</button>
     </>
   );
 }
 ```
 
-Each effect-bearing ID needs one mounted HTML element. `player.play` validates the document and rejects a concurrent run. It defaults to the OS reduced-motion preference and one iteration. Pass `reducedMotion` explicitly to override that preference for the run. Pass `repeating` as a positive integer for a finite run or `'forever'`, and `onComplete` to receive `'finished'`, `'cancelled'`, or `'targetLost'`. Unmounting a target or cancelling leaves the last rendered frame in place.
+Each effect-bearing ID needs one mounted HTML element. `motion.target(id)` returns the same ref on every render, so you can use it in a list. Play from a button handler or a layout effect in the component that owns the hook.
+
+`motion.play()` validates the current document and replaces any active run. The replaced run and hook unmount complete silently. Pass `onComplete` to receive `'finished'`, `'cancelled'` from an explicit `motion.cancel()`, or `'targetLost'` when an active target disappears. The current callback receives the outcome. Changes to the document, repeat count, and reduced-motion preference apply on the next play.
+
+Playback defaults to the OS reduced-motion preference and one iteration. Pass `reducedMotion` to override the preference or `repeating` as a positive integer or `'forever'`. Unmounting a target or cancelling leaves the last rendered frame in place.
+
+## Low-level API
+
+`MotionPlayer`, `useMotionPlayer`, and `useMotionTarget` remain available. The low-level `player.play(document, options)` rejects concurrent playback. To migrate a scene, replace the player and per-target hooks with `useMotion(document, options)` and use `motion.target(id)` for each ref.
 
 Each registration starts with an identity logical transform, and later runs inherit its most recent transform. Motion reads computed opacity and background color at the start of a run when those properties are animated. Use a dedicated element for a Motion transform and put authored CSS transforms and transitions on a wrapper. The adapter uses the HTML border box dimensions reported by `offsetWidth` and `offsetHeight` for clipping and writes a centered `matrix3d`. Background colors are rendered as CSS `color(srgb ...)`. Browser CSS serialization, gamut conversion, and rasterization apply at the adapter boundary.
 

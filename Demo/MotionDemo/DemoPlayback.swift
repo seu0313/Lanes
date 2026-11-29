@@ -11,31 +11,16 @@ enum DemoRenderer: String, CaseIterable, Identifiable, Sendable {
 
 @MainActor
 final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
-    struct Session {
-        let swiftUI: SwiftUIMotionPlayer<ID>
-        let uiKit: UIKitMotionPlayer<ID>
-
-        @MainActor
-        init() {
-            swiftUI = SwiftUIMotionPlayer()
-            uiKit = UIKitMotionPlayer()
-        }
-    }
-
     enum Status: Equatable {
         case ready, playing, finished, cancelled, targetLost
         case error(String)
     }
 
-    @Published private(set) var session: Session
+    @Published private(set) var player = MotionPlayer<ID>()
     @Published private(set) var status: Status = .ready
     private var activeRun: UUID?
 
-    init() {
-        session = Session()
-    }
-
-    func start(_ timeline: MotionTimeline<ID>, using renderer: DemoRenderer) throws {
+    func start(_ timeline: MotionTimeline<ID>) throws {
         guard activeRun == nil else { throw MotionError.busy }
         let run = UUID()
         activeRun = run
@@ -54,12 +39,7 @@ final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
         }
 
         do {
-            switch renderer {
-            case .swiftUI:
-                try session.swiftUI.play(timeline, completion: completion)
-            case .uiKit:
-                try session.uiKit.play(timeline, completion: completion)
-            }
+            try player.play(timeline, completion: completion)
         } catch {
             activeRun = nil
             throw error
@@ -72,14 +52,13 @@ final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
     }
 
     func cancel() {
-        session.swiftUI.cancel()
-        session.uiKit.cancel()
+        player.cancel()
     }
 
     func reset() {
         activeRun = nil
         cancel()
-        session = Session()
+        player = MotionPlayer()
         status = .ready
     }
 }

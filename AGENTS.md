@@ -7,9 +7,9 @@ Motion plays declarative animation timelines across iOS, Android, and React. The
 - `Sources/Motion/MotionTimeline.swift` and `MotionEffect.swift` define the public result-builder DSL. A `MotionTimeline<ID>` describes effects against stable target IDs and can be reused in either framework.
 - `shared/` contains the versioned JSON format documentation, the Arrival timeline, and the cross-platform sampling fixture. `Sources/Motion/MotionDocument.swift` decodes the same format into the existing Swift timeline.
 - `MotionSchedule.swift`, `MotionEasing.swift`, `MotionGeometry.swift`, and `MotionPlayback.swift` handle validation, scheduling, interpolation, projection, and the run lifecycle. These files build on Linux.
-- `UIKitMotionPlayer.swift` binds weak `UIView` references. `SwiftUIMotionPlayer.swift` registers views through `.motionTarget(_:player:)` while they are mounted. These adapters, the display-link clock, and Core Graphics conversion are guarded by `#if os(iOS)`.
+- `MotionPlayer.swift` shares one playback session across weak `UIView` bindings and mounted SwiftUI targets registered through `.motionTarget(_:player:)`. The legacy player types use the same implementation. The iOS adapters, display-link clock, and Core Graphics conversion are guarded by `#if os(iOS)`.
 - `Demo/MotionDemo.xcodeproj` is the runnable iOS demo. Scene views live in `Demo/MotionDemo/Examples`. The Definition sheet shows the bundled timeline source. Arrival bundles the JSON directly from `shared/`.
-- `android/` contains the Kotlin runtime, Android view adapter, and native demo. `web/` contains the TypeScript runtime, React integration, and web demo.
+- `android/` contains the Kotlin runtime, Android view adapter, and native demo. `web/` contains the TypeScript runtime, the `useMotion` hook, and the web demo.
 - `Tests/MotionTests` contains XCTest coverage for the core, each adapter, and parity between UIKit and SwiftUI.
 
 ## Behavior to preserve

@@ -12,13 +12,16 @@ The **Arrival** demo reads [the same timeline file](shared/arrival.motion.json) 
 | Android | Open [android](android) as a Gradle project in Android Studio and run the demo module. | See [Android](android/README.md). |
 | React | In [web](web), run `npm ci` and `npm run dev`. | See [React](web/README.md). |
 
-Bundle the JSON with your app and decode it before starting playback on iOS. Use the track strings with `.motionTarget(_:player:)` or `UIKitMotionPlayer.bind(_:to:)`. The resulting timeline can be passed directly to either Swift player.
+Bundle the JSON with your app and decode it before starting playback on iOS. Use the track strings with `.motionTarget(_:player:)` for SwiftUI and `MotionPlayer.bind(_:to:)` for UIKit. A single player can bind both kinds of target.
 
 ```swift
+let player = MotionPlayer<String>()
 let document = try MotionDocument(contentsOf: timelineURL)
-let timeline = document.timeline(reduceMotion: reduceMotion)
-try player.play(timeline)
+// Connect the views for the document's target IDs before calling play.
+try player.play(document)
 ```
+
+Document playback reads the system Reduce Motion setting unless you pass an explicit value. A SwiftUI view can pass its local `accessibilityReduceMotion` environment value.
 
 The runtimes use seconds, radians, and logical display units. Shared tests compare sampled properties across platforms. The view layout, fonts, and accessibility settings come from each host app.
 
@@ -82,7 +85,7 @@ import UIKit
 
 @MainActor
 final class EntrancePlayback {
-    private let player = UIKitMotionPlayer<Part>()
+    private let player = MotionPlayer<Part>()
 
     func connect(icon: UIView, caption: UIView) throws {
         try player.bind(icon, to: .icon)
@@ -105,7 +108,7 @@ import SwiftUI
 
 @MainActor
 struct EntranceView: View {
-    @StateObject private var player = SwiftUIMotionPlayer<Part>()
+    @StateObject private var player = MotionPlayer<Part>()
     @State private var errorMessage: String?
 
     var body: some View {
@@ -132,6 +135,21 @@ struct EntranceView: View {
     }
 }
 ```
+
+## Mix SwiftUI and UIKit
+
+Use the same `MotionPlayer<Part>` when attaching the SwiftUI caption and registering a UIKit icon, including an icon hosted in a representable. Register the UIKit view during setup and call `player.unbind(.icon)` when it is dismantled. Play the timeline after the SwiftUI caption appears and the UIKit view is registered.
+
+```swift
+// Apply this modifier to the SwiftUI caption.
+Text("Welcome").motionTarget(Part.caption, player: player)
+
+// In the UIKit view's setup and teardown, respectively.
+try player.bind(iconView, to: .icon)
+player.unbind(.icon)
+```
+
+To migrate existing code, change the player type from `SwiftUIMotionPlayer` or `UIKitMotionPlayer` to `MotionPlayer`. The legacy type names are still available.
 
 ## Playback
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MotionPlayer } from '../dist/library/index.js';
+import { createMotionControls } from '../dist/library/controls.js';
 
 class Clock {
   time = 10;
@@ -150,4 +151,87 @@ test('writes premultiplied sRGB samples to CSS and clips a transform without cha
   assert.equal(alpha, 0.4);
   clock.tick(11);
   assert.equal(card.style.backgroundColor, 'color(srgb 0 0 1 / 0.6)');
+});
+
+test('scene targets stay stable and reject a duplicate without replacing the original', () => {
+  const clock = new Clock();
+  const outcomes = [];
+  const { controls } = createMotionControls(new MotionPlayer(clock), () => ({
+    document: timeline(),
+    options: { onComplete: outcome => outcomes.push(outcome) },
+  }));
+  const card = controls.target('card');
+  const original = element();
+  const replacement = element('0.4');
+
+  assert.equal(card, controls.target('card'));
+  assert.throws(() => controls.play(), /Missing Motion target card/);
+  card(original);
+  controls.play();
+  card(original);
+  assert.throws(() => card(replacement), /"card".*more than one element/);
+  clock.tick(10.5);
+  assert.equal(original.style.opacity, '0.6');
+  assert.equal(replacement.style.opacity, '0.4');
+  card(null);
+  assert.deepEqual(outcomes, ['targetLost']);
+  card(replacement);
+  controls.play();
+  clock.tick(11);
+  assert.equal(replacement.style.opacity, '1');
+  assert.deepEqual(outcomes, ['targetLost', 'finished']);
+});
+
+test('scene replay silently replaces a run and reads the current document and options', () => {
+  const clock = new Clock();
+  const outcomes = [];
+  let inputs = {
+    document: timeline(),
+    options: { onComplete: outcome => outcomes.push(['old', outcome]) },
+  };
+  const { controls } = createMotionControls(new MotionPlayer(clock), () => inputs);
+  const card = element();
+  controls.target('card')(card);
+  controls.play();
+  const staleTick = clock.tick(10.5);
+  inputs = {
+    document: timeline([{ property: 'opacity', to: 0.8 }], 0.5),
+    options: { onComplete: outcome => outcomes.push(['new', outcome]) },
+  };
+  assert.equal(card.style.opacity, '0.6');
+  controls.play();
+  staleTick(11);
+  assert.equal(card.style.opacity, '0.6');
+  assert.deepEqual(outcomes, []);
+  clock.tick(10.5);
+  assert.equal(card.style.opacity, '0.8');
+  assert.deepEqual(outcomes, [['new', 'finished']]);
+
+  inputs.document = { version: 2, nodes: [] };
+  assert.throws(() => controls.play(), /Motion v1/);
+  assert.equal(clock.pending.size, 0);
+  assert.equal(card.style.opacity, '0.8');
+});
+
+test('scene cleanup is silent and explicit cancel reports once across reuse', () => {
+  const clock = new Clock();
+  const outcomes = [];
+  const { controls, dispose } = createMotionControls(new MotionPlayer(clock), () => ({
+    document: timeline(),
+    options: { onComplete: outcome => outcomes.push(outcome) },
+  }));
+  const card = controls.target('card');
+  const target = element();
+  card(target);
+  controls.play();
+  dispose();
+  card(null);
+  assert.equal(clock.pending.size, 0);
+  assert.deepEqual(outcomes, []);
+
+  card(target);
+  controls.play();
+  controls.cancel();
+  controls.cancel();
+  assert.deepEqual(outcomes, ['cancelled']);
 });
