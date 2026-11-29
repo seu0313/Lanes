@@ -1,0 +1,118 @@
+# Motion
+
+Motion is a declarative iOS animation library for UIKit and SwiftUI. Define a timeline once and run it against views in either framework. It requires iOS 16+, Swift 6, and has no external dependencies.
+
+## Install
+
+In Xcode, use **File → Add Package Dependencies** and select the `project-c` checkout as a local package. Add the **Motion** product to your app target and use `import Motion`. A separate Swift package can declare `.package(path: "../project-c")` and depend on `.product(name: "Motion", package: "project-c")`.
+
+## Declare a timeline
+
+Use stable IDs to connect the declaration to views. This timeline starts the caption 80 milliseconds after the icon.
+
+```swift
+import Motion
+
+enum Part: Hashable {
+    case icon, caption
+}
+
+func entrance() -> MotionTimeline<Part> {
+    MotionTimeline {
+        MotionNode.stagger(delay: 0.08) {
+            MotionNode.track(.icon) {
+                MotionStep(duration: 0.25, easing: .easeOut) {
+                    MotionEffect.translateY(from: 16, to: 0)
+                    MotionEffect.rotateY(from: 0.35, to: 0)
+                    MotionEffect.scale(from: 0.85, to: 1)
+                }
+            }
+            MotionNode.track(.caption) {
+                MotionStep(duration: 0.25, easing: .easeInOut) {
+                    MotionEffect.opacity(from: 0, to: 1)
+                }
+            }
+        }
+    }
+}
+```
+
+Top-level nodes and steps within each track run in order. Use `MotionNode.serial` to group steps across targets, `.parallel` to start children together, or `.stagger(delay:)` to offset each child's start. Effects within one step run together. An empty step can insert a delay in a track.
+
+Effects include X/Y/Z translation in points, uniform and axis-specific scale, X/Y/Z rotation in radians, opacity in `0...1`, and background color using `MotionColor` with fixed sRGB components. A missing `from:` uses the preceding value of that property, or the target's starting value on its first use. Step timing defaults to `.linear`. Bézier presets, custom Bézier control points, and a spring with damping ratio and stiffness are also available.
+
+## UIKit
+
+Keep a player on the main actor and bind each view after you create it. The player holds weak references, so your view hierarchy remains responsible for their lifetime.
+
+```swift
+import Motion
+import UIKit
+
+@MainActor
+final class EntrancePlayback {
+    private let player = UIKitMotionPlayer<Part>()
+
+    func connect(icon: UIView, caption: UIView) throws {
+        try player.bind(icon, to: .icon)
+        try player.bind(caption, to: .caption)
+    }
+
+    func play() throws {
+        try player.play(entrance())
+    }
+}
+```
+
+## SwiftUI
+
+Keep a player in `@StateObject` and attach `.motionTarget` to the views that should move. Start playback after the targets appear. The animated background occupies the enclosing modifier's view bounds and transforms with the content.
+
+```swift
+import Motion
+import SwiftUI
+
+@MainActor
+struct EntranceView: View {
+    @StateObject private var player = SwiftUIMotionPlayer<Part>()
+    @State private var errorMessage: String?
+
+    var body: some View {
+        VStack {
+            Image(systemName: "sparkle")
+                .motionTarget(.icon, player: player)
+            Text("Welcome")
+                .motionTarget(.caption, player: player)
+
+            Button("Play entrance") {
+                player.cancel()
+                do {
+                    try player.play(entrance())
+                    errorMessage = nil
+                } catch {
+                    errorMessage = error.localizedDescription
+                }
+            }
+
+            if let errorMessage {
+                Text(errorMessage)
+            }
+        }
+    }
+}
+```
+
+## Playback
+
+- A player runs one timeline at a time. `play` throws for an active run, unavailable targets, invalid values, or overlapping writes to the same property on the same target. Adjacent writes and concurrent writes to different properties are allowed.
+- Use `repeating: .count(3)` for three total iterations or `repeating: .forever` until you call `cancel()`. Iterations restart from the run's captured pose. A finite run applies its final pose. Cancellation and target loss leave the last applied pose on the remaining targets. The optional completion receives `.finished`, `.cancelled`, or `.targetLost`.
+- Transforms rotate about the view's center, then scale, translate, and project using an 800-point perspective. Geometry parity applies to the projected plane of the view.
+
+## Tests
+
+Run `swift test` for the scheduler, interpolation, playback, and projection tests. Run the full suite on macOS with an iOS Simulator to exercise both adapters.
+
+```sh
+xcrun simctl list devices booted
+xcodebuild test -scheme Motion -destination 'platform=iOS Simulator,id=<UDID>'
+```
