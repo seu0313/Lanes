@@ -1,5 +1,5 @@
 import { compileMotion, projectMotion, type MotionColor, type MotionProperty, type MotionSample, type MotionValues } from './core.js';
-import { MotionPlayback, type MotionClock, type MotionOutcome, type MotionRepeat } from './playback.js';
+import { MotionPlayback, type MotionClock, type MotionDirection, type MotionOutcome, type MotionRepeat } from './playback.js';
 import { identityTransform, transformProperties, type MotionTransform } from './values.js';
 
 export interface MotionPlayOptions {
@@ -23,6 +23,10 @@ const browserClock: MotionClock = {
 // A singular transform collapses clipped targets without taking ownership of visibility or opacity.
 const clippedTransform = 'matrix3d(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1)';
 
+export function prefersReducedMotion(): boolean {
+  return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
+
 /** Plays against addressed HTML elements and writes only the channels used by a run. */
 export class MotionPlayer {
   private readonly session: MotionPlayback;
@@ -35,6 +39,9 @@ export class MotionPlayer {
   }
 
   get isRunning(): boolean { return this.session.isRunning; }
+  get isPrepared(): boolean { return this.session.isPrepared; }
+  get currentTime(): number { return this.session.currentTime; }
+  get duration(): number { return this.session.duration; }
 
   /** Registers one element per ID. The returned release function is idempotent. */
   bind(id: string, element: HTMLElement): () => void {
@@ -48,13 +55,29 @@ export class MotionPlayer {
       if (this.bindings.get(id) !== binding) return;
       this.bindings.delete(id);
       this.elements.delete(element);
-      if (this.activeBindings?.get(id) === binding) this.session.targetLost();
+      if (this.activeBindings?.get(id) === binding) {
+        this.session.targetLost();
+        if (!this.session.isPrepared) this.activeBindings = undefined;
+      }
     };
   }
 
   play(document: unknown, options: MotionPlayOptions = {}): void {
-    if (this.isRunning) throw new Error('Motion player is already running');
-    const reducedMotion = options.reducedMotion ?? globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    this.configure(document, options, false);
+  }
+
+  /** Captures the targets for seekable playback, without applying a frame. */
+  prepare(document: unknown, options: MotionPlayOptions = {}): void {
+    this.configure(document, options, true);
+  }
+
+  resume(direction: MotionDirection = 'forward'): void { this.session.resume(direction); }
+  pause(): void { this.session.pause(); }
+  seek(seconds: number): void { this.session.seek(seconds); }
+
+  private configure(document: unknown, options: MotionPlayOptions, prepareOnly: boolean): void {
+    if (this.isPrepared) throw new Error('Motion player is already running');
+    const reducedMotion = options.reducedMotion ?? prefersReducedMotion();
     const motion = compileMotion(document, { reducedMotion });
     const captured = new Map<string, Binding>();
     this.session.play(motion, options.repeating ?? 1, {
@@ -76,13 +99,16 @@ export class MotionPlayer {
         applyFrame(frame, captured);
       },
     }, outcome => {
-      if (this.activeBindings === captured) this.activeBindings = undefined;
+      if (this.activeBindings === captured && (!prepareOnly || outcome !== 'finished')) this.activeBindings = undefined;
       options.onComplete?.(outcome);
-    });
+    }, prepareOnly);
   }
 
   /** Stops the run and leaves the last applied styles in place. */
-  cancel(): void { this.session.cancel(); }
+  cancel(): void {
+    this.session.cancel();
+    if (!this.session.isPrepared) this.activeBindings = undefined;
+  }
 }
 
 function captureBaseline(binding: Binding, properties: readonly MotionProperty[]): MotionValues {

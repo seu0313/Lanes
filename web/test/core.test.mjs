@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { compileMotion, projectMotion } from '../dist/library/core.js';
+import { MotionPlayback } from '../dist/library/playback.js';
 
 const fixture = file => JSON.parse(readFileSync(new URL(`../../shared/${file}`, import.meta.url), 'utf8'));
 const parity = fixture('parity.motion.json');
@@ -22,6 +23,35 @@ for (const { reducedMotion, duration, baselines, samples } of expected.cases) {
     approximately(compiled.duration, duration, 'duration');
     const sampler = compiled.resolve(baselines);
     for (const { time, targets } of samples) approximately(sampler.sample(time), targets, `time ${time}`);
+  });
+
+  test(`seeks and reverses the shared fixture with reduced motion ${reducedMotion}`, () => {
+    let tick;
+    let frame;
+    const playback = new MotionPlayback({
+      now: () => 0,
+      request: callback => { tick = callback; return 0; },
+      cancel: () => { tick = undefined; },
+    });
+    const outcomes = [];
+    playback.play(compileMotion(parity, { reducedMotion }), 1, {
+      capture: () => baselines,
+      available: () => true,
+      apply: sample => { frame = sample; },
+    }, outcome => outcomes.push(outcome), true);
+
+    for (const { time, targets } of samples) {
+      playback.seek(time);
+      approximately(frame, targets, `seek ${time}`);
+    }
+    assert.equal(playback.isRunning, false);
+    playback.resume('backward');
+    for (const { time, targets } of [...samples].reverse()) {
+      tick(duration - time);
+      approximately(frame, targets, `backward ${time}`);
+    }
+    assert.equal(playback.currentTime, 0);
+    assert.deepEqual(outcomes, ['finished']);
   });
 }
 

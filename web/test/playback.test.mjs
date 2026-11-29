@@ -235,3 +235,36 @@ test('scene cleanup is silent and explicit cancel reports once across reuse', ()
   controls.cancel();
   assert.deepEqual(outcomes, ['cancelled']);
 });
+
+test('scene controls pause, resume, change direction and restart with one baseline', () => {
+  const clock = new Clock();
+  const document = timeline();
+  const outcomes = [];
+  const { controls } = createMotionControls(new MotionPlayer(clock), () => ({
+    document, options: { onComplete: outcome => outcomes.push(outcome) },
+  }));
+  const card = element('0.25');
+  controls.target('card')(card);
+  controls.seek(0.5);
+  assert.equal(card.style.opacity, '0.625');
+  assert.equal(controls.duration, 1);
+  assert.equal(controls.isPlaying, false);
+  controls.play();
+  const stale = clock.tick(10.25);
+  controls.pause();
+  assert.equal(card.style.opacity, '0.8125');
+  assert.equal(clock.pending.size, 0);
+  clock.time = 11;
+  controls.backward.play();
+  stale(12);
+  assert.equal(controls.currentTime, 0.75);
+  clock.tick(11.25);
+  assert.equal(card.style.opacity, '0.625');
+  clock.time = 12;
+  controls.play();
+  clock.tick(12.5);
+  assert.equal(card.style.opacity, '1');
+  assert.deepEqual(outcomes, ['finished']);
+  controls.restart();
+  assert.equal(card.style.opacity, '0.25');
+});

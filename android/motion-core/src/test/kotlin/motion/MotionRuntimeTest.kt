@@ -141,6 +141,46 @@ class MotionRuntimeTest {
     }
 
     @Test
+    fun directPlaybackPausesAndSwitchesDirectionWithoutRecapturing() {
+        val clock = TestClock()
+        val playback = MotionPlayback(clock)
+        val frames = mutableListOf<Double>()
+        val outcomes = mutableListOf<MotionOutcome>()
+        var captures = 0
+        playback.prepare(
+            opacitySchedule(), captureBaseline = { _, _ ->
+                captures++
+                mapOf(MotionChannel.Opacity to MotionValue.Scalar(0.25))
+            },
+            isTargetAvailable = { true },
+            applyFrame = { frames.add(it.opacity()) },
+            completion = { outcomes.add(it) },
+        )
+        playback.seek(0.5)
+        assertEquals(0.625, frames.last(), 0.0)
+        playback.resume()
+        val stale = checkNotNull(clock.tick)
+        stale(10.25)
+        playback.pause()
+        assertFalse(playback.isRunning)
+        assertEquals(null, clock.tick)
+        assertEquals(0.75, playback.currentTime, 0.0)
+
+        clock.now = 11.0
+        playback.resume(MotionDirection.Backward)
+        stale(12.0)
+        assertEquals(0.75, playback.currentTime, 0.0)
+        clock.tick?.invoke(11.5)
+        assertEquals(0.4375, frames.last(), 0.0)
+        clock.now = 12.0
+        playback.resume()
+        clock.tick?.invoke(13.0)
+        assertEquals(1.0, frames.last(), 0.0)
+        assertEquals(1, captures)
+        assertEquals(listOf(MotionOutcome.Finished), outcomes)
+    }
+
+    @Test
     fun projectionMatchesPointTransformedInOrderAndHidesClippedPlane() {
         val width = 300.0
         val height = 160.0
@@ -186,7 +226,7 @@ class MotionRuntimeTest {
         """{"version":1,"nodes":[{"type":"track","target":"card","steps":[$step]}]}"""
 
     private class TestClock : MotionClock {
-        override val now = 10.0
+        override var now = 10.0
         var tick: ((Double) -> Unit)? = null
         override fun start(tick: (Double) -> Unit) {
             this.tick = tick

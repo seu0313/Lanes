@@ -1,12 +1,26 @@
-import type { MotionPlayer, MotionPlayOptions } from './dom.js';
+import { prefersReducedMotion, type MotionPlayer, type MotionPlayOptions } from './dom.js';
+import type { MotionDirection, MotionRepeat } from './playback.js';
 
 export type UseMotionOptions = MotionPlayOptions;
+
+export interface MotionPlaybackDirection {
+  play(): void;
+}
 
 export interface MotionControls {
   /** Returns a stable ref for one target in this scene. */
   target(id: string): (element: HTMLElement | null) => void;
-  /** Plays the current document, replacing any run started by these controls. */
+  readonly isPlaying: boolean;
+  readonly currentTime: number;
+  readonly duration: number;
+  readonly forward: MotionPlaybackDirection;
+  readonly backward: MotionPlaybackDirection;
+  /** Starts or resumes forward playback. */
   play(): void;
+  restart(): void;
+  pause(): void;
+  /** Applies the frame at an absolute time in seconds. */
+  seek(seconds: number): void;
   /** Cancels the active run and leaves its last frame in place. */
   cancel(): void;
 }
@@ -16,11 +30,43 @@ export function createMotionControls(
   inputs: () => { document: unknown; options?: UseMotionOptions },
 ): { controls: MotionControls; dispose(): void } {
   const refs = new Map<string, ReturnType<MotionControls['target']>>();
-  let currentRun: object | undefined;
+  let prepared: { document: unknown; reducedMotion: boolean; repeating: MotionRepeat } | undefined;
 
   function dispose(): void {
-    currentRun = undefined;
+    prepared = undefined;
     player.cancel();
+  }
+
+  function prepare(): boolean {
+    const { document, options } = inputs();
+    const reducedMotion = options?.reducedMotion ?? prefersReducedMotion();
+    const repeating = options?.repeating ?? 1;
+    if (player.isPrepared && prepared && prepared.document === document &&
+        prepared.reducedMotion === reducedMotion && prepared.repeating === repeating) return true;
+
+    dispose();
+    const snapshot = { document, reducedMotion, repeating };
+    player.prepare(document, {
+      reducedMotion, repeating,
+      onComplete(outcome) {
+        if (prepared === snapshot) inputs().options?.onComplete?.(outcome);
+      },
+    });
+    if (!player.isPrepared) return false;
+    prepared = snapshot;
+    return true;
+  }
+
+  function play(direction: MotionDirection, restart = false): void {
+    if (!prepare()) {
+      inputs().options?.onComplete?.('finished');
+      return;
+    }
+    if (restart) {
+      player.pause();
+      player.seek(0);
+    }
+    player.resume(direction);
   }
 
   return {
@@ -45,24 +91,17 @@ export function createMotionControls(
         refs.set(id, ref);
         return ref;
       },
-      play() {
-        dispose();
-        const run = {};
-        currentRun = run;
-        const { document, options } = inputs();
-        try {
-          player.play(document, {
-            ...options,
-            onComplete(outcome) {
-              if (currentRun !== run) return;
-              currentRun = undefined;
-              inputs().options?.onComplete?.(outcome);
-            },
-          });
-        } catch (error) {
-          if (currentRun === run) currentRun = undefined;
-          throw error;
-        }
+      get isPlaying() { return player.isRunning; },
+      get currentTime() { return player.currentTime; },
+      get duration() { return player.duration; },
+      forward: { play: () => play('forward') },
+      backward: { play: () => play('backward') },
+      play: () => play('forward'),
+      restart: () => play('forward', true),
+      pause() { player.pause(); },
+      seek(seconds) {
+        if (!Number.isFinite(seconds)) throw new RangeError('Motion seek time must be finite');
+        if (prepare()) player.seek(seconds);
       },
       cancel() {
         player.cancel();

@@ -20,20 +20,24 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import kotlin.math.roundToInt
 import motion.MotionDocument
-import motion.android.ViewMotionPlayer
+import motion.android.ViewMotionTimeline
+import motion.android.timeline
 
 class ArrivalActivity : Activity() {
-    private lateinit var player: ViewMotionPlayer
-    private lateinit var document: MotionDocument
+    private lateinit var timeline: ViewMotionTimeline
     private lateinit var action: Button
+    private lateinit var seekBar: SeekBar
+    private lateinit var timeLabel: TextView
+    private lateinit var pause: Button
+    private val refreshPlayback = Runnable { updatePlaybackControls() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        document = assets.open("arrival.motion.json").bufferedReader().use { MotionDocument.load(it) }
-        player = ViewMotionPlayer()
+        timeline = assets.open("arrival.motion.json").bufferedReader().use { MotionDocument.load(it) }.timeline()
 
         val viewport = ScrollView(this).apply {
             isFillViewport = true
@@ -73,37 +77,125 @@ class ArrivalActivity : Activity() {
         val title = label(R.string.arrival_title, 30f, "#F9F5FF", medium = true)
         val detail = label(R.string.arrival_detail, 16f, "#C7BCDE")
         action = replayButton()
+        column.addView(playbackPanel(), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            bottomMargin = 24.dp
+        })
         column.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         column.addView(badge, LinearLayout.LayoutParams(52.dp, 52.dp).apply { topMargin = 30.dp })
         column.addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 15.dp })
         column.addView(detail, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 9.dp })
         column.addView(action, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 30.dp })
-        player.bind("card", card)
-        player.bind("badge", badge)
-        player.bind("title", title)
-        player.bind("detail", detail)
-        player.bind("action", action)
+        timeline.bind("card", card)
+        timeline.bind("badge", badge)
+        timeline.bind("title", title)
+        timeline.bind("detail", detail)
+        timeline.bind("action", action)
 
         setContentView(viewport)
-        if (savedInstanceState == null) {
-            viewport.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw(): Boolean {
-                    viewport.viewTreeObserver.removeOnPreDrawListener(this)
+        viewport.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                viewport.viewTreeObserver.removeOnPreDrawListener(this)
+                if (savedInstanceState == null) {
                     replay()
-                    return true
+                } else {
+                    timeline.seek(savedInstanceState.getDouble("playbackTime", timeline.duration))
+                    updatePlaybackControls()
                 }
-            })
-        }
+                return true
+            }
+        })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putDouble("playbackTime", timeline.currentTime)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onStop() {
+        timeline.pause()
+        updatePlaybackControls()
+        super.onStop()
     }
 
     override fun onDestroy() {
-        player.cancel()
+        seekBar.removeCallbacks(refreshPlayback)
+        timeline.cancel()
         super.onDestroy()
     }
 
     private fun replay() {
-        action.isEnabled = false
-        player.play(document) { action.isEnabled = true }
+        timeline.pause()
+        timeline.seek(0.0)
+        play(timeline.forward)
+    }
+
+    private fun play(direction: ViewMotionTimeline) {
+        direction.play { updatePlaybackControls() }
+        updatePlaybackControls()
+    }
+
+    private fun updatePlaybackControls() {
+        seekBar.removeCallbacks(refreshPlayback)
+        val duration = timeline.duration
+        val position = timeline.currentTime
+        if (duration > 0.0) seekBar.progress = (position / duration * seekBar.max).roundToInt()
+        timeLabel.text = getString(R.string.playback_time, position, duration)
+        pause.isEnabled = timeline.isPlaying
+        action.isEnabled = !timeline.isPlaying && position == duration
+        if (timeline.isPlaying) seekBar.postOnAnimation(refreshPlayback)
+    }
+
+    private fun playbackPanel(): View = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = rounded("#211733", 16, "#4B3B64")
+        setPadding(8.dp, 6.dp, 8.dp, 10.dp)
+
+        val buttons = LinearLayout(context)
+        buttons.addView(playbackButton(R.string.replay, ::replay), controlWidth())
+        buttons.addView(playbackButton(R.string.play_backward) { play(timeline.backward) }, controlWidth())
+        pause = playbackButton(R.string.pause_playback) {
+            timeline.pause()
+            updatePlaybackControls()
+        }
+        buttons.addView(pause, controlWidth())
+        buttons.addView(playbackButton(R.string.play_forward) { play(timeline.forward) }, controlWidth())
+        addView(buttons, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
+        seekBar = SeekBar(context).apply {
+            max = 1000
+            contentDescription = getString(R.string.playback_position)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(view: SeekBar, progress: Int, fromUser: Boolean) {
+                    if (fromUser) {
+                        timeline.seek(timeline.duration * (progress.toDouble() / view.max))
+                        updatePlaybackControls()
+                    }
+                }
+                override fun onStartTrackingTouch(view: SeekBar) = Unit
+                override fun onStopTrackingTouch(view: SeekBar) = Unit
+            })
+        }
+        addView(seekBar, LinearLayout.LayoutParams(MATCH_PARENT, 48.dp))
+        timeLabel = TextView(context).apply {
+            textSize = 12f
+            setTextColor(Color.parseColor("#D5C5ED"))
+            gravity = Gravity.END
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            setPadding(8.dp, 0, 8.dp, 0)
+        }
+        addView(timeLabel, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
+
+    private fun controlWidth() = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+
+    private fun playbackButton(text: Int, click: () -> Unit) = Button(this).apply {
+        setText(text)
+        isAllCaps = false
+        textSize = 11f
+        minHeight = 48.dp
+        minWidth = 0
+        setPadding(2.dp, 0, 2.dp, 0)
+        setOnClickListener { click() }
     }
 
     private fun arrivalCard(): View = LinearLayout(this).apply {

@@ -4,6 +4,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class MotionParityTest {
@@ -35,13 +36,25 @@ class MotionParityTest {
             val reduced = case["reducedMotion"].asBoolean
             val schedule = document.compile(reducedMotion = reduced)
             assertEquals(case["duration"].asDouble, schedule.duration, epsilon)
-            val sampler = schedule.resolve(poses(case["baselines"]))
+            val baselines = poses(case["baselines"])
+            val sampler = schedule.resolve(baselines)
+            val clock = ParityClock()
+            val playback = MotionPlayback(clock)
+            var frame: MotionFrame = emptyMap()
+            val outcomes = mutableListOf<MotionOutcome>()
+            playback.prepare(
+                schedule, captureBaseline = { id, _ -> baselines[id] },
+                isTargetAvailable = { true }, applyFrame = { frame = it },
+                completion = { outcomes.add(it) },
+            )
 
-            for (entrySample in case.getAsJsonArray("samples")) {
-                val sample = entrySample.asJsonObject
+            val samples = case.getAsJsonArray("samples").map { it.asJsonObject }
+            for (sample in samples) {
                 val time = sample["time"].asDouble
                 val expected = poses(sample["targets"])
                 val actual = sampler.sample(time)
+                playback.seek(time)
+                assertEquals(actual, frame)
                 assertEquals("Targets at $time (reduced=$reduced)", expected.keys, actual.keys)
                 for ((id, pose) in expected) {
                     val sampled = actual.getValue(id)
@@ -62,7 +75,23 @@ class MotionParityTest {
                     }
                 }
             }
+            assertFalse(playback.isRunning)
+            playback.resume(MotionDirection.Backward)
+            for (sample in samples.asReversed()) {
+                val time = sample["time"].asDouble
+                checkNotNull(clock.tick)(schedule.duration - time)
+                assertEquals(sampler.sample(time), frame)
+            }
+            assertEquals(listOf(MotionOutcome.Finished), outcomes)
+            assertEquals(0.0, playback.currentTime, 0.0)
         }
+    }
+
+    private class ParityClock : MotionClock {
+        override val now = 0.0
+        var tick: ((Double) -> Unit)? = null
+        override fun start(tick: (Double) -> Unit) { this.tick = tick }
+        override fun stop() { tick = null }
     }
 
     private fun poses(element: JsonElement): MotionFrame = element.asJsonObject.entrySet().associate { (id, pose) ->

@@ -25,6 +25,8 @@ A SwiftUI view can pass its local `accessibilityReduceMotion` environment value 
 
 The runtimes use seconds, radians, and logical display units. Shared tests compare sampled properties across platforms. The view layout, fonts, and accessibility settings come from each host app.
 
+The Arrival demos on all three platforms provide play, pause, backward playback, and a slider that seeks in seconds.
+
 ## iOS demo gallery
 
 Open the playback panel with the sliders icon to replay, pause, play in either direction, or scrub to a time. Tap the current renderer name to switch between SwiftUI and UIKit. When iOS Reduce Motion is enabled, each demo uses a short opacity-only sequence. **Definition** shows the source used by the current scene, including the shared JSON in Arrival.

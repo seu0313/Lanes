@@ -20,9 +20,16 @@ button:focus-visible { outline: 2px solid #dbc9ff; outline-offset: 5px; }
   background: radial-gradient(ellipse at 50% 38%, #211834 0%, #151126 62%);
 }
 
-.toolbar-replay {
+.playback-toolbar {
   position: absolute;
   inset: 1.5rem 1.5rem auto auto;
+  z-index: 1;
+  display: grid;
+  justify-items: end;
+  gap: .5rem;
+}
+
+.playback-toggle, .playback-buttons button {
   padding: .55rem .85rem;
   border: 1px solid #4b3b64;
   border-radius: .65rem;
@@ -31,7 +38,24 @@ button:focus-visible { outline: 2px solid #dbc9ff; outline-offset: 5px; }
   font-size: .875rem;
 }
 
-.toolbar-replay:hover { background: #32234a; }
+.playback-toggle:hover, .playback-buttons button:hover { background: #32234a; }
+.playback-panel {
+  display: grid;
+  gap: .65rem;
+  max-width: calc(100vw - 3rem);
+  padding: .75rem;
+  border: 1px solid #4b3b64;
+  border-radius: .9rem;
+  background: #211733;
+  box-shadow: 0 .8rem 2rem #100b20a0;
+}
+
+.playback-buttons { display: flex; flex-wrap: wrap; gap: .4rem; }
+.playback-buttons button { flex: 1; min-height: 2.75rem; padding: .4rem .6rem; }
+.playback-buttons button:disabled { cursor: default; opacity: .55; }
+.playback-panel input { width: 100%; accent-color: #b695f4; }
+.playback-time { color: #d5c5ed; font-size: .8rem; font-variant-numeric: tabular-nums; text-align: end; }
+
 .scene { width: min(100%, 25rem); }
 
 .ticket {

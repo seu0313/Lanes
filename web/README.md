@@ -40,7 +40,10 @@ export function Example() {
   return (
     <>
       <h1 ref={motion.target('title')}>Arrival confirmed</h1>
-      <button onClick={motion.play}>Replay</button>
+      <button onClick={motion.play}>Play</button>
+      <button onClick={motion.pause}>Pause</button>
+      <button onClick={() => motion.seek(0.25)}>Seek to 0.25 seconds</button>
+      <button onClick={motion.backward.play}>Backward</button>
     </>
   );
 }
@@ -48,13 +51,16 @@ export function Example() {
 
 Each effect-bearing ID needs one mounted HTML element. `motion.target(id)` returns the same ref on every render, so you can use it in a list. Play from a button handler or a layout effect in the component that owns the hook.
 
-`motion.play()` validates the current document and replaces any active run. The replaced run and hook unmount complete silently. Pass `onComplete` to receive `'finished'`, `'cancelled'` from an explicit `motion.cancel()`, or `'targetLost'` when an active target disappears. The current callback receives the outcome. Changes to the document, repeat count, and reduced-motion preference apply on the next play.
+`motion.play()` starts or resumes forward playback. Use `motion.backward.play()` to play from the same position toward zero and `motion.restart()` for a Replay button. Forward play at the end starts from zero. Backward play at zero starts at the end of a finite timeline or at the first repeat boundary for an infinite timeline.
 
-Playback defaults to the OS reduced-motion preference and one iteration. Pass `reducedMotion` to override the preference or `repeating` as a positive integer or `'forever'`. Unmounting a target or cancelling leaves the last rendered frame in place.
+`motion.seek(seconds)` applies the requested frame immediately and keeps playback running or paused. Read `currentTime`, `duration`, and `isPlaying` when rendering controls. The Arrival demo polls these values only while its playback panel is open. The getters do not trigger React renders.
+
+Pass `onComplete` to receive `'finished'`, `'cancelled'` from an explicit `motion.cancel()`, or `'targetLost'` when an active target disappears. The hook unmounts silently. Document, repeat count, and reduced-motion changes select a new timeline on the next play or seek. Playback defaults to the OS reduced-motion preference and one iteration. Pass `reducedMotion` to override the preference or `repeating` as a positive integer or `'forever'`.
 
 ## Low-level API
 
 `MotionPlayer`, `useMotionPlayer`, and `useMotionTarget` remain available. The low-level `player.play(document, options)` rejects concurrent playback. To migrate a scene, replace the player and per-target hooks with `useMotion(document, options)` and use `motion.target(id)` for each ref.
+For seekable playback with the low-level player, call `player.prepare(document, options)` after binding targets. Then use `resume()`, `resume('backward')`, `pause()`, and `seek(seconds)`.
 
 Each registration starts with an identity logical transform, and later runs inherit its most recent transform. Motion reads computed opacity and background color at the start of a run when those properties are animated. Use a dedicated element for a Motion transform and put authored CSS transforms and transitions on a wrapper. The adapter uses the HTML border box dimensions reported by `offsetWidth` and `offsetHeight` for clipping and writes a centered `matrix3d`. Background colors are rendered as CSS `color(srgb ...)`. Browser CSS serialization, gamut conversion, and rasterization apply at the adapter boundary.
 

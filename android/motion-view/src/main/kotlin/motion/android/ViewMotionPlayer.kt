@@ -14,6 +14,7 @@ import motion.MotionChannel
 import motion.MotionClock
 import motion.MotionColor
 import motion.MotionDocument
+import motion.MotionDirection
 import motion.MotionException
 import motion.MotionOutcome
 import motion.MotionPlayback
@@ -40,6 +41,18 @@ class ViewMotionPlayer {
             return playback.isRunning
         }
 
+    internal val isPrepared: Boolean
+        get() {
+            checkMainThread()
+            return playback.isPrepared
+        }
+
+    internal val currentTime: Double
+        get() {
+            checkMainThread()
+            return playback.currentTime
+        }
+
     fun bind(id: String, view: View) {
         checkMainThread()
         require(id.isNotEmpty()) { "Target ID must be nonempty" }
@@ -49,7 +62,7 @@ class ViewMotionPlayer {
         val binding = Binding(view)
         binding.onDetach = {
             player.get()?.let { owner ->
-                if (owner.activeTargets?.get(id) === binding) owner.playback.targetLost()
+                if (owner.activeTargets?.get(id) === binding) owner.targetLost()
             }
         }
         bindings[id] = binding
@@ -64,7 +77,7 @@ class ViewMotionPlayer {
             view.removeOnAttachStateChangeListener(binding)
             view.removeOnLayoutChangeListener(binding)
         }
-        if (activeTargets?.get(id) === binding) playback.targetLost()
+        if (activeTargets?.get(id) === binding) targetLost()
     }
 
     /** Selects the reduced-motion timeline when the system has disabled animators. */
@@ -82,6 +95,31 @@ class ViewMotionPlayer {
         schedule: MotionSchedule,
         repeating: MotionRepeat = MotionRepeat.Once,
         completion: (MotionOutcome) -> Unit = {},
+    ) = configure(schedule, repeating, completion, prepareOnly = false)
+
+    internal fun prepare(schedule: MotionSchedule, completion: (MotionOutcome) -> Unit) =
+        configure(schedule, MotionRepeat.Once, completion, prepareOnly = true)
+
+    internal fun resume(direction: MotionDirection) {
+        checkMainThread()
+        playback.resume(direction)
+    }
+
+    internal fun pause() {
+        checkMainThread()
+        playback.pause()
+    }
+
+    internal fun seek(seconds: Double) {
+        checkMainThread()
+        playback.seek(seconds)
+    }
+
+    private fun configure(
+        schedule: MotionSchedule,
+        repeating: MotionRepeat,
+        completion: (MotionOutcome) -> Unit,
+        prepareOnly: Boolean,
     ) {
         checkMainThread()
         val targets = mutableMapOf<String, Binding>()
@@ -91,19 +129,20 @@ class ViewMotionPlayer {
         }
 
         try {
-            playback.play(
-                schedule = schedule,
-                repeating = repeating,
-                captureBaseline = { id, channels ->
+            val configure = if (prepareOnly) playback::prepare else playback::play
+            configure(
+                schedule,
+                repeating,
+                { id, channels ->
                     bindings[id]?.let { binding ->
                         targets[id] = binding
                         availableView(id)?.let { binding.captureBaseline(it, id, channels) }
                     }
                 },
-                isTargetAvailable = { availableView(it) != null },
-                applyFrame = apply@{ frame ->
+                { availableView(it) != null },
+                apply@{ frame ->
                     val views = frame.keys.associateWith { availableView(it) ?: run {
-                        playback.targetLost()
+                        targetLost()
                         return@apply
                     } }
                     activeTargets = targets
@@ -112,8 +151,10 @@ class ViewMotionPlayer {
                         targets.getValue(id).apply(views.getValue(id), pose)
                     }
                 },
-                completion = { outcome ->
-                    if (activeTargets === targets) activeTargets = null
+                { outcome ->
+                    if (activeTargets === targets && (!prepareOnly || outcome != MotionOutcome.Finished)) {
+                        activeTargets = null
+                    }
                     completion(outcome)
                 },
             )
@@ -127,6 +168,12 @@ class ViewMotionPlayer {
     fun cancel() {
         checkMainThread()
         playback.cancel()
+        if (!playback.isPrepared) activeTargets = null
+    }
+
+    private fun targetLost() {
+        playback.targetLost()
+        if (!playback.isPrepared) activeTargets = null
     }
 }
 

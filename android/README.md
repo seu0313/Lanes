@@ -44,6 +44,28 @@ Frames contain the animated channels only. Baseline channels omitted from the in
 
 ## Play on Android
 
+Create a timeline from the shared document and bind the views before playing it. The Arrival demo includes a scrubber and direction controls.
+
+```kotlin
+import motion.android.timeline
+
+val timeline = document.timeline()
+timeline.bind("card", card)
+timeline.bind("badge", badge)
+timeline.bind("title", title)
+timeline.bind("detail", detail)
+timeline.bind("action", action)
+
+timeline.play()
+timeline.pause()
+timeline.seek(0.25)
+timeline.backward.play()
+```
+
+Use `currentTime`, `duration`, and `isPlaying` to display controls. Seeking applies the sampled frame immediately and clamps to the timeline. Direction changes and replays reuse the captured starting values. A forward play at the end restarts at zero. A backward play at zero starts at the end. The timeline selects the reduced-motion branch when created, with an explicit `reducedMotion` override.
+
+## Low-level view player
+
 ```kotlin
 import motion.MotionDocument
 import motion.MotionRepeat

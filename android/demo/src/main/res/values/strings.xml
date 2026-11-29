@@ -5,4 +5,9 @@
     <string name="arrival_title">Arrival confirmed</string>
     <string name="arrival_detail">Your Kyoto pass is ready.</string>
     <string name="replay">Replay</string>
+    <string name="play_backward">Backward</string>
+    <string name="pause_playback">Pause</string>
+    <string name="play_forward">Forward</string>
+    <string name="playback_position">Timeline position</string>
+    <string name="playback_time">%1$.2f / %2$.2f s</string>
 </resources>
