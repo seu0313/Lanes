@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def arrivalSource = rootProject.file('../shared/arrival.motion.json')
+def arrivalAssets = layout.buildDirectory.dir('generated/arrivalAssets')
+def copyArrivalAsset = tasks.register('copyArrivalAsset', Sync) {
+    inputs.file(arrivalSource)
+    from arrivalSource
+    into arrivalAssets
+}
+
+android {
+    namespace 'motion.demo'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'motion.demo'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets.main.assets.srcDir(arrivalAssets)
+}
+
+tasks.named('preBuild') {
+    dependsOn copyArrivalAsset
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+dependencies {
+    implementation project(':motion-view')
+}

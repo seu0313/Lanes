@@ -1,0 +1,64 @@
+# Motion for React
+
+Run these commands from `web/` with Node 22.12 or later, or Node 20.19 or later on the Node 20 line.
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+```
+
+`npm run dev` serves the Arrival demo. `npm test` compiles the library and runs the shared parity fixture and deterministic playback tests. `npm run build` emits the ESM library and TypeScript declarations in `dist/library/` and a static demo in `dist/demo/`. Use `npm run preview` to serve the built demo. The demo imports the same source timeline as the native demos. [Arrival timeline](../shared/arrival.motion.json)
+
+To install a local build into another React app, pack the library from `web/` and install the resulting tarball from the app directory.
+
+```sh
+npm run build:library
+npm pack
+cd /path/to/react-app
+npm install /path/to/motion/web/motion-project-react-0.1.0.tgz
+```
+
+## Bind a React target
+
+```tsx
+import { useMotionPlayer, useMotionTarget } from '@motion-project/react';
+
+const timeline = {
+  version: 1,
+  nodes: [{
+    type: 'track',
+    target: 'title',
+    steps: [{ duration: 0.35, effects: [{ property: 'translateY', from: 20, to: 0 }] }],
+  }],
+};
+
+export function Example() {
+  const player = useMotionPlayer();
+  const title = useMotionTarget<HTMLHeadingElement>(player, 'title');
+
+  return (
+    <>
+      <h1 ref={title}>Arrival confirmed</h1>
+      <button onClick={() => { player.cancel(); player.play(timeline); }}>Replay</button>
+    </>
+  );
+}
+```
+
+Each effect-bearing ID needs one mounted HTML element. `player.play` validates the document and rejects a concurrent run. It defaults to the OS reduced-motion preference and one iteration. Pass `reducedMotion` explicitly to override that preference for the run. Pass `repeating` as a positive integer for a finite run or `'forever'`, and `onComplete` to receive `'finished'`, `'cancelled'`, or `'targetLost'`. Unmounting a target or cancelling leaves the last rendered frame in place.
+
+Each registration starts with an identity logical transform, and later runs inherit its most recent transform. Motion reads computed opacity and background color at the start of a run when those properties are animated. Use a dedicated element for a Motion transform and put authored CSS transforms and transitions on a wrapper. The adapter uses the HTML border box dimensions reported by `offsetWidth` and `offsetHeight` for clipping and writes a centered `matrix3d`. Background colors are rendered as CSS `color(srgb ...)`. Browser CSS serialization, gamut conversion, and rasterization apply at the adapter boundary.
+
+## Sample a timeline
+
+```ts
+import { compileMotion } from '@motion-project/react/core';
+
+const compiled = compileMotion(timeline, { reducedMotion: false });
+const sampler = compiled.resolve({ title: { translateY: 5 } });
+const frame = sampler.sample(compiled.duration / 2);
+```
+
+The core accepts decoded v1 JSON and validates both branches. Resolve once per baseline capture, then sample at any finite time in seconds. The sample includes only animated properties, with `scale` expanded into its three axes. Omitted baselines use the neutral transform, opacity `1`, and clear background. [Motion JSON v1 contract](../shared/README.md)

@@ -1,21 +1,37 @@
 # Motion
 
-Motion is a declarative iOS animation library for UIKit and SwiftUI. Define a timeline once and run it against views in either framework. It requires iOS 16+, Swift 6, and has no external dependencies.
+Motion is a declarative animation library for iOS, Android, and React. Define a timeline once in [Motion JSON](shared/README.md) and bind its target IDs to SwiftUI or UIKit views, Android views, or React elements. The Swift package also provides a native result-builder DSL and requires iOS 16+ and Swift 6.
 
-## Demo app
+## One timeline across platforms
 
-Open [Demo/MotionDemo.xcodeproj](Demo/MotionDemo.xcodeproj) in Xcode 16 or newer. Select the **MotionDemo** scheme and an iOS Simulator, then press **Run**. The app uses the local package from this checkout.
+The **Arrival** demo reads [the same timeline file](shared/arrival.motion.json) on each platform. It lifts and tilts the pass, then springs the badge, title, details, and replay button into place. The file also defines an opacity-only sequence for Reduce Motion.
 
-The demo opens each scene full screen.
+| Platform | Run Arrival | Library usage |
+| --- | --- | --- |
+| iOS | Open [MotionDemo.xcodeproj](Demo/MotionDemo.xcodeproj) in Xcode 16+, run the **MotionDemo** scheme, and select **Arrival**. | Use `MotionDocument` with the SwiftUI or UIKit player. |
+| Android | Open [android](android) as a Gradle project in Android Studio and run the demo module. | See [Android](android/README.md). |
+| React | In [web](web), run `npm ci` and `npm run dev`. | See [React](web/README.md). |
+
+Bundle the JSON with your app and decode it before starting playback on iOS. Use the track strings with `.motionTarget(_:player:)` or `UIKitMotionPlayer.bind(_:to:)`. The resulting timeline can be passed directly to either Swift player.
+
+```swift
+let document = try MotionDocument(contentsOf: timelineURL)
+let timeline = document.timeline(reduceMotion: reduceMotion)
+try player.play(timeline)
+```
+
+The runtimes use seconds, radians, and logical display units. Shared tests compare sampled properties across platforms. The view layout, fonts, and accessibility settings come from each host app.
+
+## iOS demo gallery
+
+Use **Replay** to rerun a scene and tap the current renderer name to switch between SwiftUI and UIKit. When iOS Reduce Motion is enabled, each demo uses a short opacity-only sequence. **Definition** shows the source used by the current scene, including the shared JSON in Arrival.
 
 - **Spark Sequence** connects two mascot bounces to a full-screen card expansion and a four-part reveal.
 - **Gate Pass** lifts a compact wallet card and unfolds it into a boarding pass.
 - **Focus Session** lifts the dial and rotates its arc, then sends a pulse through the timer and session details.
 - **Delivery Route** advances a parcel and progress line through the same waypoints before revealing the delivery confirmation.
 
-Use **Replay** to rerun a scene and tap the current renderer name to switch between SwiftUI and UIKit. The same timeline drives both renderers. When iOS Reduce Motion is enabled, the scene uses a short opacity-only sequence.
-
-Each example has a folder under [Examples](Demo/MotionDemo/Examples) with its own view and timeline files. **Definition** shows and copies the full timeline file that Xcode compiled for that example.
+Each native Swift example has separate view and timeline files under [Examples](Demo/MotionDemo/Examples).
 
 ## Install
 

@@ -1,0 +1,23 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.11.0'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.named('test') {
+    // Keep the test resources owned by the shared portable contract.
+    def shared = file('../../shared')
+    workingDir shared
+    inputs.files(
+        new File(shared, 'parity.motion.json'),
+        new File(shared, 'parity.expected.json'),
+        new File(shared, 'arrival.motion.json'),
+    )
+}

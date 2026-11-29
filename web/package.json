@@ -1,0 +1,38 @@
+{
+  "name": "@motion-project/react",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "files": ["dist/library"],
+  "exports": {
+    ".": {
+      "types": "./dist/library/index.d.ts",
+      "import": "./dist/library/index.js"
+    },
+    "./core": {
+      "types": "./dist/library/core.d.ts",
+      "import": "./dist/library/core.js"
+    }
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "npm run build:library && node --test test/*.test.mjs",
+    "build": "npm run build:library && tsc --project tsconfig.demo.json && vite build",
+    "build:library": "tsc --project tsconfig.json",
+    "preview": "vite preview"
+  },
+  "peerDependencies": {
+    "react": "^18.3.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  }
+}

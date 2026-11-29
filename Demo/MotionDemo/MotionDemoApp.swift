@@ -41,6 +41,7 @@ private struct DemoCatalogView: View {
             .navigationTitle("Motion Demo")
             .navigationDestination(for: DemoScenario.self) { scenario in
                 switch scenario {
+                case .arrival: ArrivalView(renderer: $renderer)
                 case .sparkSequence: SparkSequenceView(renderer: $renderer)
                 case .gatePass: GatePassView(renderer: $renderer)
                 case .focusSession: FocusSessionView(renderer: $renderer)

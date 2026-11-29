@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Motion Arrival</string>
+    <string name="card_label">ARRIVAL</string>
+    <string name="destination">Kyoto</string>
+    <string name="arrival_title">Arrival confirmed</string>
+    <string name="arrival_detail">Your Kyoto pass is ready.</string>
+    <string name="replay">Replay</string>
+</resources>

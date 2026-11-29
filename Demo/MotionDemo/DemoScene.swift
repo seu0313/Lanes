@@ -16,6 +16,7 @@ struct DemoSceneContext<ID: Hashable & Sendable> {
     let renderer: DemoRenderer
     let session: DemoPlayback<ID>.Session
     let status: DemoPlayback<ID>.Status
+    let replay: @MainActor () -> Void
 
     var finished: Bool { status == .finished }
 
@@ -92,7 +93,7 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
 
             content(DemoSceneContext(
                 viewport: viewport, reduceMotion: reduceMotion, renderer: renderer,
-                session: playback.session, status: status
+                session: playback.session, status: status, replay: restart
             ))
             .frame(width: geometry.size.width, height: geometry.size.height)
             .transaction { transaction in
@@ -151,8 +152,7 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
             Spacer()
 
             Button {
-                playback.cancel()
-                replay += 1
+                restart()
             } label: {
                 controlLabel { Image(systemName: "arrow.counterclockwise") }
             }
@@ -181,6 +181,12 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
         .padding(.top, 6)
+    }
+
+    private func restart() {
+        guard canStart else { return }
+        playback.cancel()
+        replay += 1
     }
 
     private func controlLabel<Label: View>(@ViewBuilder _ label: () -> Label) -> some View {

@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "type": "parallel",
+      "children": [
+        {
+          "type": "track",
+          "target": "card",
+          "steps": [
+            {
+              "duration": 0.25,
+              "effects": []
+            },
+            {
+              "duration": 0.5,
+              "easing": { "type": "cubicBezier", "x1": 0, "y1": 0, "x2": 0, "y2": 1 },
+              "effects": [
+                { "property": "translateX", "from": 20, "to": -10 },
+                { "property": "scale", "from": 0.8, "to": 1.1 },
+                {
+                  "property": "backgroundColor",
+                  "from": { "red": 1, "green": 0, "blue": 0, "alpha": 0.25 },
+                  "to": { "red": 0, "green": 0, "blue": 1, "alpha": 0.75 }
+                }
+              ]
+            },
+            {
+              "duration": 0.25,
+              "easing": { "type": "spring", "dampingRatio": 0.55, "stiffness": 400 },
+              "effects": [
+                { "property": "translateX", "to": 0 },
+                { "property": "translateZ", "from": null, "to": 40 },
+                { "property": "rotateX", "to": -0.2 },
+                { "property": "rotateY", "to": 0.3 },
+                { "property": "rotateZ", "to": 0.1 },
+                { "property": "scaleY", "to": 0.7 }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "stagger",
+          "delay": 0.125,
+          "children": [
+            {
+              "type": "track",
+              "target": "badge",
+              "steps": [
+                {
+                  "duration": 0.25,
+                  "easing": { "type": "easeOut" },
+                  "effects": [{ "property": "opacity", "to": 0.8 }]
+                }
+              ]
+            },
+            {
+              "type": "track",
+              "target": "title",
+              "steps": [
+                {
+                  "duration": 0.5,
+                  "easing": { "type": "spring", "dampingRatio": 0.7, "stiffness": 144 },
+                  "effects": [
+                    { "property": "translateY", "from": 60, "to": 0 },
+                    { "property": "opacity", "to": 1 }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "track",
+              "target": "card",
+              "steps": [
+                {
+                  "duration": 0.25,
+                  "easing": null,
+                  "effects": [{ "property": "opacity", "from": null, "to": 0.75 }]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "serial",
+      "children": [
+        {
+          "type": "track",
+          "target": "card",
+          "steps": [
+            {
+              "duration": 0.25,
+              "easing": { "type": "spring", "dampingRatio": 1.4, "stiffness": 100 },
+              "effects": [
+                { "property": "opacity", "to": 1 },
+                { "property": "scaleX", "to": 1 },
+                {
+                  "property": "backgroundColor",
+                  "to": { "red": 0, "green": 1, "blue": 0, "alpha": 0.5 }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reducedMotionNodes": [
+    {
+      "type": "parallel",
+      "children": [
+        {
+          "type": "track",
+          "target": "card",
+          "steps": [
+            {
+              "duration": 0.25,
+              "easing": { "type": "easeInOut" },
+              "effects": [{ "property": "opacity", "from": 0, "to": 1 }]
+            }
+          ]
+        },
+        {
+          "type": "track",
+          "target": "title",
+          "steps": [
+            {
+              "duration": 0.25,
+              "easing": { "type": "ease" },
+              "effects": [{ "property": "opacity", "from": 0, "to": 1 }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

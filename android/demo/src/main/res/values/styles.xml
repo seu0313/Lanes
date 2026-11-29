@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Motion" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#151126</item>
+        <item name="android:statusBarColor">#151126</item>
+        <item name="android:navigationBarColor">#151126</item>
+    </style>
+</resources>

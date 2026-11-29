@@ -7,6 +7,14 @@ let package = Package(
     products: [.library(name: "Motion", targets: ["Motion"])],
     targets: [
         .target(name: "Motion"),
-        .testTarget(name: "MotionTests", dependencies: ["Motion"]),
+        .testTarget(
+            name: "MotionTests",
+            dependencies: ["Motion"],
+            resources: [
+                .copy("../../shared/arrival.motion.json"),
+                .copy("../../shared/parity.motion.json"),
+                .copy("../../shared/parity.expected.json"),
+            ]
+        ),
     ]
 )
