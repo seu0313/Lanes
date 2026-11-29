@@ -12,6 +12,8 @@
 		D3A7E1000000000000000014 /* Motion in Frameworks */ = {isa = PBXBuildFile; productRef = D3A7E1000000000000000092 /* Motion */; };
 		D3A7E1000000000000000015 /* InterfaceDemoStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000025 /* InterfaceDemoStage.swift */; };
 		D3A7E1000000000000000016 /* DemoDefinitionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000026 /* DemoDefinitionView.swift */; };
+		D3A7E1000000000000000017 /* SparkSequenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000027 /* SparkSequenceView.swift */; };
+		D3A7E1000000000000000018 /* SparkMascot.png in Resources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000028 /* SparkMascot.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +23,9 @@
 		D3A7E1000000000000000024 /* MotionDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MotionDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D3A7E1000000000000000025 /* InterfaceDemoStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceDemoStage.swift; sourceTree = "<group>"; };
 		D3A7E1000000000000000026 /* DemoDefinitionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDefinitionView.swift; sourceTree = "<group>"; };
+		D3A7E1000000000000000027 /* SparkSequenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparkSequenceView.swift; sourceTree = "<group>"; };
+		D3A7E1000000000000000028 /* SparkMascot.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Assets/SparkMascot.png; sourceTree = "<group>"; };
+		D3A7E1000000000000000029 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,6 +54,9 @@
 				D3A7E1000000000000000023 /* DemoTimelines.swift */,
 				D3A7E1000000000000000025 /* InterfaceDemoStage.swift */,
 				D3A7E1000000000000000026 /* DemoDefinitionView.swift */,
+				D3A7E1000000000000000027 /* SparkSequenceView.swift */,
+				D3A7E1000000000000000028 /* SparkMascot.png */,
+				D3A7E1000000000000000029 /* Info.plist */,
 			);
 			path = MotionDemo;
 			sourceTree = "<group>";
@@ -109,7 +117,7 @@
 		D3A7E1000000000000000033 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (D3A7E1000000000000000018 /* SparkMascot.png in Resources */,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
@@ -138,6 +146,7 @@
 				D3A7E1000000000000000013 /* DemoTimelines.swift in Sources */,
 				D3A7E1000000000000000015 /* InterfaceDemoStage.swift in Sources */,
 				D3A7E1000000000000000016 /* DemoDefinitionView.swift in Sources */,
+				D3A7E1000000000000000017 /* SparkSequenceView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -175,6 +184,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MotionDemo/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Motion Demo";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -193,6 +203,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MotionDemo/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Motion Demo";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

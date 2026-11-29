@@ -14,6 +14,7 @@ final class MotionDisplayLinkClock: MotionClock {
         self.tick = tick
         let target = Target(owner: self)
         let displayLink = CADisplayLink(target: target, selector: #selector(Target.fire(_:)))
+        displayLink.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
         self.displayLink = displayLink
         displayLink.add(to: .main, forMode: .common)
     }

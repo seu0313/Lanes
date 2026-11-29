@@ -40,7 +40,11 @@ private struct DemoCatalogView: View {
             .listStyle(.insetGrouped)
             .navigationTitle("Motion Demo")
             .navigationDestination(for: DemoScenario.self) { scenario in
-                DemoScenarioView(scenario: scenario, renderer: $renderer)
+                if scenario == .sparkSequence {
+                    SparkSequenceView(renderer: $renderer)
+                } else {
+                    DemoScenarioView(scenario: scenario, renderer: $renderer)
+                }
             }
         }
         .tint(Color(red: 0.74, green: 0.68, blue: 1))
@@ -231,7 +235,7 @@ private struct StageGrid: View {
 }
 
 @MainActor
-private final class DemoPlayback: ObservableObject {
+final class DemoPlayback: ObservableObject {
     struct Session {
         let swiftUI: SwiftUIMotionPlayer<DemoTarget>
         let uiKit: UIKitMotionPlayer<DemoTarget>
@@ -265,9 +269,17 @@ private final class DemoPlayback: ObservableObject {
 
     func play(_ timeline: MotionTimeline<DemoTarget>, using renderer: DemoRenderer, repeating: MotionRepeat) {
         guard activeRun == nil else { return }
+        do {
+            try start(timeline, using: renderer, repeating: repeating)
+        } catch {
+            report(error)
+        }
+    }
+
+    func start(_ timeline: MotionTimeline<DemoTarget>, using renderer: DemoRenderer, repeating: MotionRepeat = .once) throws {
+        guard activeRun == nil else { throw MotionError.busy }
         let run = UUID()
         activeRun = run
-        status = .playing
         let completion: @MainActor (MotionOutcome) -> Void = { [weak self] outcome in
             // Target removal can finish while SwiftUI is updating the stage.
             Task { @MainActor [weak self] in
@@ -290,8 +302,13 @@ private final class DemoPlayback: ObservableObject {
             }
         } catch {
             activeRun = nil
-            status = .error(error.localizedDescription)
+            throw error
         }
+        status = .playing
+    }
+
+    func report(_ error: Error) {
+        status = .error(error.localizedDescription)
     }
 
     func cancel() {

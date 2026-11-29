@@ -201,16 +201,28 @@ struct InterfaceDemoStage: View {
         height: CGFloat,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        let content = content().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        return Group {
-            switch renderer {
-            case .swiftUI:
-                content.motionTarget(id, player: swiftUIPlayer)
-            case .uiKit:
-                UIKitInterfaceTarget(id: id, player: uiKitPlayer, content: content)
-            }
+        content()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .demoAnimatedTarget(id, using: renderer, swiftUI: swiftUIPlayer, uiKit: uiKitPlayer)
+            .frame(height: height)
+    }
+}
+
+extension View {
+    @MainActor
+    @ViewBuilder
+    func demoAnimatedTarget(
+        _ id: DemoTarget,
+        using renderer: DemoRenderer,
+        swiftUI: SwiftUIMotionPlayer<DemoTarget>,
+        uiKit: UIKitMotionPlayer<DemoTarget>
+    ) -> some View {
+        switch renderer {
+        case .swiftUI:
+            motionTarget(id, player: swiftUI)
+        case .uiKit:
+            UIKitInterfaceTarget(id: id, player: uiKit, content: self)
         }
-        .frame(height: height)
     }
 }
 
@@ -226,6 +238,12 @@ private struct UIKitInterfaceTarget<Content: View>: UIViewControllerRepresentabl
 
     func updateUIViewController(_ controller: HostedMotionTarget<Content>, context: Context) {
         controller.host.rootView = content
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiViewController: HostedMotionTarget<Content>, context: Context) -> CGSize? {
+        guard proposal.height == nil, let width = proposal.width, width.isFinite else { return nil }
+        let fitted = uiViewController.host.sizeThatFits(in: CGSize(width: width, height: UIView.layoutFittingExpandedSize.height))
+        return CGSize(width: width, height: fitted.height)
     }
 
     static func dismantleUIViewController(_ controller: HostedMotionTarget<Content>, coordinator: ()) {
