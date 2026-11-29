@@ -1,0 +1,218 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		D3A7E1000000000000000011 /* MotionDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000021 /* MotionDemoApp.swift */; };
+		D3A7E1000000000000000012 /* DemoStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000022 /* DemoStage.swift */; };
+		D3A7E1000000000000000013 /* DemoTimelines.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1000000000000000023 /* DemoTimelines.swift */; };
+		D3A7E1000000000000000014 /* Motion in Frameworks */ = {isa = PBXBuildFile; productRef = D3A7E1000000000000000092 /* Motion */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		D3A7E1000000000000000021 /* MotionDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionDemoApp.swift; sourceTree = "<group>"; };
+		D3A7E1000000000000000022 /* DemoStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoStage.swift; sourceTree = "<group>"; };
+		D3A7E1000000000000000023 /* DemoTimelines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoTimelines.swift; sourceTree = "<group>"; };
+		D3A7E1000000000000000024 /* MotionDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MotionDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D3A7E1000000000000000032 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (D3A7E1000000000000000014 /* Motion in Frameworks */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D3A7E1000000000000000041 = {
+			isa = PBXGroup;
+			children = (
+				D3A7E1000000000000000042 /* MotionDemo */,
+				D3A7E1000000000000000043 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D3A7E1000000000000000042 /* MotionDemo */ = {
+			isa = PBXGroup;
+			children = (
+				D3A7E1000000000000000021 /* MotionDemoApp.swift */,
+				D3A7E1000000000000000022 /* DemoStage.swift */,
+				D3A7E1000000000000000023 /* DemoTimelines.swift */,
+			);
+			path = MotionDemo;
+			sourceTree = "<group>";
+		};
+		D3A7E1000000000000000043 /* Products */ = {
+			isa = PBXGroup;
+			children = (D3A7E1000000000000000024 /* MotionDemo.app */,);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D3A7E1000000000000000002 /* MotionDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D3A7E1000000000000000082 /* Build configuration list for PBXNativeTarget "MotionDemo" */;
+			buildPhases = (
+				D3A7E1000000000000000031 /* Sources */,
+				D3A7E1000000000000000032 /* Frameworks */,
+				D3A7E1000000000000000033 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = MotionDemo;
+			packageProductDependencies = (D3A7E1000000000000000092 /* Motion */,);
+			productName = MotionDemo;
+			productReference = D3A7E1000000000000000024 /* MotionDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D3A7E1000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D3A7E1000000000000000002 = {CreatedOnToolsVersion = 16.0; };
+				};
+			};
+			buildConfigurationList = D3A7E1000000000000000081 /* Build configuration list for PBXProject "MotionDemo" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = D3A7E1000000000000000041;
+			packageReferences = (D3A7E1000000000000000091 /* XCLocalSwiftPackageReference ".." */,);
+			productRefGroup = D3A7E1000000000000000043 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (D3A7E1000000000000000002 /* MotionDemo */,);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D3A7E1000000000000000033 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D3A7E1000000000000000031 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D3A7E1000000000000000011 /* MotionDemoApp.swift in Sources */,
+				D3A7E1000000000000000012 /* DemoStage.swift in Sources */,
+				D3A7E1000000000000000013 /* DemoTimelines.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		D3A7E1000000000000000071 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		D3A7E1000000000000000072 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		D3A7E1000000000000000073 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Motion Demo";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.seu.motiondemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D3A7E1000000000000000074 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Motion Demo";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.seu.motiondemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D3A7E1000000000000000081 /* Build configuration list for PBXProject "MotionDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (D3A7E1000000000000000071 /* Debug */, D3A7E1000000000000000072 /* Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D3A7E1000000000000000082 /* Build configuration list for PBXNativeTarget "MotionDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (D3A7E1000000000000000073 /* Debug */, D3A7E1000000000000000074 /* Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		D3A7E1000000000000000091 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "..";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D3A7E1000000000000000092 /* Motion */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D3A7E1000000000000000091 /* XCLocalSwiftPackageReference ".." */;
+			productName = Motion;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D3A7E1000000000000000001 /* Project object */;
+}

@@ -7,6 +7,7 @@ Motion is a dependency-free Swift package for declarative iOS animation. `Packag
 - `Sources/Motion/MotionTimeline.swift` and `MotionEffect.swift` define the public result-builder DSL. A `MotionTimeline<ID>` describes effects against stable target IDs and can be reused in either framework.
 - `MotionSchedule.swift`, `MotionEasing.swift`, `MotionGeometry.swift`, and `MotionPlayback.swift` handle validation, scheduling, interpolation, projection, and the run lifecycle. These files build on Linux.
 - `UIKitMotionPlayer.swift` binds weak `UIView` references. `SwiftUIMotionPlayer.swift` registers views through `.motionTarget(_:player:)` while they are mounted. These adapters, the display-link clock, and Core Graphics conversion are guarded by `#if os(iOS)`.
+- `Demo/MotionDemo.xcodeproj` is the runnable iOS demo. Both renderers use the preset declarations in `Demo/MotionDemo/DemoTimelines.swift`.
 - `Tests/MotionTests` contains XCTest coverage for the core, each adapter, and parity between UIKit and SwiftUI.
 
 ## Behavior to preserve

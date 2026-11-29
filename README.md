@@ -2,6 +2,12 @@
 
 Motion is a declarative iOS animation library for UIKit and SwiftUI. Define a timeline once and run it against views in either framework. It requires iOS 16+, Swift 6, and has no external dependencies.
 
+## Demo app
+
+Open [Demo/MotionDemo.xcodeproj](Demo/MotionDemo.xcodeproj) in Xcode 16 or newer. Select the **MotionDemo** scheme and an iOS Simulator, then press **Run**. The app uses the local package from this checkout.
+
+Switch between SwiftUI and UIKit to compare the same stagger, spring, and 3D tilt timelines. Turn on **Loop** to repeat a timeline, use **Cancel** to freeze it mid-playback, and use **Reset** to restore the starting pose.
+
 ## Install
 
 In Xcode, use **File → Add Package Dependencies** and select the `project-c` checkout as a local package. Add the **Motion** product to your app target and use `import Motion`. A separate Swift package can declare `.package(path: "../project-c")` and depend on `.product(name: "Motion", package: "project-c")`.
