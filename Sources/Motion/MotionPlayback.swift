@@ -25,6 +25,15 @@ public enum MotionOutcome: Equatable, Sendable {
     case targetLost
 }
 
+func motionTimeWithinIteration(_ time: Double, start: Double = 0, duration: Double) -> Double {
+    let elapsed = time - start
+    if time < start + duration { return elapsed }
+    // Compare in timeline coordinates so a nonzero start does not shift an exact boundary.
+    let nearest = (elapsed / duration).rounded()
+    if nearest < 0x1p52, start + nearest * duration == time { return 0 }
+    return elapsed.truncatingRemainder(dividingBy: duration)
+}
+
 /// The start time and ticks use the same monotonic source, in seconds.
 @MainActor
 protocol MotionClock: AnyObject {
@@ -51,7 +60,7 @@ final class MotionPlaybackSession<ID: Hashable> {
     /// Frames are delivered as a batch. Report a loss discovered while applying via `targetLost()`.
     /// The initial frame and completion for a timeline with no effects are delivered synchronously.
     func play(
-        _ timeline: MotionTimeline<ID>,
+        _ timeline: Timeline<ID>,
         repeating: MotionRepeat = .once,
         captureBaseline: @MainActor (ID, Set<MotionChannel>) throws -> MotionPose?,
         isTargetAvailable: @escaping @MainActor (ID) -> Bool,
@@ -130,18 +139,9 @@ final class MotionPlaybackSession<ID: Hashable> {
         let elapsed = min(Double.greatestFiniteMagnitude, max(run.lastElapsed, time - run.start))
         run.lastElapsed = elapsed
         let finished = run.totalDuration.map { elapsed >= $0 } ?? false
-        let local = finished ? run.duration : timeWithinIteration(elapsed, duration: run.duration)
+        let local = finished ? run.duration : motionTimeWithinIteration(elapsed, duration: run.duration)
         run.applyFrame(run.sampler.frame(at: local))
         if finished { finish(run, outcome: .finished) }
-    }
-
-    private func timeWithinIteration(_ elapsed: Double, duration: Double) -> Double {
-        if elapsed < duration { return elapsed }
-
-        // Recognize rounded multiples while Double can still represent fractional iteration numbers.
-        let nearest = (elapsed / duration).rounded()
-        if nearest < 0x1p52, nearest * duration == elapsed { return 0 }
-        return elapsed.truncatingRemainder(dividingBy: duration)
     }
 
     private func finish(_ run: Run, outcome: MotionOutcome) {

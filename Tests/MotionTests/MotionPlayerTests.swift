@@ -19,7 +19,7 @@ final class MotionPlayerTests: XCTestCase {
             MotionNode.track("title") { MotionStep(duration: 1) { .translateY(from: 0, to: 32) } }
         }
         var outcomes: [MotionOutcome] = []
-        try player.play(timeline, repeating: .count(2)) { outcomes.append($0) }
+        try timeline.play(on: player, repeating: .count(2)) { outcomes.append($0) }
         XCTAssertEqual(clock.startCount, 1)
         XCTAssertThrowsError(try player.play(timeline)) {
             XCTAssertEqual($0 as? MotionError, .busy)

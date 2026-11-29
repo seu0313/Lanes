@@ -42,7 +42,7 @@ In Xcode, use **File → Add Package Dependencies** and select the `project-c` c
 
 ## Declare a timeline
 
-Use stable IDs to connect the declaration to views. This timeline starts the caption 80 milliseconds after the icon.
+Use stable IDs to connect the declaration to views. This timeline bounces the icon twice, then starts the caption 80 milliseconds after the icon's next movement begins.
 
 ```swift
 import Motion
@@ -51,29 +51,36 @@ enum Part: Hashable {
     case icon, caption
 }
 
-func entrance() -> MotionTimeline<Part> {
-    MotionTimeline {
-        MotionNode.stagger(delay: 0.08) {
-            MotionNode.track(.icon) {
-                MotionStep(duration: 0.25, easing: .easeOut) {
-                    MotionEffect.translateY(from: 16, to: 0)
-                    MotionEffect.rotateY(from: 0.35, to: 0)
-                    MotionEffect.scale(from: 0.85, to: 1)
-                }
-            }
-            MotionNode.track(.caption) {
-                MotionStep(duration: 0.25, easing: .easeInOut) {
-                    MotionEffect.opacity(from: 0, to: 1)
-                }
+func entrance() -> Timeline<Part> {
+    Timeline(playback: .serial) {
+        Track(target: .icon, playCount: 2) {
+            Motion(easing: .easeOut, duration: 0.16)
+                .translateY(to: -18)
+                .scale(to: 1.1)
+            Motion(easing: .spring(dampingRatio: 0.68, stiffness: 220), duration: 0.36)
+                .translateY(to: 0)
+                .scale(to: 1)
+        }
+        Timeline(playback: .stagger(delay: 0.08)) {
+            Track(target: .icon) { Motion().rotateY(from: 0.3) }
+            Track(target: .caption) {
+                Motion().translateY(from: 16).opacity(from: 0)
             }
         }
     }
 }
 ```
 
-Top-level nodes and steps within each track run in order. Use `MotionNode.serial` to group steps across targets, `.parallel` to start children together, or `.stagger(delay:)` to offset each child's start. Effects within one step run together. An empty step can insert a delay in a track.
+`Timeline` can contain tracks and nested timelines. Its default `playback` is `.serial`. Use `.parallel` to start children together or `.stagger(delay:)` to offset their start times.
 
-Effects include X/Y/Z translation in points, uniform and axis-specific scale, X/Y/Z rotation in radians, opacity in `0...1`, and background color using `MotionColor` with fixed sRGB components. A missing `from:` uses the preceding value of that property, or the target's starting value on its first use. Step timing defaults to `.linear`. Bézier presets, custom Bézier control points, and a spring with damping ratio and stiffness are also available.
+`Track` runs its motions in order against one target. `playCount` counts the first play and defaults to `1`. Each repeat uses the same inherited starting values and any explicit `from:` values. While a track repeats, its affected properties are reserved for that track through the end of its last iteration.
+
+`Motion` is one timed animation. Chained properties animate together, using a shared easing and duration. `Motion()` defaults to 0.3 seconds and `.easeInOut`. Use `Motion(duration:)` without any chained properties for a hold. Translations use points, rotations use radians, opacity ranges from 0 to 1, and background colors use `MotionColor` in sRGB.
+
+Supply either endpoint or both. An omitted endpoint uses the property's preceding value, or its captured starting value on first use. For example, `.opacity(from: 0)` animates from zero to the target's inherited opacity.
+
+Existing `MotionTimeline`, `MotionNode`, and `MotionStep` declarations can migrate incrementally. They are aliases for the types used by this DSL, and the effect builder is still available.
+After `import Motion`, use type names directly, such as `MotionPlayer` or `MotionTimeline`. Swift resolves a `Motion.` prefix to the new `Motion` type.
 
 ## UIKit
 
@@ -93,7 +100,7 @@ final class EntrancePlayback {
     }
 
     func play() throws {
-        try player.play(entrance())
+        try entrance().play(on: player)
     }
 }
 ```

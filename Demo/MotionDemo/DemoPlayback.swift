@@ -20,7 +20,7 @@ final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
     @Published private(set) var status: Status = .ready
     private var activeRun: UUID?
 
-    func start(_ timeline: MotionTimeline<ID>) throws {
+    func start(_ timeline: Timeline<ID>) throws {
         guard activeRun == nil else { throw MotionError.busy }
         let run = UUID()
         activeRun = run
@@ -39,7 +39,7 @@ final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
         }
 
         do {
-            try player.play(timeline, completion: completion)
+            try timeline.play(on: player, completion: completion)
         } catch {
             activeRun = nil
             throw error

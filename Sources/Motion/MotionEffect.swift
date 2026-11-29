@@ -56,18 +56,18 @@ public struct MotionColor: Equatable, Sendable {
 public struct MotionEffect {
     let channels: [MotionChannel]
     let from: MotionValue?
-    let to: MotionValue
+    let to: MotionValue?
 
-    private init(_ channels: [MotionChannel], from: Double?, to: Double) {
+    init(_ channels: [MotionChannel], from: Double?, to: Double?) {
         self.channels = channels
         self.from = from.map(MotionValue.scalar)
-        self.to = .scalar(to)
+        self.to = to.map(MotionValue.scalar)
     }
 
-    private init(from: MotionColor?, to: MotionColor) {
+    init(from: MotionColor?, to: MotionColor?) {
         channels = [.backgroundColor]
         self.from = from.map(MotionValue.color)
-        self.to = .color(to)
+        self.to = to.map(MotionValue.color)
     }
 
     public static func translateX(from: Double? = nil, to: Double) -> Self { Self([.translateX], from: from, to: to) }

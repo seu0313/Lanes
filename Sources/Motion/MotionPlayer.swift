@@ -48,7 +48,7 @@ public class MotionPlayer<ID: Hashable>: ObservableObject {
     /// Starts playback once each animated ID has exactly one live target.
     /// Missing and ambiguous IDs throw `MotionError.missingTarget`.
     public func play(
-        _ timeline: MotionTimeline<ID>,
+        _ timeline: Timeline<ID>,
         repeating: MotionRepeat = .once,
         completion: (@MainActor (MotionOutcome) -> Void)? = nil
     ) throws {
@@ -200,6 +200,18 @@ public extension MotionPlayer where ID == String {
             repeating: repeating,
             completion: completion
         )
+    }
+}
+
+public extension Timeline {
+    /// Plays this timeline on a player whose targets are already registered.
+    @MainActor
+    func play(
+        on player: MotionPlayer<ID>,
+        repeating: MotionRepeat = .once,
+        completion: (@MainActor (MotionOutcome) -> Void)? = nil
+    ) throws {
+        try player.play(self, repeating: repeating, completion: completion)
     }
 }
 #endif

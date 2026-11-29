@@ -21,62 +21,55 @@ struct GatePassLayout {
 enum GatePassTimeline {
     private static let ticketContent: [GatePassTarget] = [.flight, .boarding, .barcode, .passenger]
 
-    static func make(layout: GatePassLayout, reduceMotion: Bool) -> MotionTimeline<GatePassTarget> {
+    static func make(layout: GatePassLayout, reduceMotion: Bool) -> Timeline<GatePassTarget> {
         if reduceMotion { return reduced }
 
-        return MotionTimeline {
-            MotionNode.parallel {
-                MotionNode.track(.card) {
-                    MotionStep(duration: 0.22, easing: .easeInOut) {
-                        MotionEffect.scaleX(from: layout.pocketScaleX, to: layout.pocketScaleX)
-                        MotionEffect.scaleY(from: layout.pocketScaleY, to: layout.pocketScaleY)
-                        MotionEffect.translateY(from: layout.pocketOffset, to: layout.pocketOffset)
-                    }
+        return Timeline {
+            Timeline(playback: .parallel) {
+                Track(target: .card) {
+                    Motion(easing: .easeInOut, duration: 0.22)
+                        .scaleX(from: layout.pocketScaleX, to: layout.pocketScaleX)
+                        .scaleY(from: layout.pocketScaleY, to: layout.pocketScaleY)
+                        .translateY(from: layout.pocketOffset, to: layout.pocketOffset)
                 }
                 for target in ticketContent {
-                    MotionNode.track(target) {
-                        MotionStep(duration: 0.22, easing: .easeInOut) {
-                            MotionEffect.translateY(from: 18, to: 18)
-                            MotionEffect.opacity(from: 0, to: 0)
-                        }
+                    Track(target: target) {
+                        Motion(easing: .easeInOut, duration: 0.22)
+                            .translateY(from: 18, to: 18)
+                            .opacity(from: 0, to: 0)
                     }
                 }
             }
 
-            MotionNode.parallel {
-                MotionNode.track(.card) {
-                    MotionStep(duration: 0.18, easing: .easeInOut) {
-                        MotionEffect.translateY(to: layout.pocketOffset - 13)
-                        MotionEffect.rotateZ(from: 0, to: -0.055)
-                        MotionEffect.scaleX(to: layout.pocketScaleX * 1.04)
-                    }
-                    MotionStep(duration: 0.51, easing: .spring(dampingRatio: 0.76, stiffness: 210)) {
-                        MotionEffect.translateY(to: 0)
-                        MotionEffect.scaleX(to: 1)
-                        MotionEffect.scaleY(to: 1)
-                        MotionEffect.rotateZ(to: 0)
-                    }
+            Timeline(playback: .parallel) {
+                Track(target: .card) {
+                    Motion(easing: .easeInOut, duration: 0.18)
+                        .translateY(to: layout.pocketOffset - 13)
+                        .rotateZ(from: 0, to: -0.055)
+                        .scaleX(to: layout.pocketScaleX * 1.04)
+                    Motion(easing: .spring(dampingRatio: 0.76, stiffness: 210), duration: 0.51)
+                        .translateY(to: 0)
+                        .scaleX(to: 1)
+                        .scaleY(to: 1)
+                        .rotateZ(to: 0)
                 }
-                MotionNode.track(.walletLabel) {
-                    MotionStep(duration: 0.18, easing: .easeInOut) {
-                        MotionEffect.translateY(from: 0, to: -13)
-                        MotionEffect.rotateZ(from: 0, to: -0.055)
-                    }
-                    MotionStep(duration: 0.22, easing: .easeInOut) {
-                        MotionEffect.translateY(to: -34)
-                        MotionEffect.scale(from: 1, to: 0.92)
-                        MotionEffect.opacity(from: 1, to: 0)
-                    }
+                Track(target: .walletLabel) {
+                    Motion(easing: .easeInOut, duration: 0.18)
+                        .translateY(from: 0, to: -13)
+                        .rotateZ(from: 0, to: -0.055)
+                    Motion(easing: .easeInOut, duration: 0.22)
+                        .translateY(to: -34)
+                        .scale(from: 1, to: 0.92)
+                        .opacity(from: 1, to: 0)
                 }
-                MotionNode.serial {
-                    MotionNode.track(.flight) { MotionStep(duration: 0.44, easing: .easeOut) {} }
-                    MotionNode.stagger(delay: 0.095) {
+                Timeline(playback: .serial) {
+                    Track(target: .flight) { Motion(easing: .easeOut, duration: 0.44) }
+                    Timeline(playback: .stagger(delay: 0.095)) {
                         for target in ticketContent {
-                            MotionNode.track(target) {
-                                MotionStep(duration: 0.36, easing: .spring(dampingRatio: 0.79, stiffness: 260)) {
-                                    MotionEffect.translateY(to: 0)
-                                    MotionEffect.opacity(to: 1)
-                                }
+                            Track(target: target) {
+                                Motion(easing: .spring(dampingRatio: 0.79, stiffness: 260), duration: 0.36)
+                                    .translateY(to: 0)
+                                    .opacity(to: 1)
                             }
                         }
                     }
@@ -85,17 +78,15 @@ enum GatePassTimeline {
         }
     }
 
-    private static var reduced: MotionTimeline<GatePassTarget> {
-        MotionTimeline {
-            MotionNode.parallel {
-                MotionNode.track(.walletLabel) {
-                    MotionStep(duration: 0.16, easing: .easeOut) { MotionEffect.opacity(from: 1, to: 0) }
-                }
-                for target in ticketContent {
-                    MotionNode.track(target) {
-                        MotionStep(duration: 0.10, easing: .easeOut) { MotionEffect.opacity(from: 0, to: 0) }
-                        MotionStep(duration: 0.20, easing: .easeOut) { MotionEffect.opacity(to: 1) }
-                    }
+    private static var reduced: Timeline<GatePassTarget> {
+        Timeline(playback: .parallel) {
+            Track(target: .walletLabel) {
+                Motion(easing: .easeOut, duration: 0.16).opacity(from: 1, to: 0)
+            }
+            for target in ticketContent {
+                Track(target: target) {
+                    Motion(easing: .easeOut, duration: 0.10).opacity(from: 0, to: 0)
+                    Motion(easing: .easeOut, duration: 0.20).opacity(to: 1)
                 }
             }
         }

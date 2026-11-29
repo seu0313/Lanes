@@ -15,27 +15,25 @@ struct DeliveryRouteLayout {
 }
 
 enum DeliveryRouteTimeline {
-    static func make(layout: DeliveryRouteLayout, reduceMotion: Bool) -> MotionTimeline<DeliveryRouteTarget> {
+    static func make(layout: DeliveryRouteLayout, reduceMotion: Bool) -> Timeline<DeliveryRouteTarget> {
         if reduceMotion { return reduced }
         let width = layout.routeWidth
 
-        return MotionTimeline {
-            MotionNode.parallel {
-                MotionNode.track(.parcel) {
-                    MotionStep(duration: 0.22, easing: .easeInOut) {
-                        MotionEffect.translateX(from: -width / 2, to: -width / 2)
-                    }
+        return Timeline {
+            Timeline(playback: .parallel) {
+                Track(target: .parcel) {
+                    Motion(easing: .easeInOut, duration: 0.22)
+                        .translateX(from: -width / 2, to: -width / 2)
                 }
-                MotionNode.track(.progress) {
-                    MotionStep(duration: 0.22, easing: .easeInOut) {
-                        MotionEffect.opacity(from: 0, to: 0)
-                    }
+                Track(target: .progress) {
+                    Motion(easing: .easeInOut, duration: 0.22)
+                        .opacity(from: 0, to: 0)
                 }
-                MotionNode.track(.confirmation) {
-                    MotionStep(duration: 0.22, easing: .easeInOut) { MotionEffect.opacity(from: 0, to: 0) }
+                Track(target: .confirmation) {
+                    Motion(easing: .easeInOut, duration: 0.22).opacity(from: 0, to: 0)
                 }
-                MotionNode.track(.arrival) {
-                    MotionStep(duration: 0.22, easing: .easeInOut) { MotionEffect.opacity(from: 0, to: 0) }
+                Track(target: .arrival) {
+                    Motion(easing: .easeInOut, duration: 0.22).opacity(from: 0, to: 0)
                 }
             }
 
@@ -43,20 +41,18 @@ enum DeliveryRouteTimeline {
             pulse(.hub)
             travel(width: width, from: 0.5, to: 1, duration: 0.57)
 
-            MotionNode.parallel {
+            Timeline(playback: .parallel) {
                 pulse(.destination)
-                MotionNode.stagger(delay: 0.11) {
-                    MotionNode.track(.confirmation) {
-                        MotionStep(duration: 0.44, easing: .spring(dampingRatio: 0.75, stiffness: 225)) {
-                            MotionEffect.translateY(from: 34, to: 0)
-                            MotionEffect.opacity(to: 1)
-                        }
+                Timeline(playback: .stagger(delay: 0.11)) {
+                    Track(target: .confirmation) {
+                        Motion(easing: .spring(dampingRatio: 0.75, stiffness: 225), duration: 0.44)
+                            .translateY(from: 34, to: 0)
+                            .opacity(to: 1)
                     }
-                    MotionNode.track(.arrival) {
-                        MotionStep(duration: 0.36, easing: .easeOut) {
-                            MotionEffect.translateY(from: 15, to: 0)
-                            MotionEffect.opacity(to: 1)
-                        }
+                    Track(target: .arrival) {
+                        Motion(easing: .easeOut, duration: 0.36)
+                            .translateY(from: 15, to: 0)
+                            .opacity(to: 1)
                     }
                 }
             }
@@ -65,52 +61,46 @@ enum DeliveryRouteTimeline {
 
     private static func travel(
         width: Double, from start: Double, to end: Double, duration: Double
-    ) -> MotionNode<DeliveryRouteTarget> {
+    ) -> Timeline<DeliveryRouteTarget> {
         let startScale = max(0.001, start)
-        return .parallel {
-            MotionNode.track(.parcel) {
-                MotionStep(duration: duration, easing: .easeInOut) {
-                    MotionEffect.translateX(from: width * (start - 0.5), to: width * (end - 0.5))
-                }
+        return Timeline(playback: .parallel) {
+            Track(target: .parcel) {
+                Motion(easing: .easeInOut, duration: duration)
+                    .translateX(from: width * (start - 0.5), to: width * (end - 0.5))
             }
-            MotionNode.track(.parcel) {
-                MotionStep(duration: duration / 2, easing: .easeOut) {
-                    MotionEffect.translateY(from: 0, to: -15)
-                    MotionEffect.rotateZ(from: 0, to: -0.12)
-                }
-                MotionStep(duration: duration / 2, easing: .easeInOut) {
-                    MotionEffect.translateY(to: 0)
-                    MotionEffect.rotateZ(to: 0)
-                }
+            Track(target: .parcel) {
+                Motion(easing: .easeOut, duration: duration / 2)
+                    .translateY(from: 0, to: -15)
+                    .rotateZ(from: 0, to: -0.12)
+                Motion(easing: .easeInOut, duration: duration / 2)
+                    .translateY(to: 0)
+                    .rotateZ(to: 0)
             }
-            MotionNode.track(.progress) {
-                MotionStep(duration: duration, easing: .easeInOut) {
-                    MotionEffect.scaleX(from: startScale, to: end)
-                    MotionEffect.translateX(from: -width * (1 - startScale) / 2, to: -width * (1 - end) / 2)
-                    MotionEffect.opacity(from: 1, to: 1)
-                }
+            Track(target: .progress) {
+                Motion(easing: .easeInOut, duration: duration)
+                    .scaleX(from: startScale, to: end)
+                    .translateX(from: -width * (1 - startScale) / 2, to: -width * (1 - end) / 2)
+                    .opacity(from: 1, to: 1)
             }
         }
     }
 
-    private static func pulse(_ target: DeliveryRouteTarget) -> MotionNode<DeliveryRouteTarget> {
-        .track(target) {
-            MotionStep(duration: 0.11, easing: .easeOut) { MotionEffect.scale(from: 1, to: 1.72) }
-            MotionStep(duration: 0.15, easing: .spring(dampingRatio: 0.77, stiffness: 340)) { MotionEffect.scale(to: 1) }
+    private static func pulse(_ target: DeliveryRouteTarget) -> Track<DeliveryRouteTarget> {
+        Track(target: target) {
+            Motion(easing: .easeOut, duration: 0.11).scale(from: 1, to: 1.72)
+            Motion(easing: .spring(dampingRatio: 0.77, stiffness: 340), duration: 0.15).scale(to: 1)
         }
     }
 
-    private static var reduced: MotionTimeline<DeliveryRouteTarget> {
-        MotionTimeline {
-            MotionNode.parallel {
-                MotionNode.track(.progress) {
-                    MotionStep(duration: 0.18, easing: .easeOut) { MotionEffect.opacity(from: 0, to: 1) }
-                }
-                for target in [DeliveryRouteTarget.confirmation, .arrival] {
-                    MotionNode.track(target) {
-                        MotionStep(duration: 0.08, easing: .easeOut) { MotionEffect.opacity(from: 0, to: 0) }
-                        MotionStep(duration: 0.22, easing: .easeOut) { MotionEffect.opacity(to: 1) }
-                    }
+    private static var reduced: Timeline<DeliveryRouteTarget> {
+        Timeline(playback: .parallel) {
+            Track(target: .progress) {
+                Motion(easing: .easeOut, duration: 0.18).opacity(from: 0, to: 1)
+            }
+            for target in [DeliveryRouteTarget.confirmation, .arrival] {
+                Track(target: target) {
+                    Motion(easing: .easeOut, duration: 0.08).opacity(from: 0, to: 0)
+                    Motion(easing: .easeOut, duration: 0.22).opacity(to: 1)
                 }
             }
         }

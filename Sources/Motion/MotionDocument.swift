@@ -2,8 +2,8 @@ import Foundation
 
 /// A versioned Motion JSON document that can also be played by Android and React.
 public struct MotionDocument: Decodable {
-    private let standard: MotionTimeline<String>
-    private let reduced: MotionTimeline<String>?
+    private let standard: Timeline<String>
+    private let reduced: Timeline<String>?
 
     public init(data: Data) throws {
         self = try JSONDecoder().decode(Self.self, from: data)
@@ -14,7 +14,7 @@ public struct MotionDocument: Decodable {
     }
 
     /// Returns the authored reduced-motion sequence when requested and available.
-    public func timeline(reduceMotion: Bool = false) -> MotionTimeline<String> {
+    public func timeline(reduceMotion: Bool = false) -> Timeline<String> {
         reduceMotion ? reduced ?? standard : standard
     }
 
@@ -38,14 +38,14 @@ public struct MotionDocument: Decodable {
         case version, nodes, reducedMotionNodes
     }
 
-    private static func makeTimeline(_ nodes: [Node]) -> MotionTimeline<String> {
-        MotionTimeline {
+    private static func makeTimeline(_ nodes: [Node]) -> Timeline<String> {
+        Timeline {
             for node in nodes { node.value }
         }
     }
 
     private struct Node: Decodable {
-        let value: MotionNode<String>
+        let value: Timeline<String>
 
         private enum Kind: String, Decodable {
             case track, serial, parallel, stagger
@@ -58,7 +58,7 @@ public struct MotionDocument: Decodable {
         init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: Key.self)
             let kind = try container.decode(Kind.self, forKey: .type)
-            let content: MotionNode<String>.Content
+            let content: Timeline<String>.Content
             switch kind {
             case .track:
                 let id = try container.decode(String.self, forKey: .target)
@@ -67,16 +67,19 @@ public struct MotionDocument: Decodable {
                         forKey: .target, in: container, debugDescription: "Motion target IDs must be nonempty"
                     )
                 }
-                content = .track(id, try container.decode([Step].self, forKey: .steps).map(\.value))
+                let steps = try container.decode([Step].self, forKey: .steps)
+                content = .track(Track(target: id) {
+                    for step in steps { step.value }
+                })
             case .serial:
-                content = .serial(try container.decode([Node].self, forKey: .children).map(\.value))
+                content = .group(.serial, try container.decode([Node].self, forKey: .children).map(\.value))
             case .parallel:
-                content = .parallel(try container.decode([Node].self, forKey: .children).map(\.value))
+                content = .group(.parallel, try container.decode([Node].self, forKey: .children).map(\.value))
             case .stagger:
                 let delay = try container.decode(Double.self, forKey: .delay)
-                content = .stagger(delay, try container.decode([Node].self, forKey: .children).map(\.value))
+                content = .group(.stagger(delay: delay), try container.decode([Node].self, forKey: .children).map(\.value))
             }
-            value = MotionNode(content: content)
+            value = Timeline(content: content)
         }
     }
 
@@ -85,8 +88,8 @@ public struct MotionDocument: Decodable {
         let easing: Easing?
         let effects: [Effect]
 
-        var value: MotionStep {
-            MotionStep(duration: duration, easing: easing?.value ?? .linear) {
+        var value: Motion {
+            Motion(duration: duration, easing: easing?.value ?? .linear) {
                 for effect in effects { effect.value }
             }
         }

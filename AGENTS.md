@@ -4,7 +4,7 @@ Motion plays declarative animation timelines across iOS, Android, and React. The
 
 ## Code map
 
-- `Sources/Motion/MotionTimeline.swift` and `MotionEffect.swift` define the public result-builder DSL. A `MotionTimeline<ID>` describes effects against stable target IDs and can be reused in either framework.
+- `Sources/Motion/Timeline.swift` and `Motion.swift` define the Swift DSL. A `Timeline<ID>` groups `Track`s and nested timelines. Each `Motion` applies its chained properties together.
 - `shared/` contains the versioned JSON format documentation, the Arrival timeline, and the cross-platform sampling fixture. `Sources/Motion/MotionDocument.swift` decodes the same format into the existing Swift timeline.
 - `MotionSchedule.swift`, `MotionEasing.swift`, `MotionGeometry.swift`, and `MotionPlayback.swift` handle validation, scheduling, interpolation, projection, and the run lifecycle. These files build on Linux.
 - `MotionPlayer.swift` shares one playback session across weak `UIView` bindings and mounted SwiftUI targets registered through `.motionTarget(_:player:)`. The legacy player types use the same implementation. The iOS adapters, display-link clock, and Core Graphics conversion are guarded by `#if os(iOS)`.
@@ -14,7 +14,7 @@ Motion plays declarative animation timelines across iOS, Android, and React. The
 
 ## Behavior to preserve
 
-- Keep timing and interpolation in the shared core. Sequential offsets accumulate child durations. Staggered offsets are `index × delay`, and the group ends when its last child finishes. Represent property intervals as half-open so adjacent writes are allowed. Expand uniform scale into XYZ before checking for overlapping writes.
+- Keep timing and interpolation in the shared core. Sequential offsets accumulate child durations. Staggered offsets are `index × delay`, and the group ends when its last child finishes. Represent property intervals as half-open so adjacent writes are allowed. Expand uniform scale into XYZ before checking for overlapping writes. Store one cycle per repeating Swift track and reserve its affected channels until its final iteration ends.
 - Keep playback and UI mutations on the main actor. Capture starting values once per run, use absolute elapsed time for sampling, and keep the last applied frame on cancellation or target loss. Apply the exact final frame on finite completion and clear the run before invoking its completion handler.
 - Apply only the affected channels. Tie each run to the registrations captured at the start so a replacement view cannot receive frames from an earlier run. UIKit and SwiftUI share centered planar projection and premultiplied linear-sRGB interpolation. Keep framework-specific rendering and lifecycle code in the adapters.
 - Keep the JSON contract and sampled results aligned across runtimes. Use the shared parity fixture to verify changes to timing, inherited endpoints, easing, color, or reduced-motion selection. Bundle shared demo definitions directly from `shared/`.

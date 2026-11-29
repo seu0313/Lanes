@@ -24,75 +24,62 @@ struct SparkViewport: Equatable {
 enum SparkSequence {
     private static let content: [SparkTarget] = [.sparkGuide, .sparkTitle, .sparkDetail, .sparkAction]
 
-    static func timeline(in viewport: SparkViewport, reduceMotion: Bool) -> MotionTimeline<SparkTarget> {
+    static func timeline(in viewport: SparkViewport, reduceMotion: Bool) -> Timeline<SparkTarget> {
         if reduceMotion { return reducedTimeline }
 
-        return MotionTimeline {
-            MotionNode.parallel {
+        return Timeline {
+            Timeline(playback: .parallel) {
                 for target in content {
-                    MotionNode.track(target) {
-                        MotionStep(duration: 0.18, easing: .easeOut) {
-                            MotionEffect.translateY(from: 60, to: 60)
-                            MotionEffect.opacity(from: 0, to: 0)
-                        }
+                    Track(target: target) {
+                        Motion(easing: .easeOut, duration: 0.18)
+                            .translateY(from: 60, to: 60)
+                            .opacity(from: 0, to: 0)
                     }
                 }
             }
 
-            MotionNode.parallel {
-                MotionNode.track(.sparkMascot) {
-                    for _ in 0..<2 {
-                        MotionStep(duration: 0.22, easing: .easeOut) {
-                            MotionEffect.translateY(from: 0, to: -18)
-                            MotionEffect.scale(from: 1, to: 1.1)
-                        }
-                        MotionStep(duration: 0.48, easing: .spring(dampingRatio: 0.58, stiffness: 300)) {
-                            MotionEffect.translateY(to: 0)
-                            MotionEffect.scale(to: 1)
-                        }
-                    }
+            Timeline(playback: .parallel) {
+                Track(target: .sparkMascot, playCount: 2) {
+                    Motion(easing: .easeOut, duration: 0.22)
+                        .translateY(from: 0, to: -18)
+                        .scale(from: 1, to: 1.1)
+                    Motion(easing: .spring(dampingRatio: 0.58, stiffness: 300), duration: 0.48)
+                        .translateY(to: 0)
+                        .scale(to: 1)
                 }
-                MotionNode.track(.sparkShadow) {
-                    for _ in 0..<2 {
-                        MotionStep(duration: 0.22, easing: .easeOut) {
-                            MotionEffect.scaleX(from: 1, to: 0.72)
-                            MotionEffect.opacity(from: 1, to: 0.48)
-                        }
-                        MotionStep(duration: 0.48, easing: .spring(dampingRatio: 0.68, stiffness: 300)) {
-                            MotionEffect.scaleX(to: 1)
-                            MotionEffect.opacity(to: 1)
-                        }
-                    }
+                Track(target: .sparkShadow, playCount: 2) {
+                    Motion(easing: .easeOut, duration: 0.22)
+                        .scaleX(from: 1, to: 0.72)
+                        .opacity(from: 1, to: 0.48)
+                    Motion(easing: .spring(dampingRatio: 0.68, stiffness: 300), duration: 0.48)
+                        .scaleX(to: 1)
+                        .opacity(to: 1)
                 }
             }
 
-            MotionNode.parallel {
-                MotionNode.track(.sparkCard) {
-                    MotionStep(duration: 0.40, easing: .cubicBezier(x1: 0.28, y1: 0.05, x2: 0.13, y2: 1)) {
-                        MotionEffect.scale(from: 1, to: viewport.coverScale)
-                    }
+            Timeline(playback: .parallel) {
+                Track(target: .sparkCard) {
+                    Motion(easing: .cubicBezier(x1: 0.28, y1: 0.05, x2: 0.13, y2: 1), duration: 0.40)
+                        .scale(from: 1, to: viewport.coverScale)
                 }
-                MotionNode.track(.sparkMascot) {
-                    MotionStep(duration: 0.32, easing: .easeInOut) {
-                        MotionEffect.translateY(to: 34)
-                        MotionEffect.scale(to: 0.54)
-                        MotionEffect.opacity(from: 1, to: 0)
-                    }
+                Track(target: .sparkMascot) {
+                    Motion(easing: .easeInOut, duration: 0.32)
+                        .translateY(to: 34)
+                        .scale(to: 0.54)
+                        .opacity(from: 1, to: 0)
                 }
-                MotionNode.track(.sparkShadow) {
-                    MotionStep(duration: 0.24, easing: .easeOut) {
-                        MotionEffect.opacity(to: 0)
-                    }
+                Track(target: .sparkShadow) {
+                    Motion(easing: .easeOut, duration: 0.24)
+                        .opacity(to: 0)
                 }
-                MotionNode.serial {
-                    MotionNode.track(.sparkGuide) { MotionStep(duration: 0.30, easing: .easeOut) {} }
-                    MotionNode.stagger(delay: 0.10) {
+                Timeline(playback: .serial) {
+                    Track(target: .sparkGuide) { Motion(easing: .easeOut, duration: 0.30) }
+                    Timeline(playback: .stagger(delay: 0.10)) {
                         for target in content {
-                            MotionNode.track(target) {
-                                MotionStep(duration: 0.65, easing: .spring(dampingRatio: 0.72, stiffness: 215)) {
-                                    MotionEffect.translateY(to: 0)
-                                    MotionEffect.opacity(to: 1)
-                                }
+                            Track(target: target) {
+                                Motion(easing: .spring(dampingRatio: 0.72, stiffness: 215), duration: 0.65)
+                                    .translateY(to: 0)
+                                    .opacity(to: 1)
                             }
                         }
                     }
@@ -101,23 +88,21 @@ enum SparkSequence {
         }
     }
 
-    private static var reducedTimeline: MotionTimeline<SparkTarget> {
-        MotionTimeline {
-            MotionNode.parallel {
-                MotionNode.track(.sparkCard) {
-                    MotionStep(duration: 0.22, easing: .easeInOut) { MotionEffect.opacity(from: 0, to: 1) }
-                }
-                MotionNode.track(.sparkMascot) {
-                    MotionStep(duration: 0.16, easing: .easeOut) { MotionEffect.opacity(from: 1, to: 0) }
-                }
-                MotionNode.track(.sparkShadow) {
-                    MotionStep(duration: 0.16, easing: .easeOut) { MotionEffect.opacity(from: 1, to: 0) }
-                }
-                for target in content {
-                    MotionNode.track(target) {
-                        MotionStep(duration: 0.10, easing: .easeOut) { MotionEffect.opacity(from: 0, to: 0) }
-                        MotionStep(duration: 0.20, easing: .easeOut) { MotionEffect.opacity(to: 1) }
-                    }
+    private static var reducedTimeline: Timeline<SparkTarget> {
+        Timeline(playback: .parallel) {
+            Track(target: .sparkCard) {
+                Motion(easing: .easeInOut, duration: 0.22).opacity(from: 0, to: 1)
+            }
+            Track(target: .sparkMascot) {
+                Motion(easing: .easeOut, duration: 0.16).opacity(from: 1, to: 0)
+            }
+            Track(target: .sparkShadow) {
+                Motion(easing: .easeOut, duration: 0.16).opacity(from: 1, to: 0)
+            }
+            for target in content {
+                Track(target: target) {
+                    Motion(easing: .easeOut, duration: 0.10).opacity(from: 0, to: 0)
+                    Motion(easing: .easeOut, duration: 0.20).opacity(to: 1)
                 }
             }
         }

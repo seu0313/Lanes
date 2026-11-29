@@ -54,7 +54,7 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
 
     private let scenario: DemoScenario
     private let backdrop: Color
-    private let timeline: @MainActor (DemoViewport, Bool) -> MotionTimeline<ID>
+    private let timeline: @MainActor (DemoViewport, Bool) -> Timeline<ID>
     private let content: @MainActor (DemoSceneContext<ID>) -> Content
 
     private struct RunRequest: Equatable, Sendable {
@@ -68,7 +68,7 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
         _ scenario: DemoScenario,
         renderer: Binding<DemoRenderer>,
         backdrop: Color,
-        timeline: @escaping @MainActor (DemoViewport, Bool) -> MotionTimeline<ID>,
+        timeline: @escaping @MainActor (DemoViewport, Bool) -> Timeline<ID>,
         @ViewBuilder content: @escaping @MainActor (DemoSceneContext<ID>) -> Content
     ) {
         self.scenario = scenario
