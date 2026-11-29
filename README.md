@@ -66,7 +66,7 @@ final class EntrancePlayback {
 
 ## SwiftUI
 
-Keep a player in `@StateObject` and attach `.motionTarget` to the views that should move. Start playback after the targets appear. The animated background occupies the enclosing modifier's view bounds and transforms with the content.
+Keep a player in `@StateObject` and attach `.motionTarget` to the views that should move. Start playback after the targets appear. The modifier composites the content and animated background into the view bounds before applying the projection.
 
 ```swift
 import Motion
