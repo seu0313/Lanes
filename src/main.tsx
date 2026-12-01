@@ -10,7 +10,7 @@ import { downloadJSON, fileStem, readImage } from './files';
 import { LayerInspector, MotionInspector } from './Inspector';
 import { addLayer, demoProject, layerBaseline, newProject, readProject, type Project } from './project';
 import { validateScene, type Layer } from './scene';
-import { Timeline, type SelectedStep } from './Timeline';
+import { TimelineEditor, type SelectedStep } from './TimelineEditor';
 import { editNode, editNodes, nodeAt, nodesFor, type Branch, type Group, type NodePath } from './timeline';
 import { TransitionDialog } from './TransitionDialog';
 import { usePlayhead } from './usePlayhead';
@@ -289,7 +289,7 @@ function Studio() {
         </div>
       </aside>
 
-      <Timeline nodes={nodes} layers={project.scene.start} duration={duration} head={head} branch={branch}
+      <TimelineEditor nodes={nodes} layers={project.scene.start} duration={duration} head={head} branch={branch}
         changeBranch={chooseBranch} selection={selection} select={selectNode} add={addNode} hasLayer={project.scene.start.length > 0}
         valid={!compilation.error} play={playback} seek={seek}/>
     </div>

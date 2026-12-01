@@ -58,7 +58,7 @@ function Structure({ nodes, layers, select, selection, parent = [] }: {
   })}</ul>;
 }
 
-export function Timeline(props: Props) {
+export function TimelineEditor(props: Props) {
   const { nodes, layers, duration, head, branch, changeBranch, selection, select, add, hasLayer, valid, play, seek } = props;
   const [structure, setStructure] = useState(false);
   const [menu, setMenu] = useState(false);
