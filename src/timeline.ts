@@ -71,11 +71,16 @@ export function samePath(a: NodePath | undefined, b: NodePath) {
   return a?.length === b.length && a.every((value, index) => value === b[index]);
 }
 
+export function editTrackSteps(nodes: readonly MotionNode[], path: NodePath, edit: (steps: readonly MotionStep[]) => readonly MotionStep[]) {
+  const track = nodeAt(nodes, path);
+  if (track?.type !== 'track') return nodes;
+  const steps = edit(track.steps);
+  return steps === track.steps ? nodes : editNode(nodes, path, () => ({ ...track, steps }));
+}
+
 export function setStepDuration(nodes: readonly MotionNode[], path: NodePath, index: number, duration: number) {
   const current = nodeAt(nodes, path);
   if (!Number.isFinite(duration) || duration <= 0 || current?.type !== 'track'
     || !current.steps[index] || current.steps[index].duration === duration) return nodes;
-  return editNode(nodes, path, node => node.type === 'track' ? {
-    ...node, steps: node.steps.map((step, position) => position === index ? { ...step, duration } : step),
-  } : node);
+  return editTrackSteps(nodes, path, steps => steps.map((step, position) => position === index ? { ...step, duration } : step));
 }

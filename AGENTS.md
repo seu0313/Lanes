@@ -7,6 +7,7 @@ Motion Studio authors Motion JSON v1 with a standalone React editor and a local 
 - `src/main.tsx` owns the editing session, project state, and export controls. `Canvas.tsx`, `TimelineEditor.tsx`, and `Inspector.tsx` implement its editor panels. `src/timeline.ts` contains the timeline tree and layout logic.
 - `src/project.ts` loads files, matches scene layers, and generates Motion tracks from two poses. `src/scene.ts` defines the Studio scene model used by both entry points.
 - `src/history.ts` records project edits for undo and redo. `src/draft.ts` saves the active browser draft in IndexedDB.
+- `src/ContextMenu.tsx` handles keyboard navigation, focus, and placement for the canvas, layer, and timeline context menus.
 - `src/playhead.ts` models the clock and seek behavior. `src/usePlayhead.ts` drives it with browser animation frames.
 - `figma/main.ts` captures the selection using the Figma Plugin API. `figma/ui.ts` handles the iframe and local file download. `scripts/build-figma.mjs` builds the standalone development manifest and bundles.
 - `vendor/motion/` contains the upstream Motion core for validation, sampling, and projection. It also contains the Arrival example and a record of the upstream revision. [Motion source revision](vendor/motion/UPSTREAM.md)

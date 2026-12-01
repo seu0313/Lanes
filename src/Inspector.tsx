@@ -1,12 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, CircleHelp, Clock3, Copy, Plus, Trash2 } from 'lucide-react';
 import type { MotionColor, MotionEasing, MotionEffect, MotionNode, MotionStep } from '../vendor/motion/core';
+import { canAddEffect, defaultEffect, effectLabels, effectProperties } from './effects';
 import { colorHex, hexColor, type Layer, type Scene } from './scene';
-
-const properties = [
-  'translateX', 'translateY', 'translateZ', 'scale', 'scaleX', 'scaleY', 'scaleZ',
-  'rotateX', 'rotateY', 'rotateZ', 'opacity', 'backgroundColor',
-] as const;
 
 const easingTypes = ['linear', 'ease', 'easeIn', 'easeOut', 'easeInOut', 'cubicBezier', 'spring'] as const;
 const easingLabels = {
@@ -102,11 +98,6 @@ export function LayerInspector({ layer, scene, changeLayer, changeScene, remove,
   </>;
 }
 
-function defaultEffect(property: MotionEffect['property']): MotionEffect {
-  if (property === 'backgroundColor') return { property, to: hexColor('#7d71fb') };
-  return { property, to: property === 'opacity' || property.startsWith('scale') ? 1 : 0 };
-}
-
 function EffectEditor({ effect, change, remove }: {
   effect: MotionEffect; change: (effect: MotionEffect) => void; remove: () => void;
 }) {
@@ -114,7 +105,7 @@ function EffectEditor({ effect, change, remove }: {
   return <div className="effect-editor">
     <div className="effect-heading">
       <select aria-label="Animated property" value={effect.property} onChange={event => change(defaultEffect(event.target.value as MotionEffect['property']))}>
-        {properties.map(property => <option key={property}>{property}</option>)}
+        {effectProperties.map(property => <option key={property} value={property}>{effectLabels[property]}</option>)}
       </select>
       <button className="icon-button danger" aria-label="Remove effect" title="Remove effect" onClick={remove}><Trash2 size={15}/></button>
     </div>
@@ -157,6 +148,7 @@ export function MotionInspector({ node, stepIndex, layers, updateNode, selectSte
   if (!node) return <div className="inspector-empty"><Clock3 size={24}/><p>Select a step in the timeline or a node in Structure.</p></div>;
 
   const step = node.type === 'track' ? node.steps[stepIndex] : undefined;
+  const nextEffect = step && effectProperties.find(property => canAddEffect(step.effects, property));
   function updateStep(edit: (step: MotionStep) => MotionStep) {
     updateNode(current => current.type === 'track'
       ? { ...current, steps: current.steps.map((item, index) => index === stepIndex ? edit(item) : item) } : current);
@@ -252,9 +244,9 @@ export function MotionInspector({ node, stepIndex, layers, updateNode, selectSte
       {step.effects.map((effect, index) => <EffectEditor key={`${stepIndex}-${index}`} effect={effect}
         change={value => updateStep(item => ({ ...item, effects: item.effects.map((entry, i) => i === index ? value : entry) }))}
         remove={() => updateStep(item => ({ ...item, effects: item.effects.filter((_, i) => i !== index) }))}/>)}
-      <button className="button" onClick={() => updateStep(item => ({ ...item, effects: [...item.effects,
-        defaultEffect(properties.find(property => !item.effects.some(effect => effect.property === property)) ?? 'opacity'),
-      ] }))}><Plus size={15}/> Add effect</button>
+      <button className="button" disabled={!nextEffect} onClick={() => {
+        if (nextEffect) updateStep(item => ({ ...item, effects: [...item.effects, defaultEffect(nextEffect)] }));
+      }}><Plus size={15}/> Add effect</button>
     </PanelSection>}
   </>;
 }

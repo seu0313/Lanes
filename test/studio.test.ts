@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compileMotion, type MotionDocument } from '../vendor/motion/core';
+import { canAddEffect, defaultEffect } from '../src/effects';
 import { newHistory, projectHistory } from '../src/history';
 import { initialPlayhead, play, seek, tick } from '../src/playhead';
 import { presetLabels, presetSteps, type Preset } from '../src/presets';
-import { demoProject, duplicateLayer, generateTransition, matchLayers, newProject, pairEffects, readProject } from '../src/project';
+import { addLayer, demoProject, duplicateLayer, generateTransition, matchLayers, newProject, pairEffects, readProject } from '../src/project';
 import { emptyScene, hexColor, makeLayer } from '../src/scene';
-import { editNode, editNodes, layoutBlocks, nodeAt, nodesFor, setStepDuration } from '../src/timeline';
+import { editNode, editNodes, editTrackSteps, layoutBlocks, nodeAt, nodesFor, setStepDuration } from '../src/timeline';
 
 test('forward, reverse and seek produce the same Arrival frames', () => {
   for (const reducedMotion of [false, true]) {
@@ -140,4 +141,31 @@ test('presets and nested trim edits remain portable timelines', () => {
     assert.ok(compiled.duration >= 0.55);
     assert.ok(compiled.resolve().sample(compiled.duration)[layer.id]);
   }
+});
+
+test('canvas additions center the new layer at the menu position', () => {
+  const project = newProject();
+  const point = { x: 96, y: 142 };
+  const { layer, project: edited } = addLayer(project, 'start', 'shape', undefined, point);
+  assert.equal(layer.x + layer.width / 2, point.x);
+  assert.equal(layer.y + layer.height / 2, point.y);
+  assert.deepEqual(edited.scene.start, [layer]);
+  assert.deepEqual(project.scene.start, []);
+});
+
+test('clip effects prevent duplicate Motion channels and preserve sibling steps', () => {
+  const track = { type: 'track', target: 'box', steps: [
+    { duration: 0.2, effects: [defaultEffect('scale')] },
+    { duration: 0.3, effects: [] },
+  ] } as const;
+  const [first, second] = track.steps;
+  assert.equal(canAddEffect(first.effects, 'scaleX'), false);
+  assert.equal(canAddEffect([defaultEffect('scaleZ')], 'scale'), false);
+  assert.equal(canAddEffect(first.effects, 'opacity'), true);
+  const nodes = editTrackSteps([track], [0], () => [
+    { ...first, effects: [...first.effects, defaultEffect('opacity')] }, second,
+  ]);
+  assert.equal(track.steps[0].effects.length, 1);
+  assert.equal(layoutBlocks(nodes)[1]?.step, second);
+  assert.equal(compileMotion({ version: 1, nodes }).duration, 0.5);
 });

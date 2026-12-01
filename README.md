@@ -22,6 +22,8 @@ Vite prints the editor URL. Motion Studio restores the active draft from the sam
 5. Preview with forward play, reverse play, pause, or by scrubbing the ruler. Enter seconds beside the playback buttons to seek precisely. Press **J**, **K**, or **L** to reverse, pause, or play forward. Open the keyboard icon for the full list.
 6. Use the undo and redo buttons to recover edits. The editor saves the active draft locally. Use **Save project** to download `*.motion-project.json` with the scene and timeline, and **Export JSON** to download `*.motion.json` for the apps.
 
+Right-click a layer, an empty canvas area, a clip, or a timeline group for actions specific to that target. Add layers at the pointer, apply a motion preset, or add effects to a clip. A focused layer or timeline control also opens its menu with **Shift+F10**. Use the layer's ellipsis button on touch screens.
+
 Bind each exported track target ID to its view using the [iOS](https://github.com/seu0313/project-c#one-timeline-across-platforms), [Android](https://github.com/seu0313/project-c/tree/develop/android#play-on-android), and [React](https://github.com/seu0313/project-c/tree/develop/react#play-a-timeline-in-react) Motion APIs. Use matching target geometry and initial properties for consistent results when a step inherits its start value. Timeline values use seconds, radians, and logical display units.
 
 ## Bring in Figma designs

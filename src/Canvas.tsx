@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Focus, Minus, Plus } from 'lucide-react';
 import { projectMotion, type MotionSample } from '../vendor/motion/core';
+import { menuKey, type MenuEvent } from './ContextMenu';
 import { cssColor, type Layer, type Scene } from './scene';
 
 interface Props {
@@ -10,10 +11,19 @@ interface Props {
   selected: string;
   select: (id: string) => void;
   move: ((id: string, x: number, y: number) => void) | undefined;
+  layerMenu: (event: MenuEvent, layer: Layer) => void;
+  canvasMenu: (event: MenuEvent, controls: CanvasMenuControls) => void;
 }
 
-export function Canvas({ scene, layers, sample, selected, select, move }: Props) {
+export interface CanvasMenuControls {
+  point?: { x: number; y: number };
+  fit: () => void;
+  actualSize: () => void;
+}
+
+export function Canvas({ scene, layers, sample, selected, select, move, layerMenu, canvasMenu }: Props) {
   const viewport = useRef<HTMLDivElement>(null);
+  const artboard = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 470 });
   const [zoom, setZoom] = useState<number | null>(null);
   const [dragged, setDragged] = useState<{ id: string; x: number; y: number }>();
@@ -29,10 +39,20 @@ export function Canvas({ scene, layers, sample, selected, select, move }: Props)
   const fit = Math.min(1.25, Math.max(0.03, Math.min((size.width - 72) / scene.width, (size.height - 61) / scene.height)));
   const scale = zoom ?? fit;
 
-  return <div className="canvas-viewport" ref={viewport}>
+  function openCanvasMenu(event: MenuEvent) {
+    const box = artboard.current?.getBoundingClientRect();
+    const point = box && 'clientX' in event && event.clientX >= box.left && event.clientX <= box.right
+      && event.clientY >= box.top && event.clientY <= box.bottom
+      ? { x: (event.clientX - box.left) / scale, y: (event.clientY - box.top) / scale } : undefined;
+    canvasMenu(event, { ...(point && { point }), fit: () => setZoom(null), actualSize: () => setZoom(1) });
+  }
+
+  return <div className="canvas-viewport" ref={viewport} aria-label="Canvas" tabIndex={0}
+    onContextMenu={openCanvasMenu}
+    onKeyDown={event => { if (event.target === event.currentTarget && menuKey(event)) openCanvasMenu(event); }}>
     <div className="canvas-scroll">
       <div className="artboard-space" style={{ width: scene.width * scale, height: scene.height * scale }}>
-        <div className="artboard" aria-label="Animation preview" onClick={() => select('')} style={{
+        <div className="artboard" ref={artboard} aria-label="Animation preview" onClick={() => select('')} style={{
           width: scene.width, height: scene.height, transform: `scale(${scale})`, background: cssColor(scene.background),
         }}>
           {layers.map(layer => {
@@ -51,6 +71,7 @@ export function Canvas({ scene, layers, sample, selected, select, move }: Props)
             };
             return <div key={layer.id} className={`art-layer ${selected === layer.id ? 'selected' : ''}`}
               title={layer.name} data-motion-target={layer.id} style={style}
+              onContextMenu={event => layerMenu(event, layer)}
               onClick={event => { event.stopPropagation(); select(layer.id); }}
               onPointerDown={event => {
                 if (!move || event.button !== 0) return;

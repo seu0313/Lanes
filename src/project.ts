@@ -61,12 +61,17 @@ export function collectIds(project: Project) {
   return new Set([...project.scene.start, ...(project.scene.end ?? [])].map(layer => layer.id));
 }
 
-export function addLayer(project: Project, state: 'start' | 'end', kind: Layer['kind'], image?: string) {
+export function addLayer(project: Project, state: 'start' | 'end', kind: Layer['kind'], image?: string,
+  point?: { x: number; y: number }) {
   const name = { shape: 'Rectangle', text: 'Text', image: 'Image' }[kind];
   const id = layerId(name, collectIds(project));
   const layers = project.scene[state] ?? [];
   const offset = layers.length % 5 * 14;
   const layer = makeLayer(id, name, kind, project.scene.width / 2 - 80 + offset, project.scene.height / 2 - 40 + offset, image);
+  if (point) {
+    layer.x = Math.round(point.x - layer.width / 2);
+    layer.y = Math.round(point.y - layer.height / 2);
+  }
   return { project: { ...project, scene: { ...project.scene, [state]: [...layers, layer] } }, layer };
 }
 
