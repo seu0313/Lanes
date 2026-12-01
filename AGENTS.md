@@ -1,0 +1,22 @@
+# Motion Studio
+
+Motion Studio authors Motion JSON v1 with a standalone React editor and a local Figma Design importer. Initialize the pinned `vendor/project-c` submodule before installing dependencies.
+
+## Code map
+
+- `src/main.tsx` owns the editing session, project state, and export controls. `Canvas.tsx`, `Timeline.tsx`, and `Inspector.tsx` implement its editor panels.
+- `src/project.ts` loads files, matches scene layers, and generates Motion tracks from two poses. `src/scene.ts` defines the Studio scene model used by both entry points.
+- `src/playhead.ts` models the clock and seek behavior. `src/usePlayhead.ts` drives it with browser animation frames.
+- `figma/main.ts` captures the selection using the Figma Plugin API. `figma/ui.ts` handles the iframe and local file download. `scripts/build-figma.mjs` builds the standalone development manifest and bundles.
+- `vendor/project-c/shared/README.md` defines the Motion JSON v1 contract. Its React core provides validation, sampling, projection, and the shared Arrival example.
+
+## Behavior to preserve
+
+- Keep scene and Studio metadata in the editor file formats. Motion exports must load directly on iOS, Android, and React. Keep the target IDs stable and validate both motion branches through the pinned runtime.
+- Use the same compiled sampler and baselines for forward play, reverse play, and seek. Hold the playhead when paused. A running seek keeps direction and reanchors elapsed time at the requested position.
+- Keep timeline display offsets aligned with the runtime's half-open intervals and serial, parallel, and stagger timing. Changes to timing or projection belong in the Motion runtime.
+- Keep Figma capture local. Edit temporary copies only and clean them up on success or failure. Expose unsupported or ambiguous changes before generating tracks.
+
+## Validation
+
+Run `npm test` and `npm run build`. Run `npm run test:parity` with Swift 6 and JDK 17 for changes to file output or transition generation. Smoke-test interactive changes in a browser. Verify Figma integration in Figma Desktop and iOS playback in an Xcode Simulator. Report platform-specific checks separately from Linux runtime tests.

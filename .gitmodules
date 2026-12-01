@@ -1,0 +1,3 @@
+[submodule "vendor/project-c"]
+	path = vendor/project-c
+	url = git@github.com:seu0313/project-c.git

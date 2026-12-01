@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Motion Studio Importer</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: var(--figma-color-bg, #fff); color: var(--figma-color-text, #202538); font: 14px system-ui, sans-serif; }
+  h1 { margin: 0 0 6px; font-size: 19px; }
+  p { margin: 0 0 14px; line-height: 1.45; }
+  #status { color: var(--figma-color-text-secondary, #596078); }
+  label { display: grid; gap: 5px; margin: 10px 0; }
+  select { max-width: 100%; padding: 7px; border: 1px solid var(--figma-color-border, #dce0ea); border-radius: 5px; background: var(--figma-color-bg, white); color: inherit; }
+  button, a { display: inline-block; margin-top: 6px; padding: 8px 12px; border: 0; border-radius: 6px; background: #6856e1; color: white; font: inherit; text-decoration: none; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  a { background: var(--figma-color-bg-secondary, #eeedfa); color: var(--figma-color-text, #322970); }
+  [hidden] { display: none; }
+</style>
+<body>
+  <h1>Motion Studio</h1>
+  <p id="status" role="status">Select one or two frames, variants, or component instances.</p>
+  <div id="selection" hidden>
+    <label>Start state <select id="start"></select></label>
+    <label>End state <select id="end"></select></label>
+  </div>
+  <button id="capture" disabled>Prepare scene</button>
+  <a id="download" hidden>Download scene</a>
+  <!-- script -->
+</body>
+</html>

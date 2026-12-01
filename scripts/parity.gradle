@@ -1,0 +1,12 @@
+gradle.projectsEvaluated {
+    def core = gradle.rootProject.project(':motion-core')
+    core.tasks.register('sampleStudioMotion', Exec) {
+        dependsOn core.tasks.named('classes')
+        doFirst {
+            def properties = gradle.startParameter.projectProperties
+            executable new File(System.getProperty('java.home'), 'bin/java').absolutePath
+            args '--class-path', core.sourceSets.main.runtimeClasspath.asPath,
+                properties.studioSampler, properties.studioMotion, properties.studioOutput
+        }
+    }
+}
