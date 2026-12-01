@@ -16,6 +16,7 @@ export function Canvas({ scene, layers, sample, selected, select, move }: Props)
   const viewport = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 470 });
   const [zoom, setZoom] = useState<number | null>(null);
+  const [dragged, setDragged] = useState<{ id: string; x: number; y: number }>();
 
   useLayoutEffect(() => {
     const element = viewport.current;
@@ -38,7 +39,9 @@ export function Canvas({ scene, layers, sample, selected, select, move }: Props)
             const frame = Object.hasOwn(sample, layer.id) ? sample[layer.id] : {};
             const projection = projectMotion({ rotateZ: layer.rotation, ...frame }, layer.width, layer.height);
             const style: CSSProperties = {
-              left: layer.x, top: layer.y, width: layer.width, height: layer.height,
+              left: dragged?.id === layer.id ? dragged.x : layer.x,
+              top: dragged?.id === layer.id ? dragged.y : layer.y,
+              width: layer.width, height: layer.height,
               opacity: frame.opacity ?? layer.opacity,
               background: cssColor(frame.backgroundColor ?? layer.color),
               borderRadius: layer.radius, fontSize: layer.fontSize,
@@ -56,17 +59,27 @@ export function Canvas({ scene, layers, sample, selected, select, move }: Props)
                 const y = event.clientY;
                 element.setPointerCapture(event.pointerId);
                 select(layer.id);
-                const drag = (next: PointerEvent) => {
+                const position = (next: PointerEvent) => {
                   const dx = (next.clientX - x) / scale;
                   const dy = (next.clientY - y) / scale;
-                  if (Math.abs(dx) + Math.abs(dy) > 0.5) move(layer.id, Math.round(layer.x + dx), Math.round(layer.y + dy));
+                  return { id: layer.id, x: Math.round(layer.x + dx), y: Math.round(layer.y + dy) };
                 };
-                const finish = () => {
+                const drag = (next: PointerEvent) => { if (next.pointerId === event.pointerId) setDragged(position(next)); };
+                const cleanup = () => {
                   element.removeEventListener('pointermove', drag);
-                  element.removeEventListener('lostpointercapture', finish);
+                  element.removeEventListener('pointerup', finish);
+                  element.removeEventListener('lostpointercapture', cleanup);
+                  setDragged(undefined);
+                };
+                const finish = (next: PointerEvent) => {
+                  if (next.pointerId !== event.pointerId) return;
+                  const value = position(next);
+                  cleanup();
+                  if (next.clientX !== x || next.clientY !== y) move(value.id, value.x, value.y);
                 };
                 element.addEventListener('pointermove', drag);
-                element.addEventListener('lostpointercapture', finish);
+                element.addEventListener('pointerup', finish);
+                element.addEventListener('lostpointercapture', cleanup);
               }}>
               {layer.kind === 'image' && <img src={layer.image} alt="" draggable={false} />}
               {layer.kind === 'text' && layer.text}

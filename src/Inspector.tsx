@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ChevronDown, ChevronUp, CircleHelp, Clock3, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, CircleHelp, Clock3, Copy, Plus, Trash2 } from 'lucide-react';
 import type { MotionColor, MotionEasing, MotionEffect, MotionNode, MotionStep } from '../vendor/motion/core';
 import { colorHex, hexColor, type Layer, type Scene } from './scene';
 
@@ -167,6 +167,13 @@ export function MotionInspector({ node, stepIndex, layers, updateNode, selectSte
       ? { ...current, steps: [...current.steps, { duration: 0.3, effects: [] }] } : current);
     selectStep(node.steps.length);
   }
+  function duplicateStep() {
+    if (!step) return;
+    updateNode(current => current.type === 'track' ? {
+      ...current, steps: [...current.steps.slice(0, stepIndex + 1), step, ...current.steps.slice(stepIndex + 1)],
+    } : current);
+    selectStep(stepIndex + 1);
+  }
   function moveStep(offset: number) {
     if (node?.type !== 'track' || stepIndex + offset < 0 || stepIndex + offset >= node.steps.length) return;
     const next = stepIndex + offset;
@@ -232,6 +239,7 @@ export function MotionInspector({ node, stepIndex, layers, updateNode, selectSte
         <div className="inspector-actions padded">
           <button className="icon-button" title="Move step earlier" aria-label="Move step earlier" onClick={() => moveStep(-1)}><ChevronUp size={17}/></button>
           <button className="icon-button" title="Move step later" aria-label="Move step later" onClick={() => moveStep(1)}><ChevronDown size={17}/></button>
+          <button className="icon-button" title="Duplicate step" aria-label="Duplicate step" onClick={duplicateStep}><Copy size={16}/></button>
           <button className="icon-button danger" aria-label="Delete step" title="Delete step" onClick={() => {
             updateNode(current => current.type === 'track' ? { ...current, steps: current.steps.filter((_, index) => index !== stepIndex) } : current);
             selectStep(Math.max(0, stepIndex - 1));

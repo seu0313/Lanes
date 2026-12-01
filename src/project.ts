@@ -157,3 +157,27 @@ export function generateTransition(pairs: Pair[], excluded: ReadonlySet<string>)
   });
   return tracks.length ? [{ type: 'parallel', children: tracks }] : [];
 }
+
+export function duplicateLayer(project: Project, state: 'start' | 'end', id: string) {
+  const source = project.scene[state]?.find(layer => layer.id === id);
+  if (!source) return;
+  const ids = collectIds(project);
+  const names = new Set([...project.scene.start, ...(project.scene.end ?? [])].map(layer => layer.name));
+  const base = source.name + ' copy';
+  let name = base;
+  for (let suffix = 2; names.has(name); suffix++) name = `${base} ${suffix}`;
+  const copyId = layerId(name, ids);
+  const pair = project.scene.end && matchLayers(project.scene, project.scene.matchBy ?? 'id').pairs
+    .find(pair => pair[state].id === id);
+  function copy(layers: Layer[], sourceId: string | undefined) {
+    return layers.flatMap(layer => layer.id === sourceId ? [layer, {
+      ...layer, id: copyId, name, x: layer.x + 16, y: layer.y + 16,
+    }] : [layer]);
+  }
+  const scene = {
+    ...project.scene,
+    start: copy(project.scene.start, state === 'start' ? id : pair?.start.id),
+    ...(project.scene.end && { end: copy(project.scene.end, state === 'end' ? id : pair?.end.id) }),
+  };
+  return { project: { ...project, scene }, id: copyId };
+}

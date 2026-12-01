@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compileMotion, type MotionDocument } from '../vendor/motion/core';
+import { newHistory, projectHistory } from '../src/history';
 import { initialPlayhead, play, seek, tick } from '../src/playhead';
-import { demoProject, generateTransition, matchLayers, newProject, pairEffects, readProject } from '../src/project';
+import { presetLabels, presetSteps, type Preset } from '../src/presets';
+import { demoProject, duplicateLayer, generateTransition, matchLayers, newProject, pairEffects, readProject } from '../src/project';
 import { emptyScene, hexColor, makeLayer } from '../src/scene';
-import { editNode, editNodes, layoutBlocks, nodeAt, nodesFor } from '../src/timeline';
+import { editNode, editNodes, layoutBlocks, nodeAt, nodesFor, setStepDuration } from '../src/timeline';
 
 test('forward, reverse and seek produce the same Arrival frames', () => {
   for (const reducedMotion of [false, true]) {
@@ -93,4 +95,49 @@ test('reopening projects preserves target IDs and both branches, raw Motion gets
   assert.throws(() => readProject({ ...demo, scene: { ...demo.scene, start: [demo.scene.start[0], demo.scene.start[0]] } }, ''), /duplicate target/);
   const scene = readProject({ kind: 'motion-scene', version: 1, name: 'Figma', scene: demo.scene }, '');
   assert.deepEqual(scene, newProject('Figma', demo.scene));
+});
+
+test('history groups rapid edits to one field and a new edit discards the redo branch', () => {
+  const project = newProject('Initial');
+  let history = newHistory(project);
+  history = projectHistory(history, { type: 'edit', update: { ...project, name: 'One' }, key: 'name', time: 100 });
+  history = projectHistory(history, { type: 'edit', update: { ...project, name: 'Two' }, key: 'name', time: 200 });
+  assert.equal(history.past.length, 1);
+  history = projectHistory(history, { type: 'undo' });
+  assert.equal(history.present, project);
+  history = projectHistory(history, { type: 'redo' });
+  assert.equal(history.present.name, 'Two');
+  history = projectHistory(history, { type: 'undo' });
+  history = projectHistory(history, { type: 'edit', update: { ...project, name: 'Replacement' }, key: 'name', time: 300 });
+  assert.equal(projectHistory(history, { type: 'redo' }).present.name, 'Replacement');
+});
+
+test('layer duplication keeps both imported poses paired with a new stable target ID', () => {
+  const scene = emptyScene();
+  scene.matchBy = 'name';
+  scene.start = [makeLayer('start-card', 'Card', 'shape', 10, 20)];
+  scene.end = [makeLayer('end-card', 'Card', 'shape', 60, 20)];
+  const copy = duplicateLayer(newProject('Paired', scene), 'end', 'end-card');
+  assert.ok(copy);
+  const copied = matchLayers(copy.project.scene, 'name').pairs.find(pair => pair.start.id === copy.id);
+  assert.ok(copied);
+  assert.equal(copied.start.x, 26);
+  assert.equal(copied.end.x, 76);
+  assert.equal(copied.end.id, copy.id);
+  assert.deepEqual([scene.start[0]?.id, scene.end[0]?.id], ['start-card', 'end-card']);
+});
+
+test('presets and nested trim edits remain portable timelines', () => {
+  const layer = makeLayer('card', 'Card', 'shape', 0, 0);
+  for (const preset of Object.keys(presetLabels) as Preset[]) {
+    const steps = presetSteps(preset, layer);
+    const nodes = [{ type: 'serial', children: [{ type: 'track', target: layer.id, steps }] }] as const;
+    const edited = setStepDuration(nodes, [0, 0], 0, 0.55);
+    assert.equal(layoutBlocks(edited)[0]?.step.duration, 0.55);
+    assert.equal(layoutBlocks(nodes)[0]?.step, steps[0]);
+    assert.equal(setStepDuration(nodes, [0, 0], 0, -1), nodes);
+    const compiled = compileMotion({ version: 1, nodes: edited });
+    assert.ok(compiled.duration >= 0.55);
+    assert.ok(compiled.resolve().sample(compiled.duration)[layer.id]);
+  }
 });

@@ -70,3 +70,12 @@ export function layoutBlocks(nodes: readonly MotionNode[]): Block[] {
 export function samePath(a: NodePath | undefined, b: NodePath) {
   return a?.length === b.length && a.every((value, index) => value === b[index]);
 }
+
+export function setStepDuration(nodes: readonly MotionNode[], path: NodePath, index: number, duration: number) {
+  const current = nodeAt(nodes, path);
+  if (!Number.isFinite(duration) || duration <= 0 || current?.type !== 'track'
+    || !current.steps[index] || current.steps[index].duration === duration) return nodes;
+  return editNode(nodes, path, node => node.type === 'track' ? {
+    ...node, steps: node.steps.map((step, position) => position === index ? { ...step, duration } : step),
+  } : node);
+}

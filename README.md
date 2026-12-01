@@ -11,15 +11,16 @@ npm ci
 npm run dev
 ```
 
-Vite prints the editor URL. The Arrival example opens with both standard and reduced-motion timelines.
+Vite prints the editor URL. Motion Studio restores the active draft from the same browser and origin. Arrival opens when that browser has no draft.
 
 ## Edit an animation
 
-1. Use the project menu to start a blank project, or use **Open file** to load a Studio project, Figma scene, or Motion JSON. Opening Motion JSON by itself creates placeholder layers for its targets.
-2. Add layers and edit their baseline layout in **Start**. Select **End** to duplicate the start state, edit the second pose, and generate a 300 ms transition into the selected motion variant. The match dialog shows ambiguous and unsupported changes. Resolve the matches or explicitly exclude those layers.
-3. Add tracks and groups from the timeline toolbar. Use **Structure** to select nested serial, parallel, and stagger groups. Select a timeline block to edit the step duration, easing, and effects. A step with no effects is a hold.
-4. Preview with forward play, reverse play, pause, or by scrubbing the ruler. The playback buttons start from the playhead and wrap at the corresponding end. A seek applies the requested frame immediately and preserves playback state and direction. Use the focused seek control with Left, Right, Home, and End. Space toggles playback while focus is outside a control.
-5. Use **Save project** to download `*.motion-project.json` with the editable scene and timeline. Use **Export JSON** to download `*.motion.json` for the apps.
+1. Start a blank project from the project menu or drop a Studio project, Figma scene, Motion JSON, or image into the editor. Motion JSON by itself opens with placeholder layers for its targets.
+2. In **Start**, drag layers to place them. Use the layer panel to search, duplicate, and reorder them. Select a layer and open **Motion presets** to append a fade, slide, pop, pulse, or spin to the active branch.
+3. Drag the right handle of a timeline block to adjust its duration. **Snap trim** snaps a drag to 50 ms and Alt bypasses snapping. Use the timeline zoom controls for short blocks. Select a block to edit or duplicate its step in the inspector. Use **Structure** to edit nested serial, parallel, and stagger groups.
+4. To generate a transition from poses, select **End** to duplicate the start state, adjust the second pose, then choose **Generate transition**. Confirm ambiguous matches or exclude unsupported changes in the dialog.
+5. Preview with forward play, reverse play, pause, or by scrubbing the ruler. Enter seconds beside the playback buttons to seek precisely. Press **J**, **K**, or **L** to reverse, pause, or play forward. Open the keyboard icon for the full list.
+6. Use the undo and redo buttons to recover edits. The editor saves the active draft locally. Use **Save project** to download `*.motion-project.json` with the scene and timeline, and **Export JSON** to download `*.motion.json` for the apps.
 
 Bind each exported track target ID to its view using the [iOS](https://github.com/seu0313/project-c#one-timeline-across-platforms), [Android](https://github.com/seu0313/project-c/tree/develop/android#play-on-android), and [React](https://github.com/seu0313/project-c/tree/develop/react#play-a-timeline-in-react) Motion APIs. Use matching target geometry and initial properties for consistent results when a step inherits its start value. Timeline values use seconds, radians, and logical display units.
 
