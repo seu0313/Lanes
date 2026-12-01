@@ -1,6 +1,6 @@
 # Motion Studio
 
-Motion Studio authors Motion JSON v1 with a standalone React editor and a local Figma Design importer. Initialize the pinned `vendor/project-c` submodule before installing dependencies.
+Motion Studio authors Motion JSON v1 with a standalone React editor and a local Figma Design importer. Dependency installation and `npm run typecheck` initialize the pinned `vendor/project-c` submodule when needed.
 
 ## Code map
 
@@ -19,4 +19,4 @@ Motion Studio authors Motion JSON v1 with a standalone React editor and a local 
 
 ## Validation
 
-Run `npm test` and `npm run build`. Run `npm run test:parity` with Swift 6 and JDK 17 for changes to file output or transition generation. Smoke-test interactive changes in a browser. Verify Figma integration in Figma Desktop and iOS playback in an Xcode Simulator. Report platform-specific checks separately from Linux runtime tests.
+Run `npm run typecheck`, `npm test`, and `npm run build`. Run `npm run test:parity` with Swift 6 and JDK 17 for changes to file output or transition generation. Smoke-test interactive changes in a browser. Verify Figma integration in Figma Desktop and iOS playback in an Xcode Simulator. Report platform-specific checks separately from Linux runtime tests.

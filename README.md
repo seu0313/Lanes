@@ -4,10 +4,9 @@ Motion Studio is a browser editor for [Motion](https://github.com/seu0313/projec
 
 ## Run locally
 
-Use Node 22.12 or later, or Node 20.19 or later from the 20.x line. The `project-c` submodule is pinned and requires access to that repository.
+Use Node 22.12 or later, or Node 20.19 or later from the 20.x line. From a Git checkout, `npm ci` initializes the pinned `project-c` submodule. This requires SSH access to that repository if the submodule is missing.
 
 ```sh
-git submodule update --init
 npm ci
 npm run dev
 ```
@@ -40,6 +39,7 @@ Each direct child is one target. Simple rectangles retain their fill and corner 
 
 ```sh
 npm test
+npm run typecheck
 npm run build
 npm run preview
 ```
