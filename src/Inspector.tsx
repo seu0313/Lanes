@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, CircleHelp, Clock3, Plus, Trash2 } from 'lucide-react';
-import type { MotionColor, MotionEasing, MotionEffect, MotionNode, MotionStep } from '../vendor/project-c/react/src/core';
+import type { MotionColor, MotionEasing, MotionEffect, MotionNode, MotionStep } from '../vendor/motion/core';
 import { colorHex, hexColor, type Layer, type Scene } from './scene';
 
 const properties = [

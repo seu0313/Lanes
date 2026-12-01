@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Focus, Minus, Plus } from 'lucide-react';
-import { projectMotion, type MotionSample } from '../vendor/project-c/react/src/core';
+import { projectMotion, type MotionSample } from '../vendor/motion/core';
 import { cssColor, type Layer, type Scene } from './scene';
 
 interface Props {

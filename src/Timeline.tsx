@@ -1,6 +1,6 @@
 import { useMemo, useState, type PointerEvent } from 'react';
 import { ChevronDown, ChevronFirst, ChevronLast, Layers3, Pause, Play, Plus, Workflow } from 'lucide-react';
-import type { MotionNode } from '../vendor/project-c/react/src/core';
+import type { MotionNode } from '../vendor/motion/core';
 import type { Layer } from './scene';
 import { layoutBlocks, samePath, type Block, type Branch, type Group, type NodePath } from './timeline';
 import type { usePlayhead } from './usePlayhead';

@@ -1,6 +1,6 @@
 # Motion Studio
 
-Motion Studio authors Motion JSON v1 with a standalone React editor and a local Figma Design importer. Dependency installation and `npm run typecheck` initialize the pinned `vendor/project-c` submodule when needed.
+Motion Studio authors Motion JSON v1 with a standalone React editor and a local Figma Design importer. The repository includes the Motion core and Arrival example required to build and test Studio.
 
 ## Code map
 
@@ -8,7 +8,7 @@ Motion Studio authors Motion JSON v1 with a standalone React editor and a local 
 - `src/project.ts` loads files, matches scene layers, and generates Motion tracks from two poses. `src/scene.ts` defines the Studio scene model used by both entry points.
 - `src/playhead.ts` models the clock and seek behavior. `src/usePlayhead.ts` drives it with browser animation frames.
 - `figma/main.ts` captures the selection using the Figma Plugin API. `figma/ui.ts` handles the iframe and local file download. `scripts/build-figma.mjs` builds the standalone development manifest and bundles.
-- `vendor/project-c/shared/README.md` defines the Motion JSON v1 contract. Its React core provides validation, sampling, projection, and the shared Arrival example.
+- `vendor/motion/` contains the upstream Motion core for validation, sampling, and projection. It also contains the Arrival example and a record of the upstream revision. [Motion source revision](vendor/motion/UPSTREAM.md)
 
 ## Behavior to preserve
 
@@ -19,4 +19,4 @@ Motion Studio authors Motion JSON v1 with a standalone React editor and a local 
 
 ## Validation
 
-Run `npm run typecheck`, `npm test`, and `npm run build`. Run `npm run test:parity` with Swift 6 and JDK 17 for changes to file output or transition generation. Smoke-test interactive changes in a browser. Verify Figma integration in Figma Desktop and iOS playback in an Xcode Simulator. Report platform-specific checks separately from Linux runtime tests.
+Run `npm run typecheck`, `npm test`, and `npm run build`. Run `npm run test:parity` with Swift 6, JDK 17, and a local `project-c` checkout for changes to file output or transition generation. The command uses `../project-c` by default and accepts an override via `MOTION_SOURCE`. Smoke-test interactive changes in a browser. Verify Figma integration in Figma Desktop and iOS playback in an Xcode Simulator. Report platform-specific checks separately from Linux runtime tests.

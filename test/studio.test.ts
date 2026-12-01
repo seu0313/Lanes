@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compileMotion, type MotionDocument } from '../vendor/project-c/react/src/core';
+import { compileMotion, type MotionDocument } from '../vendor/motion/core';
 import { initialPlayhead, play, seek, tick } from '../src/playhead';
 import { demoProject, generateTransition, matchLayers, newProject, pairEffects, readProject } from '../src/project';
 import { emptyScene, hexColor, makeLayer } from '../src/scene';

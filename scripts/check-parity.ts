@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { compileMotion, type MotionDocument } from '../vendor/project-c/react/src/core';
+import { compileMotion, type MotionDocument } from '../vendor/motion/core';
 import { demoProject, generateTransition } from '../src/project';
 import { hexColor, makeLayer } from '../src/scene';
 
@@ -19,6 +19,14 @@ function compare(actual: unknown, expected: unknown, label: string) {
   } else assert.equal(actual, expected, label);
 }
 
+const upstream = resolve(process.env.MOTION_SOURCE ?? '../project-c');
+const sources = join(upstream, 'Sources', 'Motion');
+const android = join(upstream, 'android');
+if (!existsSync(join(sources, 'MotionDocument.swift')) || !existsSync(join(android, 'gradlew'))) {
+  console.error(`Motion native sources were not found at ${upstream}. Set MOTION_SOURCE to a local project-c checkout.`);
+  process.exit(1);
+}
+
 const build = mkdtempSync(join(tmpdir(), 'motion-studio-parity-'));
 const swift = join(build, 'swift-sampler');
 const fixture = join(build, 'studio.motion.json');
@@ -26,7 +34,6 @@ const swiftJSON = join(build, 'swift.json');
 const androidJSON = join(build, 'android.json');
 
 try {
-  const sources = 'vendor/project-c/Sources/Motion';
   execFileSync('swiftc', ['-o', swift, 'scripts/parity.swift', ...readdirSync(sources)
     .filter(name => name.endsWith('.swift')).map(name => join(sources, name))], { stdio: 'inherit' });
   const arrival = demoProject().motion;
@@ -40,7 +47,7 @@ try {
     execFileSync('./gradlew', ['--quiet', '--init-script', resolve('scripts/parity.gradle'), ':motion-core:sampleStudioMotion',
       '-PstudioSampler=' + resolve('scripts/StudioParity.java'), '-PstudioMotion=' + fixture, '-PstudioOutput=' + androidJSON,
       ...(process.env.MOTION_STUDIO_GRADLE_OFFLINE === '1' ? ['--offline'] : []),
-    ], { cwd: 'vendor/project-c/android', stdio: 'inherit' });
+    ], { cwd: android, stdio: 'inherit' });
     const expected = [false, true].map(reducedMotion => {
       const timeline = compileMotion(model, { reducedMotion });
       const sampler = timeline.resolve();

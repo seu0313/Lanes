@@ -4,7 +4,7 @@ import {
   AlertCircle, ArrowDownToLine, ChevronDown, Circle, Clapperboard, FilePlus2, FolderOpen,
   Image as ImageIcon, Layers3, Plus, Save, Settings2, Square, Type, WandSparkles, X,
 } from 'lucide-react';
-import { compileMotion, type MotionNode } from '../vendor/project-c/react/src/core';
+import { compileMotion, type MotionNode } from '../vendor/motion/core';
 import { Canvas } from './Canvas';
 import { downloadJSON, fileStem, readImage } from './files';
 import { LayerInspector, MotionInspector } from './Inspector';
