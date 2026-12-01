@@ -2,13 +2,15 @@ import { useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, CircleHelp, Clock3, Copy, Plus, Trash2 } from 'lucide-react';
 import type { MotionColor, MotionEasing, MotionEffect, MotionNode, MotionStep } from '../vendor/motion/core';
 import { canAddEffect, defaultEffect, effectLabels, effectProperties } from './effects';
+import { useTranslate } from './LocaleProvider';
+import { localizeDiagnostic } from './localization';
 import { colorHex, hexColor, type Layer, type Scene } from './scene';
 
 const easingTypes = ['linear', 'ease', 'easeIn', 'easeOut', 'easeInOut', 'cubicBezier', 'spring'] as const;
 const easingLabels = {
   linear: 'Linear', ease: 'Ease', easeIn: 'Ease in', easeOut: 'Ease out',
   easeInOut: 'Ease in out', cubicBezier: 'Cubic Bézier', spring: 'Spring',
-};
+} as const;
 
 export function NumberField({ label, value, change, step = 'any', min, max }: {
   label: string; value: number; change: (value: number) => void; step?: string; min?: number; max?: number;
@@ -29,13 +31,16 @@ export function NumberField({ label, value, change, step = 'any', min, max }: {
   </label>;
 }
 
-function ColorField({ label, value, change }: { label: string; value: MotionColor; change: (color: MotionColor) => void }) {
+type ColorLabel = 'Background' | 'Fill' | 'Text color' | 'From' | 'To';
+
+function ColorField({ label, value, change }: { label: ColorLabel; value: MotionColor; change: (color: MotionColor) => void }) {
+  const t = useTranslate();
   return <div className="field-pair">
-    <label className="field"><span>{label}</span><div className="swatch-input">
-      <input aria-label={label} type="color" value={colorHex(value)} onChange={event => change(hexColor(event.target.value, value.alpha))}/>
+    <label className="field"><span>{t(label)}</span><div className="swatch-input">
+      <input aria-label={t(label)} type="color" value={colorHex(value)} onChange={event => change(hexColor(event.target.value, value.alpha))}/>
       <span>{colorHex(value).toUpperCase()}</span>
     </div></label>
-    <NumberField label={label + ' alpha'} value={value.alpha} change={alpha => change({ ...value, alpha })} min={0} max={1} step="0.01"/>
+    <NumberField label={t(`${label} alpha`)} value={value.alpha} change={alpha => change({ ...value, alpha })} min={0} max={1} step="0.01"/>
   </div>;
 }
 
@@ -54,46 +59,47 @@ interface LayerInspectorProps {
 }
 
 export function LayerInspector({ layer, scene, changeLayer, changeScene, remove, addTrack, isEnd }: LayerInspectorProps) {
-  if (!layer) return <PanelSection title="Canvas">
+  const t = useTranslate();
+  if (!layer) return <PanelSection title={t('Canvas')}>
     <div className="field-pair">
-      <NumberField label="Width" value={scene.width} change={width => changeScene({ width })} min={1} max={32768}/>
-      <NumberField label="Height" value={scene.height} change={height => changeScene({ height })} min={1} max={32768}/>
+      <NumberField label={t('Width')} value={scene.width} change={width => changeScene({ width })} min={1} max={32768}/>
+      <NumberField label={t('Height')} value={scene.height} change={height => changeScene({ height })} min={1} max={32768}/>
     </div>
     <ColorField label="Background" value={scene.background} change={background => changeScene({ background })}/>
   </PanelSection>;
 
   return <>
-    <PanelSection title="Layer">
-      <label className="field"><span>Name</span>
+    <PanelSection title={t('Layer')}>
+      <label className="field"><span>{t('Name')}</span>
         <input value={layer.name} onChange={event => changeLayer({ name: event.target.value })}
           onBlur={() => { if (!layer.name.trim()) changeLayer({ name: layer.id }); }} />
       </label>
-      <label className="field"><span>Target ID</span><input value={layer.id} readOnly title="Bind this ID to the app view"/></label>
-      {layer.sourceIssue && <p className="field-message">{layer.sourceIssue}</p>}
+      <label className="field"><span>{t('Target ID')}</span><input value={layer.id} readOnly title={t('Bind this ID to the app view')}/></label>
+      {layer.sourceIssue && <p className="field-message">{localizeDiagnostic(t, layer.sourceIssue)}</p>}
     </PanelSection>
-    <PanelSection title="Transform">
+    <PanelSection title={t('Transform')}>
       <div className="field-pair">
         <NumberField label="X" value={layer.x} change={x => changeLayer({ x })}/>
         <NumberField label="Y" value={layer.y} change={y => changeLayer({ y })}/>
-        <NumberField label="Width" value={layer.width} change={width => changeLayer({ width })} min={0.001} max={32768}/>
-        <NumberField label="Height" value={layer.height} change={height => changeLayer({ height })} min={0.001} max={32768}/>
-        <NumberField label="Rotation °" value={Number((layer.rotation * 180 / Math.PI).toFixed(2))}
+        <NumberField label={t('Width')} value={layer.width} change={width => changeLayer({ width })} min={0.001} max={32768}/>
+        <NumberField label={t('Height')} value={layer.height} change={height => changeLayer({ height })} min={0.001} max={32768}/>
+        <NumberField label={t('Rotation °')} value={Number((layer.rotation * 180 / Math.PI).toFixed(2))}
           change={degrees => changeLayer({ rotation: degrees * Math.PI / 180 })}/>
-        <NumberField label="Opacity" value={layer.opacity} min={0} max={1} step="0.01" change={opacity => changeLayer({ opacity })}/>
+        <NumberField label={t('Opacity')} value={layer.opacity} min={0} max={1} step="0.01" change={opacity => changeLayer({ opacity })}/>
       </div>
     </PanelSection>
-    <PanelSection title="Appearance">
+    <PanelSection title={t('Appearance')}>
       <ColorField label="Fill" value={layer.color} change={color => changeLayer({ color })}/>
-      <NumberField label="Corner radius" value={layer.radius} change={radius => changeLayer({ radius })} min={0}/>
+      <NumberField label={t('Corner radius')} value={layer.radius} change={radius => changeLayer({ radius })} min={0}/>
       {layer.kind === 'text' && <>
-        <label className="field"><span>Text</span><input value={layer.text} onChange={event => changeLayer({ text: event.target.value })}/></label>
-        <NumberField label="Font size" value={layer.fontSize ?? 21} change={fontSize => changeLayer({ fontSize })} min={1}/>
+        <label className="field"><span>{t('Text')}</span><input value={layer.text} onChange={event => changeLayer({ text: event.target.value })}/></label>
+        <NumberField label={t('Font size')} value={layer.fontSize ?? 21} change={fontSize => changeLayer({ fontSize })} min={1}/>
         {layer.textColor && <ColorField label="Text color" value={layer.textColor} change={textColor => changeLayer({ textColor })}/>}
       </>}
     </PanelSection>
     <div className="inspector-actions">
-      {!isEnd && <button className="button" onClick={addTrack}><Plus size={15}/> Add track</button>}
-      <button className="icon-button danger" title="Delete layer" aria-label="Delete layer" onClick={remove}><Trash2 size={17}/></button>
+      {!isEnd && <button className="button" onClick={addTrack}><Plus size={15}/> {t('Add track')}</button>}
+      <button className="icon-button danger" title={t('Delete layer')} aria-label={t('Delete layer')} onClick={remove}><Trash2 size={17}/></button>
     </div>
   </>;
 }
@@ -101,28 +107,29 @@ export function LayerInspector({ layer, scene, changeLayer, changeScene, remove,
 function EffectEditor({ effect, change, remove }: {
   effect: MotionEffect; change: (effect: MotionEffect) => void; remove: () => void;
 }) {
+  const t = useTranslate();
   const inherit = effect.from == null;
   return <div className="effect-editor">
     <div className="effect-heading">
-      <select aria-label="Animated property" value={effect.property} onChange={event => change(defaultEffect(event.target.value as MotionEffect['property']))}>
-        {effectProperties.map(property => <option key={property} value={property}>{effectLabels[property]}</option>)}
+      <select aria-label={t('Animated property')} value={effect.property} onChange={event => change(defaultEffect(event.target.value as MotionEffect['property']))}>
+        {effectProperties.map(property => <option key={property} value={property}>{t(effectLabels[property])}</option>)}
       </select>
-      <button className="icon-button danger" aria-label="Remove effect" title="Remove effect" onClick={remove}><Trash2 size={15}/></button>
+      <button className="icon-button danger" aria-label={t('Remove effect')} title={t('Remove effect')} onClick={remove}><Trash2 size={15}/></button>
     </div>
     <label className="check-row">
       <input type="checkbox" checked={inherit} onChange={event => {
         const from = event.target.checked ? undefined : effect.to;
         if (effect.property === 'backgroundColor') change({ ...effect, from: from as MotionColor | undefined });
         else change({ ...effect, from: from as number | undefined });
-      }}/> Inherit start
+      }}/> {t('Inherit start')}
     </label>
     {effect.property === 'backgroundColor' ? <>
       {effect.from != null && <ColorField label="From" value={effect.from} change={from => change({ ...effect, from })}/>}
       <ColorField label="To" value={effect.to} change={to => change({ ...effect, to })}/>
     </> : <div className="field-pair">
-      {effect.from != null && <NumberField label="From" value={effect.from}
+      {effect.from != null && <NumberField label={t('From')} value={effect.from}
         change={from => change({ ...effect, from })} min={effect.property === 'opacity' ? 0 : undefined} max={effect.property === 'opacity' ? 1 : undefined}/>}
-      <NumberField label="To" value={effect.to} change={to => change({ ...effect, to })}
+      <NumberField label={t('To')} value={effect.to} change={to => change({ ...effect, to })}
         min={effect.property === 'opacity' ? 0 : undefined} max={effect.property === 'opacity' ? 1 : undefined}/>
     </div>}
   </div>;
@@ -145,7 +152,8 @@ interface MotionInspectorProps {
 }
 
 export function MotionInspector({ node, stepIndex, layers, updateNode, selectStep, removeNode, moveNode }: MotionInspectorProps) {
-  if (!node) return <div className="inspector-empty"><Clock3 size={24}/><p>Select a step in the timeline or a node in Structure.</p></div>;
+  const t = useTranslate();
+  if (!node) return <div className="inspector-empty"><Clock3 size={24}/><p>{t('Select a step in the timeline or a node in Structure.')}</p></div>;
 
   const step = node.type === 'track' ? node.steps[stepIndex] : undefined;
   const nextEffect = step && effectProperties.find(property => canAddEffect(step.effects, property));
@@ -179,48 +187,50 @@ export function MotionInspector({ node, stepIndex, layers, updateNode, selectSte
   }
 
   return <>
-    <PanelSection title={node.type === 'track' ? 'Track' : 'Group'}>
-      {node.type === 'track' ? <label className="field"><span>Target</span>
+    <PanelSection title={t(node.type === 'track' ? 'Track' : 'Group')}>
+      {node.type === 'track' ? <label className="field"><span>{t('Target')}</span>
         <select value={node.target} onChange={event => updateNode(current => current.type === 'track' ? { ...current, target: event.target.value } : current)}>
-          {!layers.some(layer => layer.id === node.target) && <option value={node.target}>{node.target} (unbound)</option>}
+          {!layers.some(layer => layer.id === node.target) && <option value={node.target}>{t('{target} (unbound)', { target: node.target })}</option>}
           {layers.map(layer => <option key={layer.id} value={layer.id}>{layer.name}</option>)}
         </select>
       </label> : <>
-        <label className="field"><span>Playback</span><select value={node.type} onChange={event => {
+        <label className="field"><span>{t('Playback')}</span><select value={node.type} onChange={event => {
           const type = event.target.value as 'serial' | 'parallel' | 'stagger';
           updateNode(current => current.type === 'track' ? current
             : type === 'stagger' ? { type, children: current.children, delay: 0.1 } : { type, children: current.children });
-        }}><option value="serial">Serial</option><option value="parallel">Parallel</option><option value="stagger">Stagger</option></select></label>
-        {node.type === 'stagger' && <NumberField label="Delay (s)" value={node.delay} min={0}
+        }}><option value="serial">{t('Serial')}</option><option value="parallel">{t('Parallel')}</option><option value="stagger">{t('Stagger')}</option></select></label>
+        {node.type === 'stagger' && <NumberField label={t('Delay (s)')} value={node.delay} min={0}
           change={delay => updateNode(current => current.type === 'stagger' ? { ...current, delay } : current)}/>}
-        <p className="field-message">{node.children.length} {node.children.length === 1 ? 'child' : 'children'}. Add groups and tracks from the timeline.</p>
+        <p className="field-message">{t(node.children.length === 1 ? '{count} child' : '{count} children', { count: node.children.length })}</p>
       </>}
       <div className="inspector-actions padded">
-        <button className="icon-button" title="Move node earlier" aria-label="Move node earlier" onClick={() => moveNode(-1)}><ChevronUp size={17}/></button>
-        <button className="icon-button" title="Move node later" aria-label="Move node later" onClick={() => moveNode(1)}><ChevronDown size={17}/></button>
-        <button className="icon-button danger" title="Delete node" aria-label="Delete node" onClick={removeNode}><Trash2 size={17}/></button>
+        <button className="icon-button" title={t('Move node earlier')} aria-label={t('Move node earlier')} onClick={() => moveNode(-1)}><ChevronUp size={17}/></button>
+        <button className="icon-button" title={t('Move node later')} aria-label={t('Move node later')} onClick={() => moveNode(1)}><ChevronDown size={17}/></button>
+        <button className="icon-button danger" title={t('Delete node')} aria-label={t('Delete node')} onClick={removeNode}><Trash2 size={17}/></button>
       </div>
     </PanelSection>
-    {node.type === 'track' && <PanelSection title="Steps">
+    {node.type === 'track' && <PanelSection title={t('Steps')}>
       <div className="step-picker">
-        <select aria-label="Selected step" value={step ? stepIndex : ''} onChange={event => selectStep(Number(event.target.value))}>
-          {!step && <option value="">Select a step</option>}
-          {node.steps.map((item, index) => <option key={index} value={index}>Step {index + 1} · {item.duration.toFixed(2)}s</option>)}
+        <select aria-label={t('Selected step')} value={step ? stepIndex : ''} onChange={event => selectStep(Number(event.target.value))}>
+          {!step && <option value="">{t('Select a step')}</option>}
+          {node.steps.map((item, index) => <option key={index} value={index}>
+            {t('Step {index}', { index: index + 1 })} · {item.duration.toFixed(2)}s
+          </option>)}
         </select>
-        <button className="icon-button" aria-label="Add step" title="Add step" onClick={newStep}><Plus size={17}/></button>
+        <button className="icon-button" aria-label={t('Add step')} title={t('Add step')} onClick={newStep}><Plus size={17}/></button>
       </div>
       {step && <>
         <div className="field-pair">
-          <NumberField label="Duration (s)" value={step.duration} min={0.000001} change={duration => updateStep(item => ({ ...item, duration }))}/>
-          <label className="field"><span>Easing</span><select value={step.easing?.type ?? 'linear'}
+          <NumberField label={t('Duration (s)')} value={step.duration} min={0.000001} change={duration => updateStep(item => ({ ...item, duration }))}/>
+          <label className="field"><span>{t('Easing')}</span><select value={step.easing?.type ?? 'linear'}
             onChange={event => updateStep(item => ({ ...item, easing: defaultEasing(event.target.value as MotionEasing['type']) }))}>
-            {easingTypes.map(type => <option key={type} value={type}>{easingLabels[type]}</option>)}
+            {easingTypes.map(type => <option key={type} value={type}>{t(easingLabels[type])}</option>)}
           </select></label>
         </div>
         {step.easing?.type === 'spring' && <div className="field-pair">
-          <NumberField label="Damping ratio" value={step.easing.dampingRatio} min={0} change={dampingRatio =>
+          <NumberField label={t('Damping ratio')} value={step.easing.dampingRatio} min={0} change={dampingRatio =>
             updateStep(item => item.easing?.type === 'spring' ? { ...item, easing: { ...item.easing, dampingRatio } } : item)}/>
-          <NumberField label="Stiffness" value={step.easing.stiffness} min={0.000001} change={stiffness =>
+          <NumberField label={t('Stiffness')} value={step.easing.stiffness} min={0.000001} change={stiffness =>
             updateStep(item => item.easing?.type === 'spring' ? { ...item, easing: { ...item.easing, stiffness } } : item)}/>
         </div>}
         {step.easing?.type === 'cubicBezier' && <div className="field-pair">
@@ -229,24 +239,24 @@ export function MotionInspector({ node, stepIndex, layers, updateNode, selectSte
               updateStep(item => item.easing?.type === 'cubicBezier' ? { ...item, easing: { ...item.easing, [key]: value } } : item)}/>)}
         </div>}
         <div className="inspector-actions padded">
-          <button className="icon-button" title="Move step earlier" aria-label="Move step earlier" onClick={() => moveStep(-1)}><ChevronUp size={17}/></button>
-          <button className="icon-button" title="Move step later" aria-label="Move step later" onClick={() => moveStep(1)}><ChevronDown size={17}/></button>
-          <button className="icon-button" title="Duplicate step" aria-label="Duplicate step" onClick={duplicateStep}><Copy size={16}/></button>
-          <button className="icon-button danger" aria-label="Delete step" title="Delete step" onClick={() => {
+          <button className="icon-button" title={t('Move step earlier')} aria-label={t('Move step earlier')} onClick={() => moveStep(-1)}><ChevronUp size={17}/></button>
+          <button className="icon-button" title={t('Move step later')} aria-label={t('Move step later')} onClick={() => moveStep(1)}><ChevronDown size={17}/></button>
+          <button className="icon-button" title={t('Duplicate step')} aria-label={t('Duplicate step')} onClick={duplicateStep}><Copy size={16}/></button>
+          <button className="icon-button danger" aria-label={t('Delete step')} title={t('Delete step')} onClick={() => {
             updateNode(current => current.type === 'track' ? { ...current, steps: current.steps.filter((_, index) => index !== stepIndex) } : current);
             selectStep(Math.max(0, stepIndex - 1));
           }}><Trash2 size={17}/></button>
         </div>
       </>}
     </PanelSection>}
-    {step && <PanelSection title="Effects">
-      {!step.effects.length && <p className="field-message"><CircleHelp size={15}/> This step holds for its duration.</p>}
+    {step && <PanelSection title={t('Effects')}>
+      {!step.effects.length && <p className="field-message"><CircleHelp size={15}/> {t('This step holds for its duration.')}</p>}
       {step.effects.map((effect, index) => <EffectEditor key={`${stepIndex}-${index}`} effect={effect}
         change={value => updateStep(item => ({ ...item, effects: item.effects.map((entry, i) => i === index ? value : entry) }))}
         remove={() => updateStep(item => ({ ...item, effects: item.effects.filter((_, i) => i !== index) }))}/>)}
       <button className="button" disabled={!nextEffect} onClick={() => {
         if (nextEffect) updateStep(item => ({ ...item, effects: [...item.effects, defaultEffect(nextEffect)] }));
-      }}><Plus size={15}/> Add effect</button>
+      }}><Plus size={15}/> {t('Add effect')}</button>
     </PanelSection>}
   </>;
 }

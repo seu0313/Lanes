@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { buildSync } from 'esbuild';
+import { localePreferenceKey } from '../src/localization';
 import { matchLayers, pairEffects, readProject } from '../src/project';
 
 const script = buildSync({ entryPoints: ['figma/main.ts'], bundle: true, write: false, format: 'iife' }).outputFiles[0].text;
@@ -10,7 +11,8 @@ const fill = { type: 'SOLID', color: { r: 1, g: 0.3, b: 0.5 } };
 test('Figma bridge exports named states and rasterizes a zero-opacity layer in a temporary copy', async () => {
   let temporaryRemoved = false;
   let cloneRemoved = 0;
-  const messages: { type: string; file?: unknown; message?: string }[] = [];
+  const messages: { type: string; file?: unknown; message?: string; locale?: string }[] = [];
+  const preferences = new Map<string, unknown>([[localePreferenceKey, 'ko']]);
 
   function layer(name: string, x: number, opacity: number, type = 'RECTANGLE') {
     return {
@@ -39,6 +41,10 @@ test('Figma bridge exports named states and rasterizes a zero-opacity layer in a
   ];
   const figma = {
     ui: { postMessage: (message: typeof messages[number]) => messages.push(message), onmessage: async (_args: object) => {} },
+    clientStorage: {
+      getAsync: async (key: string) => preferences.get(key),
+      setAsync: async (key: string, value: unknown) => { preferences.set(key, value); },
+    },
     currentPage: { selection: frames },
     viewport: { bounds: { x: 0, y: 0 } },
     showUI() {}, on() {}, base64Encode: () => 'AQID',
@@ -47,12 +53,17 @@ test('Figma bridge exports named states and rasterizes a zero-opacity layer in a
   runInNewContext(script, { __html__: '', figma });
   await figma.ui.onmessage({ type: 'ready' });
   assert.equal(messages[0].type, 'selection');
+  assert.equal(messages.find(message => message.type === 'locale')?.locale, 'ko');
+  await figma.ui.onmessage({ type: 'locale', locale: 'ja' });
+  await figma.ui.onmessage({ type: 'locale', locale: 'unknown' });
+  assert.equal(preferences.get(localePreferenceKey), 'ja');
   await figma.ui.onmessage({ type: 'capture', start: '1', end: '2' });
-  assert.equal(messages[1].type, 'result', messages[1].message);
+  const reply = messages.find(message => message.type === 'result');
+  assert.ok(reply, messages.find(message => message.type === 'error')?.message);
   assert.equal(temporaryRemoved, true);
   assert.equal(cloneRemoved, 2);
   assert.equal(frames[0].children[1].opacity, 0);
-  const project = readProject(JSON.parse(JSON.stringify(messages[1].file)), '');
+  const project = readProject(JSON.parse(JSON.stringify(reply.file)), '');
   assert.equal(project.scene.matchBy, 'name');
   assert.equal(project.scene.start[0].color.green, 0.3);
   assert.equal(project.scene.start[1].kind, 'image');

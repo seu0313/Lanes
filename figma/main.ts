@@ -1,10 +1,11 @@
 /// <reference types="@figma/plugin-typings" />
+import { isLocale, localePreferenceKey, type Locale } from '../src/localization';
 import { clear, layerId, type Layer, type SceneFile } from '../src/scene';
 
 type Root = FrameNode | ComponentNode | InstanceNode;
 type Capture = { type: 'capture'; start: string; end?: string };
 
-figma.showUI(__html__, { width: 370, height: 345, themeColors: true });
+figma.showUI(__html__, { width: 370, height: 380, themeColors: true });
 
 function isRoot(node: SceneNode): node is Root {
   return node.type === 'FRAME' || node.type === 'COMPONENT' || node.type === 'INSTANCE';
@@ -18,9 +19,19 @@ function reportSelection() {
 
 figma.on('selectionchange', reportSelection);
 figma.on('currentpagechange', reportSelection);
-figma.ui.onmessage = async (message: Capture | { type: 'ready' }) => {
+let pendingPreference = Promise.resolve();
+figma.ui.onmessage = async (message: Capture | { type: 'ready' } | { type: 'locale'; locale: Locale }) => {
   if (message.type === 'ready') {
     reportSelection();
+    const saved = await figma.clientStorage.getAsync(localePreferenceKey).catch(() => undefined);
+    if (isLocale(saved)) figma.ui.postMessage({ type: 'locale', locale: saved });
+    return;
+  }
+  if (message.type === 'locale') {
+    if (isLocale(message.locale)) {
+      pendingPreference = pendingPreference.then(() => figma.clientStorage.setAsync(localePreferenceKey, message.locale)).catch(() => {});
+      await pendingPreference;
+    }
     return;
   }
   if (message.type !== 'capture') return;

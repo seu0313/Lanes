@@ -2,7 +2,7 @@ import { StrictMode, useEffect, useLayoutEffect, useMemo, useRef, useState, type
 import { createRoot } from 'react-dom/client';
 import {
   AlertCircle, ArrowDown, ArrowDownToLine, ArrowUp, ChevronDown, Circle, Clapperboard, Clock3, Copy, Ellipsis,
-  FilePlus2, Focus, FolderOpen, Image as ImageIcon, Keyboard, Layers3, Plus, Redo2, Save, Settings2, Square,
+  FilePlus2, Focus, FolderOpen, Globe, Image as ImageIcon, Keyboard, Layers3, Plus, Redo2, Save, Settings2, Square,
   Trash2, Type, Undo2, Upload, WandSparkles, X,
 } from 'lucide-react';
 import { compileMotion, type MotionEffect, type MotionNode } from '../vendor/motion/core';
@@ -13,8 +13,10 @@ import { canAddEffect, defaultEffect, effectLabels, effectProperties } from './e
 import { downloadJSON, fileStem, readImage } from './files';
 import { useProjectHistory } from './history';
 import { LayerInspector, MotionInspector } from './Inspector';
+import { browserLocale, LocaleProvider, useLocale, useTranslate } from './LocaleProvider';
+import { isLocale, languageNames, localeChoices, localizeDiagnostic, localizeError, translator } from './localization';
 import { presetLabels, presetSteps, type Preset } from './presets';
-import { addLayer, demoProject, duplicateLayer, layerBaseline, newProject, readProject, type Project } from './project';
+import { addLayer, demoProject, duplicateLayer, layerBaseline, layerKindLabels, newProject, readProject, type Project } from './project';
 import { validateScene, type Layer } from './scene';
 import { TimelineEditor, type SelectedStep } from './TimelineEditor';
 import { editNode, editNodes, editTrackSteps, nodeAt, nodesFor, setStepDuration,
@@ -31,6 +33,8 @@ const groupTypes = Object.keys(groupLabels) as Group['type'][];
 type Point = CanvasMenuControls['point'];
 
 function Studio({ initial }: { initial: Project }) {
+  const { locale, setLocale } = useLocale();
+  const t = useTranslate();
   const { project, edit: setProject, undo, redo, canUndo, canRedo } = useProjectHistory(initial);
   const [branch, setBranch] = useState<Branch>('nodes');
   const [requestedView, setView] = useState<View>(initial.motion.nodes.length ? 'preview' : 'start');
@@ -88,6 +92,7 @@ function Studio({ initial }: { initial: Project }) {
   }, [project]);
 
   function notify(text: string, error = false) { setMessage({ text, error }); }
+  function notifyError(error: unknown) { notify(localizeError(t, error), true); }
   function selectLayer(id: string) { setSelected(id); setPanel('layer'); }
   function selectNode(path: NodePath, index = 0) {
     setSelection({ path, index });
@@ -110,7 +115,7 @@ function Studio({ initial }: { initial: Project }) {
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       const target = event.target;
-      if (event.defaultPrevented || event.altKey || (target instanceof Element && target.closest('dialog'))) return;
+      if (event.defaultPrevented || event.isComposing || event.altKey || (target instanceof Element && target.closest('dialog'))) return;
       const editing = target instanceof Element && target.closest('input,textarea,select,[contenteditable]');
       const key = event.key.toLowerCase();
       if (event.ctrlKey || event.metaKey) {
@@ -185,9 +190,9 @@ function Studio({ initial }: { initial: Project }) {
       const read = readProject(JSON.parse(await file.text()), file.name.replace(/(?:\.motion)?\.json$/i, ''));
       if (request !== fileRequest.current) return;
       load(read);
-      notify(`Opened ${read.name}.`);
+      notify(t('Opened {name}.', { name: read.name }));
     } catch (error) {
-      if (request === fileRequest.current) notify((error as Error).message, true);
+      if (request === fileRequest.current) notifyError(error);
     }
   }
 
@@ -197,7 +202,7 @@ function Studio({ initial }: { initial: Project }) {
       const image = await readImage(file);
       if (request === fileRequest.current) insertLayer('image', image, liveProject.current, point);
     } catch (error) {
-      if (request === fileRequest.current) notify((error as Error).message, true);
+      if (request === fileRequest.current) notifyError(error);
     }
   }
 
@@ -216,16 +221,16 @@ function Studio({ initial }: { initial: Project }) {
       validateScene(current.scene);
       compileMotion(current.motion);
       downloadJSON(`${fileStem(current.name)}.motion-project.json`, current);
-      notify('Editable project downloaded.');
-    } catch (error) { notify((error as Error).message, true); }
+      notify(t('Editable project downloaded.'));
+    } catch (error) { notifyError(error); }
   }
 
   function exportMotion() {
     try {
       compileMotion(project.motion);
       downloadJSON(`${fileStem(project.name)}.motion.json`, project.motion);
-      notify('Motion JSON downloaded.');
-    } catch (error) { notify((error as Error).message, true); }
+      notify(t('Motion JSON downloaded.'));
+    } catch (error) { notifyError(error); }
   }
 
   function updateLayer(target: string, changes: Partial<Layer>) {
@@ -250,7 +255,7 @@ function Studio({ initial }: { initial: Project }) {
   }
 
   function insertLayer(kind: Layer['kind'], image?: string, current = project, point?: Point) {
-    const next = addLayer(current, state, kind, image, point);
+    const next = addLayer(current, state, kind, image, point, t(layerKindLabels[kind]));
     setProject(next.project);
     selectLayer(next.layer.id);
     head.pause();
@@ -258,7 +263,7 @@ function Studio({ initial }: { initial: Project }) {
   }
 
   function copyLayer(id = selected) {
-    const copy = duplicateLayer(liveProject.current, state, id);
+    const copy = duplicateLayer(liveProject.current, state, id, t);
     if (!copy) return;
     head.pause();
     setProject(copy.project);
@@ -291,7 +296,7 @@ function Studio({ initial }: { initial: Project }) {
     setStructure(false);
     setView('preview');
     head.reset(duration);
-    notify(`${presetLabels[preset]} added to ${target.name}.`);
+    notify(t('{preset} added to {name}.', { preset: t(presetLabels[preset]), name: target.name }));
   }
 
   function resizeStep(path: NodePath, index: number, duration: number) {
@@ -305,7 +310,7 @@ function Studio({ initial }: { initial: Project }) {
       compileMotion({ ...liveProject.current.motion, [branch]: next });
       replaceNodes(next);
       selectNode(path, index);
-    } catch (error) { notify((error as Error).message, true); }
+    } catch (error) { notifyError(error); }
   }
 
   function addNode(type: Group['type'] | 'track', root = false) {
@@ -388,14 +393,14 @@ function Studio({ initial }: { initial: Project }) {
 
   function showCanvasMenu(event: MenuEvent, controls?: CanvasMenuControls) {
     const point = controls?.point;
-    openContext(event, controls ? 'Canvas' : 'Layers', [
-      { label: 'Add rectangle', icon: Square, action: () => insertLayer('shape', undefined, liveProject.current, point) },
-      { label: 'Add text', icon: Type, action: () => insertLayer('text', undefined, liveProject.current, point) },
-      { label: 'Import image', icon: ImageIcon, action: () => pickImage(point) },
+    openContext(event, t(controls ? 'Canvas' : 'Layers'), [
+      { label: t('Add rectangle'), icon: Square, action: () => insertLayer('shape', undefined, liveProject.current, point) },
+      { label: t('Add text'), icon: Type, action: () => insertLayer('text', undefined, liveProject.current, point) },
+      { label: t('Import image'), icon: ImageIcon, action: () => pickImage(point) },
       ...(controls ? [
         null,
-        { label: 'Fit canvas', icon: Focus, action: controls.fit },
-        { label: 'Actual size', action: controls.actualSize },
+        { label: t('Fit canvas'), icon: Focus, action: controls.fit },
+        { label: t('Actual size'), action: controls.actualSize },
       ] : []),
     ]);
   }
@@ -405,20 +410,20 @@ function Studio({ initial }: { initial: Project }) {
     const index = layers.findIndex(layer => layer.id === target.id);
     const animatable = state === 'start';
     openContext(event, target.name, [
-      { label: 'Edit layer', icon: Settings2, action: () => { setView(state); selectLayer(target.id); } },
+      { label: t('Edit layer'), icon: Settings2, action: () => { setView(state); selectLayer(target.id); } },
       ...(animatable ? [
-        { label: 'Add animation track', icon: Plus, action: () => addTrack([], target.id) },
-        { label: 'Motion presets', icon: WandSparkles, disabled: !!compilation.error,
+        { label: t('Add animation track'), icon: Plus, action: () => addTrack([], target.id) },
+        { label: t('Motion presets'), icon: WandSparkles, disabled: !!compilation.error,
           items: (Object.keys(presetLabels) as Preset[]).map(preset => ({
-            label: presetLabels[preset], action: () => applyPreset(preset, target),
+            label: t(presetLabels[preset]), action: () => applyPreset(preset, target),
           })) },
       ] : []),
       null,
-      { label: 'Duplicate layer', icon: Copy, hint: '⌘/Ctrl D', action: () => copyLayer(target.id) },
-      { label: 'Bring forward', icon: ArrowUp, disabled: index === layers.length - 1, action: () => arrangeLayer(1, target.id) },
-      { label: 'Send backward', icon: ArrowDown, disabled: index <= 0, action: () => arrangeLayer(-1, target.id) },
+      { label: t('Duplicate layer'), icon: Copy, hint: '⌘/Ctrl D', action: () => copyLayer(target.id) },
+      { label: t('Bring layer forward'), icon: ArrowUp, disabled: index === layers.length - 1, action: () => arrangeLayer(1, target.id) },
+      { label: t('Send layer backward'), icon: ArrowDown, disabled: index <= 0, action: () => arrangeLayer(-1, target.id) },
       null,
-      { label: 'Delete layer', icon: Trash2, danger: true, action: () => removeLayer(target.id) },
+      { label: t('Delete layer'), icon: Trash2, danger: true, action: () => removeLayer(target.id) },
     ]);
   }
 
@@ -445,49 +450,49 @@ function Studio({ initial }: { initial: Project }) {
       });
       commitStepEdit(next, path, inserting ? index + 1 : index);
     };
-    openContext(event, `Step ${index + 1} · ${block.target}`, [
-      { label: 'Add effect', icon: Plus, items: effectProperties.map(property => ({
-        label: effectLabels[property], disabled: !canAddEffect(step.effects, property), action: () => editStep(property),
+    openContext(event, `${t('Step {index}', { index: index + 1 })} · ${block.target}`, [
+      { label: t('Add effect'), icon: Plus, items: effectProperties.map(property => ({
+        label: t(effectLabels[property]), disabled: !canAddEffect(step.effects, property), action: () => editStep(property),
       })) },
-      { label: 'Duplicate step', icon: Copy, action: () => editStep('copy') },
-      { label: 'Insert hold after', icon: Clock3, action: () => editStep('hold') },
+      { label: t('Duplicate step'), icon: Copy, action: () => editStep('copy') },
+      { label: t('Insert hold after'), icon: Clock3, action: () => editStep('hold') },
       null,
-      { label: 'Seek to start', action: () => seek(block.start) },
-      { label: 'Seek to end', action: () => seek(block.end) },
+      { label: t('Seek to start'), action: () => seek(block.start) },
+      { label: t('Seek to end'), action: () => seek(block.end) },
       null,
-      { label: 'Delete step', icon: Trash2, danger: true, action: () => editStep('delete') },
+      { label: t('Delete step'), icon: Trash2, danger: true, action: () => editStep('delete') },
     ]);
   }
 
   function groupMenu(parent: NodePath) {
-    return groupTypes.map(type => ({ label: groupLabels[type], action: () => addGroup(type, parent) }));
+    return groupTypes.map(type => ({ label: t(groupLabels[type]), action: () => addGroup(type, parent) }));
   }
 
   function showTrackMenu(event: MenuEvent, time?: number) {
-    openContext(event, 'Timeline', [
-      { label: 'Add track', icon: Plus, disabled: !project.scene.start.length, action: () => addTrack([]) },
-      { label: 'Add group', icon: Layers3, items: groupMenu([]) },
-      ...(time !== undefined && duration ? [null, { label: 'Seek here', icon: Clock3, action: () => seek(time) }] : []),
+    openContext(event, t('Timeline'), [
+      { label: t('Add track'), icon: Plus, disabled: !project.scene.start.length, action: () => addTrack([]) },
+      { label: t('Add group'), icon: Layers3, items: groupMenu([]) },
+      ...(time !== undefined && duration ? [null, { label: t('Seek here'), icon: Clock3, action: () => seek(time) }] : []),
     ]);
   }
 
   function showNodeMenu(event: MenuEvent, path: NodePath, node: MotionNode) {
     const selected = { path, index: 0 };
     selectNode(path);
-    openContext(event, node.type === 'track' ? node.target : groupLabels[node.type], [
+    openContext(event, node.type === 'track' ? node.target : t(groupLabels[node.type]), [
       ...(node.type === 'track' ? [
-        { label: 'Add step', icon: Plus, action: () => commitStepEdit(editTrackSteps(currentNodes(), path, steps => [
+        { label: t('Add step'), icon: Plus, action: () => commitStepEdit(editTrackSteps(currentNodes(), path, steps => [
           ...steps, { duration: 0.3, effects: [] },
         ]), path, node.steps.length) },
       ] : [
-        { label: 'Add child track', icon: Plus, disabled: !project.scene.start.length, action: () => addTrack(path) },
-        { label: 'Add child group', icon: Layers3, items: groupMenu(path) },
+        { label: t('Add child track'), icon: Plus, disabled: !project.scene.start.length, action: () => addTrack(path) },
+        { label: t('Add child group'), icon: Layers3, items: groupMenu(path) },
       ]),
       null,
-      { label: 'Move earlier', icon: ArrowUp, action: () => moveNode(-1, selected) },
-      { label: 'Move later', icon: ArrowDown, action: () => moveNode(1, selected) },
+      { label: t('Move earlier'), icon: ArrowUp, action: () => moveNode(-1, selected) },
+      { label: t('Move later'), icon: ArrowDown, action: () => moveNode(1, selected) },
       null,
-      { label: node.type === 'track' ? 'Delete track' : 'Delete group', icon: Trash2, danger: true, action: () => removeNode(path) },
+      { label: t(node.type === 'track' ? 'Delete track' : 'Delete group'), icon: Trash2, danger: true, action: () => removeNode(path) },
     ]);
   }
 
@@ -505,29 +510,41 @@ function Studio({ initial }: { initial: Project }) {
         <span className="wordmark">Motion <span>Studio</span></span>
         <span className="header-divider" />
         <div className="menu-anchor project-anchor">
-          <button className="project-toggle" aria-label="Project menu" aria-expanded={projectMenu} onClick={() => setProjectMenu(!projectMenu)}>
+          <button className="project-toggle" aria-label={t('Project menu')} aria-expanded={projectMenu} onClick={() => setProjectMenu(!projectMenu)}>
             <span>{project.name}</span><ChevronDown size={14}/>
           </button>
           {projectMenu && <div className="popup project-menu">
-            <button onClick={() => { load(newProject()); notify('New project created.'); }}><FilePlus2 size={16}/> New project</button>
-            <button onClick={() => { load(demoProject(), true); notify('Arrival example opened.'); }}><Clapperboard size={16}/> Open Arrival example</button>
+            <button onClick={() => { load(newProject(t('Untitled animation'))); notify(t('New project created.')); }}><FilePlus2 size={16}/> {t('New project')}</button>
+            <button onClick={() => { load(demoProject(t), true); notify(t('Arrival example opened.')); }}><Clapperboard size={16}/> {t('Open Arrival example')}</button>
           </div>}
         </div>
       </div>
       <div className="header-actions">
-        <div className="history-actions" aria-label="Edit history">
-          <button className="icon-button" title="Undo (Ctrl or ⌘ Z)" aria-label="Undo" disabled={!canUndo}
+        <label className="language-picker" title={t('Language')}>
+          <Globe size={15} aria-hidden="true"/>
+          <select aria-label={t('Language')} value={locale} onChange={event => {
+            const next = event.currentTarget.value;
+            if (!isLocale(next)) return;
+            setLocale(next);
+            setContext(undefined);
+            setMessage(undefined);
+          }}>
+            {localeChoices.map(choice => <option key={choice} value={choice} lang={choice}>{languageNames[choice]}</option>)}
+          </select>
+        </label>
+        <div className="history-actions" aria-label={t('Edit history')}>
+          <button className="icon-button" title={t('Undo (Ctrl or ⌘ Z)')} aria-label={t('Undo')} disabled={!canUndo}
             onClick={() => navigateHistory('undo')}><Undo2 size={17}/></button>
-          <button className="icon-button" title="Redo (Ctrl or ⌘ Shift Z)" aria-label="Redo" disabled={!canRedo}
+          <button className="icon-button" title={t('Redo (Ctrl or ⌘ Shift Z)')} aria-label={t('Redo')} disabled={!canRedo}
             onClick={() => navigateHistory('redo')}><Redo2 size={17}/></button>
         </div>
-        <button className="button" onClick={() => fileInput.current?.click()} title="Open JSON, a Studio project, or a Figma scene"><FolderOpen size={16}/><span>Open file</span></button>
-        <button className="button" onClick={saveProject} disabled={!!compilation.error}><Save size={16}/><span>Save project</span></button>
-        <button className="button primary" onClick={exportMotion} disabled={!!compilation.error}><ArrowDownToLine size={16}/><span>Export JSON</span></button>
+        <button className="button" onClick={() => fileInput.current?.click()} title={t('Open Studio, Figma scene, or Motion JSON')}><FolderOpen size={16}/><span>{t('Open file')}</span></button>
+        <button className="button" onClick={saveProject} disabled={!!compilation.error}><Save size={16}/><span>{t('Save project')}</span></button>
+        <button className="button primary" onClick={exportMotion} disabled={!!compilation.error}><ArrowDownToLine size={16}/><span>{t('Export JSON')}</span></button>
       </div>
-      <input ref={fileInput} className="visually-hidden" aria-label="Open Studio, Figma scene, or Motion JSON" type="file" accept=".json,application/json"
+      <input ref={fileInput} className="visually-hidden" aria-label={t('Open Studio, Figma scene, or Motion JSON')} type="file" accept=".json,application/json"
         onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void openFile(file); }}/>
-      <input ref={imageInput} className="visually-hidden" aria-label="Choose image asset" type="file" accept="image/png,image/jpeg,image/webp,image/gif"
+      <input ref={imageInput} className="visually-hidden" aria-label={t('Choose image asset')} type="file" accept="image/png,image/jpeg,image/webp,image/gif"
         onChange={event => {
           const file = event.target.files?.[0];
           const point = imagePoint.current;
@@ -538,19 +555,19 @@ function Studio({ initial }: { initial: Project }) {
     </header>
 
     <div className="studio-grid">
-      <aside className="layers panel" aria-label="Layers">
-        <div className="panel-header"><h2>Layers</h2><div className="menu-anchor">
-          <button className="icon-button" aria-label="Add layer" title="Add layer" aria-expanded={layerMenu} onClick={() => setLayerMenu(!layerMenu)}><Plus size={18}/></button>
+      <aside className="layers panel" aria-label={t('Layers')}>
+        <div className="panel-header"><h2>{t('Layers')}</h2><div className="menu-anchor">
+          <button className="icon-button" aria-label={t('Add layer')} title={t('Add layer')} aria-expanded={layerMenu} onClick={() => setLayerMenu(!layerMenu)}><Plus size={18}/></button>
           {layerMenu && <div className="popup layer-menu">{(['shape', 'text', 'image'] as const).map(kind => {
             const Icon = layerIcons[kind];
             return <button key={kind} onClick={() => {
               setLayerMenu(false);
               if (kind === 'image') pickImage();
               else insertLayer(kind);
-            }}><Icon size={16}/> {{ shape: 'Rectangle', text: 'Text', image: 'Image' }[kind]}</button>;
+            }}><Icon size={16}/> {t(layerKindLabels[kind])}</button>;
           })}</div>}
         </div></div>
-        <div className="layer-search"><input type="search" aria-label="Search layers" placeholder="Find layers…" value={filter}
+        <div className="layer-search"><input type="search" aria-label={t('Search layers')} placeholder={t('Find layers…')} value={filter}
           onChange={event => setFilter(event.target.value)}/></div>
         <div className="layer-list" onContextMenu={event => showCanvasMenu(event)}>
           {layersShown.map(item => {
@@ -561,38 +578,40 @@ function Studio({ initial }: { initial: Project }) {
                 onClick={() => selectLayer(item.id)} onKeyDown={event => { if (menuKey(event)) showLayerMenu(event, item); }}>
                 <Icon size={15}/><span>{item.name}</span>
               </button>
-              <button className="icon-button layer-more" aria-label={`Actions for ${item.name}`} aria-haspopup="menu"
+              <button className="icon-button layer-more" aria-label={t('Actions for {name}', { name: item.name })} aria-haspopup="menu"
                 onClick={event => showLayerMenu(event, item)}><Ellipsis size={17}/></button>
             </div>;
           })}
           {!layers.length && <div className="layer-empty">
-            <p>Add a layer to start your scene.</p>
-            <button className="button" onClick={() => insertLayer('shape')}><Plus size={15}/> Add rectangle</button>
+            <p>{t('Add a layer to start your scene.')}</p>
+            <button className="button" onClick={() => insertLayer('shape')}><Plus size={15}/> {t('Add rectangle')}</button>
           </div>}
-          {!!layers.length && !layersShown.length && <p className="layer-empty">No layers match your search.</p>}
+          {!!layers.length && !layersShown.length && <p className="layer-empty">{t('No layers match your search.')}</p>}
         </div>
         <div className="layer-footer">
-          <span>{filter ? `${layersShown.length} / ${layers.length}` : layers.length} {layers.length === 1 ? 'layer' : 'layers'}</span>
+          <span>{t(layers.length === 1 ? '{count} layer' : '{count} layers', {
+            count: filter ? `${layersShown.length} / ${layers.length}` : layers.length,
+          })}</span>
           <div className="layer-actions">
-            <button className="icon-button" title="Duplicate layer" aria-label="Duplicate layer" disabled={!layer} onClick={() => copyLayer()}><Copy size={15}/></button>
-            <button className="icon-button" title="Bring layer forward" aria-label="Bring layer forward"
+            <button className="icon-button" title={t('Duplicate layer')} aria-label={t('Duplicate layer')} disabled={!layer} onClick={() => copyLayer()}><Copy size={15}/></button>
+            <button className="icon-button" title={t('Bring layer forward')} aria-label={t('Bring layer forward')}
               disabled={!layer || layerIndex === layers.length - 1} onClick={() => arrangeLayer(1)}><ArrowUp size={15}/></button>
-            <button className="icon-button" title="Send layer backward" aria-label="Send layer backward"
+            <button className="icon-button" title={t('Send layer backward')} aria-label={t('Send layer backward')}
               disabled={!layer || layerIndex <= 0} onClick={() => arrangeLayer(-1)}><ArrowDown size={15}/></button>
           </div>
         </div>
       </aside>
 
-      <section className="preview panel" aria-label="Canvas workspace">
+      <section className="preview panel" aria-label={t('Canvas workspace')}>
         <div className="preview-toolbar">
-          <div className="view-switch" aria-label="Scene view">
-            <button aria-pressed={view === 'preview'} onClick={() => switchView('preview')}>Preview</button>
-            <button aria-pressed={view === 'start'} onClick={() => switchView('start')}>Start</button>
-            <button aria-pressed={view === 'end'} title={project.scene.end ? 'Edit end state' : 'Duplicate start as end state'}
-              onClick={() => switchView('end')}>End{!project.scene.end && <Plus size={12}/>}</button>
+          <div className="view-switch" aria-label={t('Scene view')}>
+            <button aria-pressed={view === 'preview'} onClick={() => switchView('preview')}>{t('Preview')}</button>
+            <button aria-pressed={view === 'start'} onClick={() => switchView('start')}>{t('Start')}</button>
+            <button aria-pressed={view === 'end'} title={t(project.scene.end ? 'Edit end state' : 'Duplicate start as end state')}
+              onClick={() => switchView('end')}>{t('End')}{!project.scene.end && <Plus size={12}/>}</button>
           </div>
           <button className="button transition-button" disabled={!project.scene.end} onClick={() => { head.pause(); setTransition(true); }}>
-            <WandSparkles size={16}/> Generate transition
+            <WandSparkles size={16}/> {t('Generate transition')}
           </button>
         </div>
         <Canvas scene={project.scene} layers={layers} sample={sample} selected={panel === 'layer' ? selected : ''}
@@ -600,11 +619,11 @@ function Studio({ initial }: { initial: Project }) {
           canvasMenu={showCanvasMenu} layerMenu={showLayerMenu}/>
       </section>
 
-      <aside className="inspector panel" aria-label="Inspector">
-        <div className="panel-header"><h2>Inspector</h2></div>
+      <aside className="inspector panel" aria-label={t('Inspector')}>
+        <div className="panel-header"><h2>{t('Inspector')}</h2></div>
         <div className="inspector-tabs">
-          <button aria-pressed={panel === 'layer'} onClick={() => setPanel('layer')}>Layer</button>
-          <button aria-pressed={panel === 'motion'} onClick={() => setPanel('motion')}>Animation</button>
+          <button aria-pressed={panel === 'layer'} onClick={() => setPanel('layer')}>{t('Layer')}</button>
+          <button aria-pressed={panel === 'motion'} onClick={() => setPanel('motion')}>{t('Animation')}</button>
         </div>
         <div className="inspector-scroll">
           {panel === 'layer' ? <LayerInspector key={`${state}-${selected}`} layer={layer} scene={project.scene} isEnd={state === 'end'}
@@ -613,13 +632,13 @@ function Studio({ initial }: { initial: Project }) {
             : <MotionInspector key={selection?.path.join('.')} node={activeNode} stepIndex={selection?.index ?? 0}
               layers={project.scene.start} updateNode={updateNode} removeNode={removeNode} moveNode={moveNode}
               selectStep={index => { if (selection) setSelection({ ...selection, index }); }}/>}
-          <label className="field project-name"><span>Project name</span><input value={project.name}
+          <label className="field project-name"><span>{t('Project name')}</span><input value={project.name}
             onChange={event => {
               const name = event.target.value;
               setProject(previous => previous.name === name ? previous : { ...previous, name }, 'project-name');
             }}
             onBlur={() => {
-              if (!project.name.trim()) setProject(previous => ({ ...previous, name: 'Untitled animation' }), 'project-name');
+              if (!project.name.trim()) setProject(previous => ({ ...previous, name: t('Untitled animation') }), 'project-name');
             }}/></label>
         </div>
       </aside>
@@ -632,21 +651,21 @@ function Studio({ initial }: { initial: Project }) {
     </div>
 
     <footer className="workspace-footer">
-      {compilation.error ? <span className="error-status" role="alert"><AlertCircle size={14}/>{compilation.error}</span> :
-        unbound.length ? <span className="error-status"><AlertCircle size={14}/> Unbound targets: {unbound.map(target => target.id).join(', ')}</span> :
+      {compilation.error ? <span className="error-status" role="alert"><AlertCircle size={14}/>{localizeDiagnostic(t, compilation.error)}</span> :
+        unbound.length ? <span className="error-status"><AlertCircle size={14}/> {t('Unbound targets: {targets}', { targets: unbound.map(target => target.id).join(', ') })}</span> :
         <span><Circle size={9} fill="currentColor" className="ready-dot"/> Motion JSON v1</span>}
       <div className="workspace-status">
         <span className={draftStatus === 'unavailable' ? 'error-status' : ''} aria-live="polite">
-          {draftStatus === 'saving' ? 'Saving draft…' : draftStatus === 'saved' ? 'Draft saved locally' : 'Local draft unavailable'}
+          {t(draftStatus === 'saving' ? 'Saving draft…' : draftStatus === 'saved' ? 'Draft saved locally' : 'Local draft unavailable')}
         </span>
-        <button className="icon-button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"
+        <button className="icon-button" title={t('Keyboard shortcuts (?)')} aria-label={t('Keyboard shortcuts')}
           onClick={() => shortcuts.current?.showModal()}><Keyboard size={17}/></button>
       </div>
     </footer>
-    {dropping && <div className="drop-target"><div><Upload size={25}/><strong>Drop a project, Figma scene, Motion JSON, or image</strong></div></div>}
+    {dropping && <div className="drop-target"><div><Upload size={25}/><strong>{t('Drop a project, Figma scene, Motion JSON, or image')}</strong></div></div>}
     {context && <ContextMenu key={`${context.title}-${context.x}-${context.y}`} menu={context} close={closeContext}/>}
     {message && <div className={`notification ${message.error ? 'error' : ''}`} role={message.error ? 'alert' : 'status'}>
-      {message.text}<button className="icon-button" aria-label="Dismiss message" onClick={() => setMessage(undefined)}><X size={16}/></button>
+      {message.text}<button className="icon-button" aria-label={t('Dismiss message')} onClick={() => setMessage(undefined)}><X size={16}/></button>
     </div>}
     {transition && <TransitionDialog scene={project.scene} replaces={nodes.length > 0} close={() => setTransition(false)} apply={next => {
       replaceNodes(next);
@@ -654,29 +673,32 @@ function Studio({ initial }: { initial: Project }) {
       setSelection(undefined);
       setView('preview');
       head.reset();
-      notify('Transition generated. Select a block to refine it.');
+      notify(t('Transition generated. Select a block to refine it.'));
     }}/>}
     <dialog ref={shortcuts} className="transition-dialog shortcut-dialog" aria-labelledby="shortcut-title">
       <header>
-        <h2 id="shortcut-title"><Keyboard size={18}/> Keyboard shortcuts</h2>
-        <button className="icon-button" aria-label="Close shortcuts" onClick={() => shortcuts.current?.close()}><X size={17}/></button>
+        <h2 id="shortcut-title"><Keyboard size={18}/> {t('Keyboard shortcuts')}</h2>
+        <button className="icon-button" aria-label={t('Close shortcuts')} onClick={() => shortcuts.current?.close()}><X size={17}/></button>
       </header>
       <dl>
-        <div><dt>Play or pause</dt><dd><kbd>Space</kbd></dd></div>
-        <div><dt>Reverse / pause / forward</dt><dd><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></dd></div>
-        <div><dt>Seek by 1/30 s</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd></div>
-        <div><dt>Seek by 0.25 s</dt><dd><kbd>Shift</kbd> <kbd>← / →</kbd></dd></div>
-        <div><dt>Seek to start / end</dt><dd><kbd>Home</kbd> <kbd>End</kbd></dd></div>
-        <div><dt>Undo / redo</dt><dd><kbd>Ctrl / ⌘</kbd> <kbd>Z / Shift Z</kbd></dd></div>
-        <div><dt>Duplicate layer</dt><dd><kbd>Ctrl / ⌘</kbd> <kbd>D</kbd></dd></div>
-        <div><dt>Open context menu</dt><dd><kbd>Shift</kbd> <kbd>F10</kbd></dd></div>
-        <div><dt>Download project</dt><dd><kbd>Ctrl / ⌘</kbd> <kbd>S</kbd></dd></div>
+        <div><dt>{t('Play or pause')}</dt><dd><kbd>Space</kbd></dd></div>
+        <div><dt>{t('Reverse / pause / forward')}</dt><dd><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></dd></div>
+        <div><dt>{t('Seek by 1/30 s')}</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd></div>
+        <div><dt>{t('Seek by 0.25 s')}</dt><dd><kbd>Shift</kbd> <kbd>← / →</kbd></dd></div>
+        <div><dt>{t('Seek to start / end')}</dt><dd><kbd>Home</kbd> <kbd>End</kbd></dd></div>
+        <div><dt>{t('Undo / redo')}</dt><dd><kbd>Ctrl / ⌘</kbd> <kbd>Z / Shift Z</kbd></dd></div>
+        <div><dt>{t('Duplicate layer')}</dt><dd><kbd>Ctrl / ⌘</kbd> <kbd>D</kbd></dd></div>
+        <div><dt>{t('Open context menu')}</dt><dd><kbd>Shift</kbd> <kbd>F10</kbd></dd></div>
+        <div><dt>{t('Download project')}</dt><dd><kbd>Ctrl / ⌘</kbd> <kbd>S</kbd></dd></div>
       </dl>
     </dialog>
   </main>;
 }
 
 const root = createRoot(document.getElementById('root')!);
+const initialLocale = browserLocale();
 void readDraft().catch(() => undefined).then(project => {
-  root.render(<StrictMode><Studio initial={project ?? demoProject()}/></StrictMode>);
+  root.render(<StrictMode><LocaleProvider initial={initialLocale}>
+    <Studio initial={project ?? demoProject(translator(initialLocale))}/>
+  </LocaleProvider></StrictMode>);
 });

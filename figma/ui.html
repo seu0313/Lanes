@@ -5,7 +5,9 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 20px; background: var(--figma-color-bg, #fff); color: var(--figma-color-text, #202538); font: 14px system-ui, sans-serif; }
-  h1 { margin: 0 0 6px; font-size: 19px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  h1 { margin: 0; font-size: 19px; }
+  #language { font-size: 13px; width: auto; }
   p { margin: 0 0 14px; line-height: 1.45; }
   #status { color: var(--figma-color-text-secondary, #596078); }
   label { display: grid; gap: 5px; margin: 10px 0; }
@@ -16,11 +18,14 @@
   [hidden] { display: none; }
 </style>
 <body>
-  <h1>Motion Studio</h1>
+  <header>
+    <h1>Motion Studio</h1>
+    <select id="language" aria-label="Language"></select>
+  </header>
   <p id="status" role="status">Select one or two frames, variants, or component instances.</p>
   <div id="selection" hidden>
-    <label>Start state <select id="start"></select></label>
-    <label>End state <select id="end"></select></label>
+    <label><span id="start-label">Start state</span><select id="start"></select></label>
+    <label><span id="end-label">End state</span><select id="end"></select></label>
   </div>
   <button id="capture" disabled>Prepare scene</button>
   <a id="download" hidden>Download scene</a>

@@ -13,6 +13,8 @@ npm run dev
 
 Vite prints the editor URL. Motion Studio restores the active draft from the same browser and origin. Arrival opens when that browser has no draft.
 
+The web editor and Figma importer support English, 한국어, and 日本語. They use the browser's preferred supported language on first open. The language selector remembers your choice in each app. Imported names, target IDs, and Motion JSON keep their original values.
+
 ## Edit an animation
 
 1. Start a blank project from the project menu or drop a Studio project, Figma scene, Motion JSON, or image into the editor. Motion JSON by itself opens with placeholder layers for its targets.

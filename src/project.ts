@@ -1,5 +1,6 @@
 import { compileMotion, type MotionDocument, type MotionEffect, type MotionValues } from '../vendor/motion/core';
 import arrival from '../vendor/motion/arrival.motion.json';
+import { translator, type Translate } from './localization';
 import { clear, emptyScene, hexColor, layerId, makeLayer, validateScene, white, type Layer, type Scene } from './scene';
 
 export interface Project {
@@ -14,7 +15,7 @@ export function newProject(name = 'Untitled animation', scene = emptyScene()): P
   return { kind: 'motion-project', version: 1, name, scene, motion: { version: 1, nodes: [] } };
 }
 
-export function demoProject(): Project {
+export function demoProject(t: Translate = translator('en')): Project {
   const scene = emptyScene();
   scene.background = hexColor('#14192b');
   const text = (id: string, name: string, content: string, x: number, y: number, width: number, fontSize: number, color = white): Layer => ({
@@ -22,15 +23,15 @@ export function demoProject(): Project {
   });
 
   scene.start = [
-    { ...makeLayer('card', 'Boarding pass', 'shape', 128, 67), width: 384, height: 169, radius: 19,
+    { ...makeLayer('card', t('Boarding pass'), 'shape', 128, 67), width: 384, height: 169, radius: 19,
       color: hexColor('#7162ec'), decoration: 'boarding-pass' },
-    { ...makeLayer('badge', 'Confirmation badge', 'text', 298, 254), width: 44, height: 44, radius: 22,
+    { ...makeLayer('badge', t('Confirmation badge'), 'text', 298, 254), width: 44, height: 44, radius: 22,
       color: hexColor('#273854'), fontSize: 25, text: '✓', textColor: hexColor('#9aedd1') },
-    text('title', 'Arrival title', 'Arrival confirmed', 95, 309, 450, 30),
-    text('detail', 'Supporting text', 'Your Kyoto pass is ready.', 135, 348, 370, 15, hexColor('#aeb9d6')),
-    { ...text('action', 'Replay button', 'Replay', 276, 382, 88, 13), height: 29, radius: 6, color: hexColor('#303953') },
+    text('title', t('Arrival title'), t('Arrival confirmed'), 95, 309, 450, 30),
+    text('detail', t('Supporting text'), t('Your Kyoto pass is ready.'), 135, 348, 370, 15, hexColor('#aeb9d6')),
+    { ...text('action', t('Replay button'), t('Replay'), 276, 382, 88, 13), height: 29, radius: 6, color: hexColor('#303953') },
   ];
-  const project = newProject('Arrival', scene);
+  const project = newProject(t('Arrival'), scene);
   compileMotion(arrival);
   return { ...project, motion: arrival as MotionDocument };
 }
@@ -61,10 +62,11 @@ export function collectIds(project: Project) {
   return new Set([...project.scene.start, ...(project.scene.end ?? [])].map(layer => layer.id));
 }
 
+export const layerKindLabels = { shape: 'Rectangle', text: 'Text', image: 'Image' } as const;
+
 export function addLayer(project: Project, state: 'start' | 'end', kind: Layer['kind'], image?: string,
-  point?: { x: number; y: number }) {
-  const name = { shape: 'Rectangle', text: 'Text', image: 'Image' }[kind];
-  const id = layerId(name, collectIds(project));
+  point?: { x: number; y: number }, name: string = layerKindLabels[kind]) {
+  const id = layerId(layerKindLabels[kind], collectIds(project));
   const layers = project.scene[state] ?? [];
   const offset = layers.length % 5 * 14;
   const layer = makeLayer(id, name, kind, project.scene.width / 2 - 80 + offset, project.scene.height / 2 - 40 + offset, image);
@@ -163,12 +165,12 @@ export function generateTransition(pairs: Pair[], excluded: ReadonlySet<string>)
   return tracks.length ? [{ type: 'parallel', children: tracks }] : [];
 }
 
-export function duplicateLayer(project: Project, state: 'start' | 'end', id: string) {
+export function duplicateLayer(project: Project, state: 'start' | 'end', id: string, t: Translate = translator('en')) {
   const source = project.scene[state]?.find(layer => layer.id === id);
   if (!source) return;
   const ids = collectIds(project);
   const names = new Set([...project.scene.start, ...(project.scene.end ?? [])].map(layer => layer.name));
-  const base = source.name + ' copy';
+  const base = t('{name} copy', { name: source.name });
   let name = base;
   for (let suffix = 2; names.has(name); suffix++) name = `${base} ${suffix}`;
   const copyId = layerId(name, ids);

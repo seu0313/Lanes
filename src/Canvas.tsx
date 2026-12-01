@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Focus, Minus, Plus } from 'lucide-react';
 import { projectMotion, type MotionSample } from '../vendor/motion/core';
 import { menuKey, type MenuEvent } from './ContextMenu';
+import { useTranslate } from './LocaleProvider';
 import { cssColor, type Layer, type Scene } from './scene';
 
 interface Props {
@@ -22,6 +23,7 @@ export interface CanvasMenuControls {
 }
 
 export function Canvas({ scene, layers, sample, selected, select, move, layerMenu, canvasMenu }: Props) {
+  const t = useTranslate();
   const viewport = useRef<HTMLDivElement>(null);
   const artboard = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 470 });
@@ -47,12 +49,12 @@ export function Canvas({ scene, layers, sample, selected, select, move, layerMen
     canvasMenu(event, { ...(point && { point }), fit: () => setZoom(null), actualSize: () => setZoom(1) });
   }
 
-  return <div className="canvas-viewport" ref={viewport} aria-label="Canvas" tabIndex={0}
+  return <div className="canvas-viewport" ref={viewport} aria-label={t('Canvas')} tabIndex={0}
     onContextMenu={openCanvasMenu}
     onKeyDown={event => { if (event.target === event.currentTarget && menuKey(event)) openCanvasMenu(event); }}>
     <div className="canvas-scroll">
       <div className="artboard-space" style={{ width: scene.width * scale, height: scene.height * scale }}>
-        <div className="artboard" ref={artboard} aria-label="Animation preview" onClick={() => select('')} style={{
+        <div className="artboard" ref={artboard} aria-label={t('Animation preview')} onClick={() => select('')} style={{
           width: scene.width, height: scene.height, transform: `scale(${scale})`, background: cssColor(scene.background),
         }}>
           {layers.map(layer => {
@@ -105,8 +107,8 @@ export function Canvas({ scene, layers, sample, selected, select, move, layerMen
               {layer.kind === 'image' && <img src={layer.image} alt="" draggable={false} />}
               {layer.kind === 'text' && layer.text}
               {layer.decoration === 'boarding-pass' && <div className="ticket-art" aria-hidden="true">
-                <div className="ticket-main"><span>✦ &nbsp; MOTION AIR</span><strong>Kyoto</strong><small>DESTINATION &nbsp; / &nbsp; JAPAN</small></div>
-                <div className="ticket-stub"><span>BOARDING PASS</span><div className="barcode" /><small>MO 024</small></div>
+                <div className="ticket-main"><span>✦ &nbsp; MOTION AIR</span><strong>{t('Kyoto')}</strong><small>{t('DESTINATION / JAPAN')}</small></div>
+                <div className="ticket-stub"><span>{t('BOARDING PASS')}</span><div className="barcode" /><small>MO 024</small></div>
               </div>}
             </div>;
           })}
@@ -115,10 +117,10 @@ export function Canvas({ scene, layers, sample, selected, select, move, layerMen
     </div>
     <div className="canvas-size">{scene.width} × {scene.height}</div>
     <div className="zoom-bar">
-      <button className="icon-button" title="Zoom out" aria-label="Zoom out" onClick={() => setZoom(Math.max(0.05, scale / 1.2))}><Minus size={15}/></button>
+      <button className="icon-button" title={t('Zoom out')} aria-label={t('Zoom out')} onClick={() => setZoom(Math.max(0.05, scale / 1.2))}><Minus size={15}/></button>
       <span>{Math.round(scale * 100)}%</span>
-      <button className="icon-button" title="Zoom in" aria-label="Zoom in" onClick={() => setZoom(Math.min(4, scale * 1.2))}><Plus size={15}/></button>
-      <button className="icon-button" title="Fit canvas" aria-label="Fit canvas" onClick={() => setZoom(null)}><Focus size={15}/></button>
+      <button className="icon-button" title={t('Zoom in')} aria-label={t('Zoom in')} onClick={() => setZoom(Math.min(4, scale * 1.2))}><Plus size={15}/></button>
+      <button className="icon-button" title={t('Fit canvas')} aria-label={t('Fit canvas')} onClick={() => setZoom(null)}><Focus size={15}/></button>
     </div>
   </div>;
 }

@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { WandSparkles, X } from 'lucide-react';
 import type { MotionDocument } from '../vendor/motion/core';
+import { useTranslate } from './LocaleProvider';
+import { localizeDiagnostic } from './localization';
 import { generateTransition, matchLayers, pairEffects } from './project';
 import type { Scene } from './scene';
 
 export function TransitionDialog({ scene, replaces, close, apply }: {
   scene: Scene; replaces: boolean; close: () => void; apply: (nodes: MotionDocument['nodes']) => void;
 }) {
+  const t = useTranslate();
   const dialog = useRef<HTMLDialogElement>(null);
   const [mapping, setMapping] = useState(new Map<string, string | null>());
   const [excluded, setExcluded] = useState(new Set<string>());
@@ -16,7 +19,7 @@ export function TransitionDialog({ scene, replaces, close, apply }: {
   const result = useMemo(() => matchLayers(scene, mode, mapping), [scene, mode, mapping]);
   const valid = new Map<string, { count?: number; issue?: string }>(result.pairs.map(pair => {
     try { return [pair.start.id, { count: pairEffects(pair).length }]; }
-    catch (error) { return [pair.start.id, { issue: (error as Error).message }]; }
+    catch (error) { return [pair.start.id, { issue: localizeDiagnostic(t, (error as Error).message) }]; }
   }));
   const endOrder = new Map(scene.end?.map((layer, index) => [layer.id, index]));
   const reordered = new Set<string>();
@@ -30,10 +33,10 @@ export function TransitionDialog({ scene, replaces, close, apply }: {
     }
   });
   const issues = [
-    ...result.unmatched.map(layer => ({ id: layer.id, name: layer.name, issue: 'Choose a matching end layer or exclude this start layer.' })),
-    ...result.missingInStart.map(layer => ({ id: 'end:' + layer.id, name: layer.name, issue: 'This layer appears only in the end state.' })),
+    ...result.unmatched.map(layer => ({ id: layer.id, name: layer.name, issue: t('Choose a matching end layer or exclude this start layer.') })),
+    ...result.missingInStart.map(layer => ({ id: 'end:' + layer.id, name: layer.name, issue: t('This layer appears only in the end state.') })),
     ...result.pairs.flatMap(({ start }) => {
-      const issue = valid.get(start.id)?.issue ?? (reordered.has(start.id) ? 'The layer stacking order changed.' : undefined);
+      const issue = valid.get(start.id)?.issue ?? (reordered.has(start.id) ? t('The layer stacking order changed.') : undefined);
       return issue ? [{ id: start.id, name: start.name, issue }] : [];
     }),
   ];
@@ -50,34 +53,36 @@ export function TransitionDialog({ scene, replaces, close, apply }: {
   }
 
   return <dialog ref={dialog} className="transition-dialog" onCancel={event => { event.preventDefault(); close(); }}>
-    <header><div><h2><WandSparkles size={20}/> Generate transition</h2>
-      <p>Match start and end layers to build a 300 ms transition.</p></div>
-      <button className="icon-button" aria-label="Close transition dialog" onClick={close}><X size={19}/></button>
+    <header><div><h2><WandSparkles size={20}/> {t('Generate transition')}</h2>
+      <p>{t('Match start and end layers to build a 300 ms transition.')}</p></div>
+      <button className="icon-button" aria-label={t('Close transition dialog')} onClick={close}><X size={19}/></button>
     </header>
     <div className="transition-body">
-      <div className="match-labels"><span>START LAYER</span><span>END LAYER</span></div>
+      <div className="match-labels"><span>{t('START LAYER')}</span><span>{t('END LAYER')}</span></div>
       {scene.start.map(layer => {
         const selected = result.candidates.get(layer.id) ?? '';
         const available = scene.end?.filter(end => end.id === selected || ![...mapping.values()].includes(end.id)) ?? [];
         return <div className="match-row" key={layer.id}><span>{layer.name}</span>
-          <select aria-label={`Match ${layer.name}`} value={selected} onChange={event => {
+          <select aria-label={t('Match {name}', { name: layer.name })} value={selected} onChange={event => {
             const next = new Map(mapping);
             next.set(layer.id, event.target.value || null);
             setMapping(next);
-          }}><option value="">Choose a layer</option>
+          }}><option value="">{t('Choose a layer')}</option>
             {available.map(end => <option key={end.id} value={end.id}>{end.name} · {end.id}</option>)}
           </select>
         </div>;
       })}
       {issues.map(issue => <label className="issue" key={issue.id}>
         <input type="checkbox" checked={excluded.has(issue.id)} onChange={event => exclude(issue.id, event.target.checked)}/>
-        <span><strong>Exclude {issue.name}</strong><small>{issue.issue}</small></span>
+        <span><strong>{t('Exclude {name}', { name: issue.name })}</strong><small>{issue.issue}</small></span>
       </label>)}
     </div>
-    <footer><span>{changed ? `${changed} animated ${changed === 1 ? 'layer' : 'layers'}` : 'No supported changes selected'}</span>
-      <button className="button" onClick={close}>Cancel</button>
+    <footer><span>{changed
+      ? t(changed === 1 ? '{count} animated layer' : '{count} animated layers', { count: changed })
+      : t('No supported changes selected')}</span>
+      <button className="button" onClick={close}>{t('Cancel')}</button>
       <button className="button primary" disabled={unresolved || !changed} onClick={() => apply(generateTransition(result.pairs, excluded))}>
-        {replaces ? 'Replace branch' : 'Generate tracks'}
+        {t(replaces ? 'Replace branch' : 'Generate tracks')}
       </button>
     </footer>
   </dialog>;
