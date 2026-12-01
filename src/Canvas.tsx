@@ -9,7 +9,7 @@ interface Props {
   sample: MotionSample;
   selected: string;
   select: (id: string) => void;
-  move?: (id: string, x: number, y: number) => void;
+  move: ((id: string, x: number, y: number) => void) | undefined;
 }
 
 export function Canvas({ scene, layers, sample, selected, select, move }: Props) {

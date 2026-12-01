@@ -14,7 +14,7 @@ interface Props {
   head: ReturnType<typeof usePlayhead>;
   branch: Branch;
   changeBranch: (branch: Branch) => void;
-  selection?: SelectedStep;
+  selection: SelectedStep | undefined;
   select: (path: NodePath, index?: number) => void;
   add: (type: Group['type'] | 'track', root?: boolean) => void;
   hasLayer: boolean;
@@ -28,7 +28,7 @@ function timecode(seconds: number) {
 }
 
 function RowBlock({ block, span, selection, select, lane }: {
-  block: Block; span: number; selection?: SelectedStep; select: Props['select']; lane: number;
+  block: Block; span: number; selection: Props['selection']; select: Props['select']; lane: number;
 }) {
   const selected = samePath(selection?.path, block.path) && block.index === selection?.index;
   const names = block.step.effects.map(effect => effect.property);
@@ -42,7 +42,7 @@ function RowBlock({ block, span, selection, select, lane }: {
 }
 
 function Structure({ nodes, layers, select, selection, parent = [] }: {
-  nodes: readonly MotionNode[]; layers: Layer[]; select: Props['select']; selection?: SelectedStep; parent?: NodePath;
+  nodes: readonly MotionNode[]; layers: Layer[]; select: Props['select']; selection: Props['selection']; parent?: NodePath;
 }) {
   return <ul className="structure-list">{nodes.map((node, index) => {
     const path = [...parent, index];

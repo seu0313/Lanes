@@ -61,11 +61,12 @@ test('two poses produce centered translation, rotation, color and opacity in a p
   const compiled = compileMotion(JSON.parse(JSON.stringify(motion)));
   assert.equal(compiled.duration, 0.3);
   const sampler = compiled.resolve();
-  assert.equal(sampler.sample(0).card.opacity, 0);
+  assert.equal(sampler.sample(0).card?.opacity, 0);
   const frame = sampler.sample(0.3).card;
+  assert.ok(frame, 'The card is sampled at the end of the transition');
   assert.equal(frame.translateX, 90);
   assert.equal(frame.translateY, 58);
-  assert.ok(Math.abs(frame.rotateZ! - 0.4) < 1e-10);
+  assert.ok(frame.rotateZ !== undefined && Math.abs(frame.rotateZ - 0.4) < 1e-10);
   assert.equal(frame.opacity, 1);
   assert.deepEqual(frame.backgroundColor, end.color);
   assert.throws(() => pairEffects({ start, end: { ...end, width: 50 } }), /non-uniform resize/);

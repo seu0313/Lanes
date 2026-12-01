@@ -48,7 +48,7 @@ function PanelSection({ title, children }: { title: string; children: ReactNode 
 }
 
 interface LayerInspectorProps {
-  layer?: Layer;
+  layer: Layer | undefined;
   scene: Scene;
   changeLayer: (changes: Partial<Layer>) => void;
   changeScene: (changes: Partial<Scene>) => void;
@@ -144,7 +144,7 @@ function defaultEasing(type: MotionEasing['type']): MotionEasing {
 }
 
 interface MotionInspectorProps {
-  node?: MotionNode;
+  node: MotionNode | undefined;
   stepIndex: number;
   layers: Layer[];
   updateNode: (update: (node: MotionNode) => MotionNode) => void;

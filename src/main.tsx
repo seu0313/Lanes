@@ -187,12 +187,16 @@ function Studio() {
     const path = selection.path.slice(0, -1);
     const group = path.length ? nodeAt(nodes, path) : undefined;
     const siblings = group && group.type !== 'track' ? group.children : nodes;
-    const from = selection.path.at(-1)!;
+    const from = selection.path.at(-1);
+    if (from === undefined) return;
     const to = from + amount;
-    if (to < 0 || to >= siblings.length) return;
+    const current = siblings[from];
+    const adjacent = siblings[to];
+    if (!current || !adjacent) return;
     replaceNodes(editNodes(nodes, path, list => {
       const ordered = [...list];
-      [ordered[from], ordered[to]] = [ordered[to], ordered[from]];
+      ordered[from] = adjacent;
+      ordered[to] = current;
       return ordered;
     }));
     setSelection({ ...selection, path: [...path, to] });
