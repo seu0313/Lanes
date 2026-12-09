@@ -20,6 +20,10 @@ The web editor and Figma importer support English, 한국어, and 日本語. The
 
 ## Edit an animation
 
+<!-- GIF: editing Arrival by trimming a block, previewing, and exporting JSON. Uncomment after adding docs/media/studio.gif.
+<p align="center"><img src="../docs/media/studio.gif" width="960" alt="Editing the Arrival timeline in Lanes Studio"></p>
+-->
+
 1. Start a blank project from the project menu or drop a Studio project, Figma scene, Lanes JSON, or image into the editor. Lanes JSON by itself opens with placeholder layers for its targets.
 2. In **Start**, drag layers to place them. Use the layer panel to search, duplicate, and reorder them. Select a layer and open **Motion presets** to append a fade, slide, pop, pulse, or spin to the active branch.
 3. Drag the right handle of a timeline block to adjust its duration. **Snap trim** snaps a drag to 50 ms and Alt bypasses snapping. Use the timeline zoom controls for short blocks. Select a block to edit or duplicate its step in the inspector. Use **Structure** to edit nested serial, parallel, and stagger groups.
@@ -32,6 +36,10 @@ Right-click a layer, an empty canvas area, a clip, or a timeline group for actio
 Bind each exported lane target ID to its view using the [iOS](../ios/README.md#play-a-json-timeline), [Android](../android/README.md), and [React](../react/README.md#play-a-timeline-in-react) Lanes APIs. Use matching target geometry and initial properties for consistent results when a step inherits its start value. Timeline values use seconds, radians, and logical display units.
 
 ## Bring in Figma designs
+
+<!-- GIF: selecting two frames in Figma, preparing the scene, and generating the transition in Studio. Uncomment after adding docs/media/figma-import.gif.
+<p align="center"><img src="../docs/media/figma-import.gif" width="960" alt="Importing two Figma frames and generating a transition in Lanes Studio"></p>
+-->
 
 Build the plugin and import `dist/figma/manifest.json` in Figma Desktop using **Plugins → Development → Import plugin from manifest**. Set `FIGMA_PLUGIN_ID` to your Figma-assigned development ID when configuring a plugin identity for distribution.
 

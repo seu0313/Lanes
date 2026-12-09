@@ -21,6 +21,7 @@ Tap **Timeline** to open the lane chart and playback controls. The chart draws o
 
 Each native Swift example has separate view and timeline files under [Examples](Demo/LanesDemo/Examples).
 
+<p align="center"><img src="../docs/media/ios-demo.gif" width="320" alt="The iOS demo opening Arrival from the scene list"></p>
 
 ## Play a JSON timeline
 

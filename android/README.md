@@ -15,6 +15,8 @@ adb shell am start -n io.github.seu0313.lanes.demo/.ArrivalActivity
 
 The demo opens the View version of Arrival. Its playback panel draws a lane chart with one row per target and a bar for each step, synchronized with playback and the scrubber. Its **Open Compose version** button shows the same timeline on Compose layouts.
 
+<p align="center"><img src="../docs/media/android-demo.gif" width="320" alt="The Android View demo playing Arrival forward and backward with its lane chart"></p>
+
 ## Use the library in another project
 
 With a local checkout beside your Android project, include the modules you need in your project's `settings.gradle.kts` and point Gradle to them.

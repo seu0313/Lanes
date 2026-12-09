@@ -4,6 +4,8 @@
 
 Lanes plays one animation timeline on native iOS, Android, and web views with the same values at every moment. Declare the motion in code or write a single [Lanes JSON](shared/README.md) file, and bind its target IDs to SwiftUI or UIKit views, Android Views, or React elements. Every platform can play, pause, seek, and reverse the timeline, and each file can carry a reduced-motion variant. [Lanes Studio](studio/README.md), a browser editor and Figma importer for the same JSON, is a work in progress.
 
+<p align="center"><img src="docs/media/arrival.gif" width="960" alt="The Arrival timeline playing at the same moment on iOS, Android, and the web"></p>
+
 ```mermaid
 flowchart LR
     figma[Figma frames] -->|Lanes Studio Importer| studio["Lanes Studio (WIP)"]
@@ -13,8 +15,6 @@ flowchart LR
     json --> android[Android · Views and Compose]
     json --> react[React · DOM]
 ```
-
-<!-- Media to add: docs/media/studio.gif (editing Arrival in Studio) and docs/media/arrival.gif (Arrival playing on iOS, Android, and the web side by side). -->
 
 ## Why Lanes
 

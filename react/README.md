@@ -11,6 +11,8 @@ npm run build
 
 `npm run dev` serves the Arrival demo with a lane chart beside the scene. `npm test` compiles the library and runs the shared parity fixture and deterministic playback tests. `npm run build` emits the ESM library and TypeScript declarations in `dist/library/` and a static demo in `dist/demo/`. Use `npm run preview` to serve the built demo. The demo imports the same source timeline as the native demos. [Arrival timeline](../shared/arrival.lanes.json)
 
+<p align="center"><img src="../docs/media/react-demo.gif" width="720" alt="The web demo playing Arrival forward and backward beside its lane chart"></p>
+
 To install a local build into another React app, pack the library from `react/` and install the resulting tarball from the app directory.
 
 ```sh
