@@ -9,7 +9,7 @@ npm test
 npm run build
 ```
 
-`npm run dev` serves the Arrival demo. `npm test` compiles the library and runs the shared parity fixture and deterministic playback tests. `npm run build` emits the ESM library and TypeScript declarations in `dist/library/` and a static demo in `dist/demo/`. Use `npm run preview` to serve the built demo. The demo imports the same source timeline as the native demos. [Arrival timeline](../shared/arrival.lanes.json)
+`npm run dev` serves the Arrival demo with a lane chart beside the scene. `npm test` compiles the library and runs the shared parity fixture and deterministic playback tests. `npm run build` emits the ESM library and TypeScript declarations in `dist/library/` and a static demo in `dist/demo/`. Use `npm run preview` to serve the built demo. The demo imports the same source timeline as the native demos. [Arrival timeline](../shared/arrival.lanes.json)
 
 To install a local build into another React app, pack the library from `react/` and install the resulting tarball from the app directory.
 
@@ -53,9 +53,64 @@ Each effect-bearing ID needs one mounted HTML element. `intro.target(id)` return
 
 `intro.play()` starts or resumes forward playback. Use `intro.backward.play()` to play from the same position toward zero and `intro.restart()` for a Replay button. Forward play at the end starts from zero. Backward play at zero starts at the end of a finite timeline or at the first repeat boundary for an infinite timeline.
 
-`intro.seek(seconds)` applies the requested frame immediately and keeps playback running or paused. Read `currentTime`, `duration`, and `isPlaying` when rendering controls. The Arrival demo polls these values only while its playback panel is open. The getters do not trigger React renders.
+`intro.seek(seconds)` applies the requested frame immediately and keeps playback running or paused. Read `currentTime`, `duration`, and `isPlaying` when rendering controls. The Arrival demo polls these values once per animation frame to move its lane chart playhead. The getters do not trigger React renders.
 
 Pass `onComplete` to receive `'finished'`, `'cancelled'` from an explicit `intro.cancel()`, or `'targetLost'` when an active target disappears. The hook unmounts silently. Document, repeat count, and reduced-motion changes select a new timeline on the next play or seek. Playback defaults to the OS reduced-motion preference and one iteration. Pass `reducedMotion` to override the preference or `repeating` as a positive integer or `'forever'`.
+
+## Declare a timeline in TypeScript
+
+`Timeline`, `Lane`, and `LanesDocument` mirror the Swift DSL with plain objects. Each motion lists its `easing`, its `duration` in seconds, and the properties it changes. `Lane` plays its motions in order and repeats them `playCount` times. `Timeline` places its children with `TimelinePlayback.serial`, `parallel`, or `stagger(delay)` and defaults to serial. `LanesDocument` returns a Lanes JSON document, so pass it to `useLanes`, `compileMotion`, or `JSON.stringify` like any loaded document.
+
+```ts
+import { Lane, LanesDocument, MotionEasing, Timeline, TimelinePlayback } from '@lanes/react';
+
+const texts = ['title', 'detail', 'action'];
+
+export const arrival = LanesDocument({
+  timeline: Timeline({
+    playback: TimelinePlayback.parallel,
+    children: [
+      Lane({
+        target: 'card',
+        motions: [{
+          easing: MotionEasing.easeOut,
+          duration: 0.18,
+          translateY: { from: 46, to: -12 },
+          opacity: { from: 0, to: 1 },
+        }, {
+          easing: MotionEasing.spring(0.68, 160),
+          duration: 0.49,
+          translateY: { to: 0 },
+        }],
+      }),
+      Timeline({
+        playback: TimelinePlayback.stagger(0.1),
+        children: texts.map(target => Lane({
+          target,
+          motions: [{ duration: 0.51, translateY: { from: 29, to: 0 }, opacity: { from: 0, to: 1 } }],
+        })),
+      }),
+      Lane({
+        target: 'badge',
+        playCount: 2,
+        motions: [
+          { easing: MotionEasing.easeOut, duration: 0.2, translateY: { to: -6 } },
+          { easing: MotionEasing.easeIn, duration: 0.2, translateY: { to: 0 } },
+        ],
+      }),
+    ],
+  }),
+  reducedMotion: Timeline({
+    playback: TimelinePlayback.parallel,
+    children: ['card', 'badge', ...texts].map(target => Lane({
+      target,
+      motions: [{ duration: 0.2, opacity: { from: 0, to: 1 } }],
+    })),
+  }),
+});
+```
+
+A motion defaults to 0.3 seconds with `easeInOut`, like the Swift initializer. A motion without properties holds for its duration. An omitted `from` starts from the value at that moment. `to` is required because Lanes JSON requires it. `LanesDocument` validates both branches and throws the same errors as `compileMotion`.
 
 ## Low-level API
 
@@ -73,5 +128,7 @@ const compiled = compileMotion(timeline, { reducedMotion: false });
 const sampler = compiled.resolve({ title: { translateY: 5 } });
 const frame = sampler.sample(compiled.duration / 2);
 ```
+
+`compiled.intervals` lists when each step writes which properties, grouped by target, for drawing a timeline like the demo's lane chart.
 
 The core accepts decoded v1 JSON and validates both branches. Resolve once per baseline capture, then sample at any finite time in seconds. The sample includes only animated properties, with `scale` expanded into its three axes. Omitted baselines use the neutral transform, opacity `1`, and clear background. [Lanes JSON v1 contract](../shared/README.md)

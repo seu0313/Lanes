@@ -3,7 +3,25 @@ public extension Timeline {
     func duration() throws -> Double {
         try MotionSchedule(self).duration
     }
+
+    /// Validates the timeline and returns its step intervals for timeline displays. Intervals are
+    /// grouped by target in timeline order, then sorted by start time. A repeating lane reports
+    /// each iteration.
+    func intervals() throws -> [MotionInterval<ID>] {
+        try MotionSchedule(self).intervals
+    }
 }
+
+/// The time a step writes to a target, with the properties it writes. `scale` appears as its
+/// three axes, and property names match Lanes JSON.
+public struct MotionInterval<ID: Hashable>: Equatable {
+    public let target: ID
+    public let start: Double
+    public let end: Double
+    public let properties: [String]
+}
+
+extension MotionInterval: Sendable where ID: Sendable {}
 
 struct MotionSchedule<ID: Hashable> {
     let duration: Double
@@ -15,6 +33,30 @@ struct MotionSchedule<ID: Hashable> {
         duration = try builder.append(timeline, start: 0)
         targetIDs = builder.targetIDs
         segments = try builder.sortedSegments()
+    }
+
+    var intervals: [MotionInterval<ID>] {
+        targetIDs.flatMap { id -> [MotionInterval<ID>] in
+            var written: [Pair: Set<MotionChannel>] = [:]
+            for (channel, spans) in segments[id, default: [:]] {
+                for span in spans {
+                    for time in span.times() { written[time, default: []].insert(channel) }
+                }
+            }
+            return written
+                .sorted { $0.key.start != $1.key.start ? $0.key.start < $1.key.start : $0.key.end < $1.key.end }
+                .map { time, channels in
+                    MotionInterval(
+                        target: id, start: time.start, end: time.end,
+                        properties: MotionChannel.allCases.filter(channels.contains).map(\.rawValue)
+                    )
+                }
+        }
+    }
+
+    fileprivate struct Pair: Hashable {
+        let start: Double
+        let end: Double
     }
 
     func resolve(captureBaseline: (ID, Set<MotionChannel>) throws -> MotionPose?) throws -> MotionSampler<ID> {
@@ -46,6 +88,20 @@ struct MotionSchedule<ID: Hashable> {
         enum Content {
             case effect(duration: Double, easing: MotionEasing, from: MotionValue?, to: MotionValue?)
             case repeated(duration: Double, segments: [Segment])
+        }
+
+        /// The active times of this segment, with each iteration of a repeated lane listed separately.
+        fileprivate func times() -> [Pair] {
+            switch content {
+            case .effect:
+                return [Pair(start: start, end: end)]
+            case .repeated(let duration, let segments):
+                let count = Int(((end - start) / duration).rounded())
+                return (0..<count).flatMap { iteration in
+                    let offset = start + duration * Double(iteration)
+                    return segments.flatMap { $0.times() }.map { Pair(start: offset + $0.start, end: offset + $0.end) }
+                }
+            }
         }
 
         func resolve(from previous: inout MotionValue, channel: MotionChannel) -> MotionSampler<ID>.Span {

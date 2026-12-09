@@ -34,6 +34,8 @@ class ArrivalActivity : Activity() {
     private lateinit var seekBar: SeekBar
     private lateinit var timeLabel: TextView
     private lateinit var pause: Button
+    private lateinit var laneChart: LaneChartView
+    private lateinit var captionView: TextView
     private val refreshPlayback = Runnable { updatePlaybackControls() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -142,6 +144,8 @@ class ArrivalActivity : Activity() {
         val position = timeline.currentTime
         if (duration > 0.0) seekBar.progress = (position / duration * seekBar.max).roundToInt()
         timeLabel.text = getString(R.string.playback_time, position, duration)
+        laneChart.time = position
+        captionView.text = laneCaption(this, timeline.intervals, duration, position)
         pause.isEnabled = timeline.isPlaying
         action.isEnabled = !timeline.isPlaying && position == duration
         if (timeline.isPlaying) seekBar.postOnAnimation(refreshPlayback)
@@ -150,7 +154,23 @@ class ArrivalActivity : Activity() {
     private fun playbackPanel(): View = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         background = rounded("#211733", 16, "#4B3B64")
-        setPadding(8.dp, 6.dp, 8.dp, 10.dp)
+        setPadding(14.dp, 14.dp, 14.dp, 10.dp)
+
+        addView(label(R.string.lanes_title, 16f, "#F9F5FF", medium = true).apply { gravity = Gravity.START })
+        addView(label(R.string.lanes_explanation, 12.5f, "#B9A9CF").apply {
+            gravity = Gravity.START
+            setLineSpacing(0f, 1.25f)
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 5.dp })
+        laneChart = LaneChartView(context).apply { show(timeline.intervals, timeline.duration) }
+        addView(laneChart, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 14.dp })
+        captionView = TextView(context).apply {
+            textSize = 12f
+            typeface = Typeface.MONOSPACE
+            setTextColor(Color.parseColor("#E8DCFF"))
+            minLines = 2
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        addView(captionView, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 10.dp })
 
         val buttons = LinearLayout(context)
         buttons.addView(playbackButton(R.string.replay, ::replay), controlWidth())

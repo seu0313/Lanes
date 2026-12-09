@@ -5,6 +5,7 @@ import android.view.View
 import io.github.seu0313.lanes.MotionDirection
 import io.github.seu0313.lanes.LanesDocument
 import io.github.seu0313.lanes.MotionException
+import io.github.seu0313.lanes.MotionInterval
 import io.github.seu0313.lanes.MotionOutcome
 import io.github.seu0313.lanes.MotionSchedule
 
@@ -21,6 +22,9 @@ class ViewTimeline private constructor(
     val isPlaying: Boolean get() = state.player.isRunning
     val currentTime: Double get() = state.player.currentTime
     val duration: Double get() = state.schedule.duration
+
+    /** Step intervals of the selected branch, for drawing the timeline. */
+    val intervals: List<MotionInterval> get() = state.schedule.intervals
 
     val forward: ViewTimeline get() = ViewTimeline(state, MotionDirection.Forward)
     val backward: ViewTimeline get() = ViewTimeline(state, MotionDirection.Backward)

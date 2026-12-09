@@ -13,7 +13,7 @@ adb install -r demo/build/outputs/apk/debug/demo-debug.apk
 adb shell am start -n io.github.seu0313.lanes.demo/.ArrivalActivity
 ```
 
-The demo opens the View version of Arrival. Its **Open Compose version** button shows the same timeline on Compose layouts.
+The demo opens the View version of Arrival. Its playback panel draws a lane chart with one row per target and a bar for each step, synchronized with playback and the scrubber. Its **Open Compose version** button shows the same timeline on Compose layouts.
 
 ## Use the library in another project
 
@@ -27,6 +27,51 @@ project(":lanes-compose").projectDir = file("../lanes/android/lanes-compose")
 ```
 
 Make the Android library and Kotlin plugins available in the root Gradle build, following the [demo's plugin configuration](build.gradle). Add `implementation(project(":lanes-view"))` or `implementation(project(":lanes-compose"))` to the app's dependencies. The Compose module also needs the Compose compiler plugin and `android.useAndroidX=true`. For a JVM-only consumer, include and depend on `lanes-core` alone.
+
+## Declare a timeline in Kotlin
+
+`Timeline`, `Lane`, and `Motion` mirror the Swift DSL. A `Motion` takes its easing and duration in seconds, and each chained property returns a new motion. `Lane` plays its motions in order and repeats them `playCount` times. `Timeline` places its children with `TimelinePlayback.Serial`, `Parallel`, or `Stagger(delay)` and defaults to serial. Wrap the outermost timeline in `LanesDocument` to play it.
+
+```kotlin
+import io.github.seu0313.lanes.*
+
+val texts = listOf("title", "detail", "action")
+
+val arrival = LanesDocument(
+    timeline = Timeline(
+        playback = TimelinePlayback.Parallel,
+        Lane(
+            target = "card",
+            motions = listOf(
+                Motion(MotionEasing.EaseOut, 0.18).translateY(from = 46, to = -12).opacity(from = 0, to = 1),
+                Motion(MotionEasing.Spring(dampingRatio = 0.68, stiffness = 160.0), 0.49).translateY(to = 0),
+            ),
+        ),
+        Timeline(
+            TimelinePlayback.Stagger(0.1),
+            texts.map { id ->
+                Lane(target = id, motions = listOf(Motion(duration = 0.51).translateY(from = 29, to = 0).opacity(from = 0, to = 1)))
+            },
+        ),
+        Lane(
+            target = "badge",
+            playCount = 2,
+            motions = listOf(
+                Motion(MotionEasing.EaseOut, 0.2).translateY(to = -6),
+                Motion(MotionEasing.EaseIn, 0.2).translateY(to = 0),
+            ),
+        ),
+    ),
+    reducedMotion = Timeline(
+        TimelinePlayback.Parallel,
+        (listOf("card", "badge") + texts).map { id -> Lane(target = id, motions = listOf(Motion(duration = 0.2).opacity(from = 0, to = 1))) },
+    ),
+)
+
+val playback = arrival.timeline() // Views. In a composable, use rememberTimeline(arrival).
+```
+
+`Motion()` defaults to 0.3 seconds with `EaseInOut`, like the Swift initializer. A motion without properties holds for its duration. An omitted `from` starts from the value at that moment. `to` is required because Lanes JSON requires it. Values accept any `Number`. `LanesDocument(...)` validates both branches and throws `MotionException` for the same problems as a loaded document, such as overlapping writes to one property.
 
 ## Sample on the JVM
 
@@ -42,6 +87,8 @@ val sampler = schedule.resolve(
 )
 val frame = sampler.sample(schedule.duration / 2)
 ```
+
+`schedule.intervals` lists when each step writes which properties, grouped by target, for drawing a timeline. `ViewTimeline` and `ComposeTimeline` expose the same list as `intervals`.
 
 Frames contain the animated channels only. Baseline channels omitted from the input start at their identity value. The loader validates both the standard and reduced-motion branches.
 

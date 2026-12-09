@@ -36,6 +36,8 @@ flowchart TB
 
 ## Timing model
 
+Timelines come from JSON or from a code DSL. The Swift result builder compiles directly to a schedule. The Kotlin and TypeScript builders produce the same tree as a loaded Lanes JSON document, and tests check that Arrival declared in code samples exactly like the shared file.
+
 A document is a tree. A **lane** runs **steps** in order on one target, and each step animates several properties together with one duration and easing. Groups place their children in time:
 
 | Group | Child start | Group end |
@@ -58,9 +60,9 @@ Each segment covers `[start, end)`. Two writes to the same channel may touch, wi
 
 Sampling a channel is a binary search for the last segment that starts at or before `t`, followed by an eased interpolation within it. Before its first segment, a channel holds its baseline, and after a segment ends it holds that segment's `to`. Because sampling is stateless, seeking, forward playback, and backward playback all read the same function. Reversing playback just walks `t` the other way.
 
-### Repeating lanes in Swift
+### Repeating lanes
 
-The Swift DSL lets a lane repeat (`playCount`). The compiler stores one cycle and maps time into it, so a long repeat costs no extra memory. The lane reserves its channels until its final iteration ends, so other lanes cannot write those properties mid-repeat. JSON leaves repetition to the host's playback options.
+A lane can repeat with `playCount`, in the DSLs and in JSON. The compiler stores one cycle and maps time into it, so a long repeat costs no extra memory. Each iteration restarts from the values before the lane, and an exact iteration boundary samples as the start of the next iteration. The lane reserves its channels until its final iteration ends, so other lanes cannot write those properties mid-repeat. The parity fixture includes a repeating lane whose samples land on iteration boundaries. To repeat a whole timeline, including forever, use the playback options instead.
 
 ## Easing
 

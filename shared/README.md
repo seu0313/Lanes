@@ -29,7 +29,7 @@ Author a timeline once and bind the same target IDs to native views or DOM eleme
 | Object | Fields and behavior |
 | --- | --- |
 | Document | `version` is `1`. `nodes` run in sequence. Optional `reducedMotionNodes` is another sequence selected when the host requests reduced motion. |
-| Lane | `type: "lane"`, a nonempty string `target`, and `steps` in sequence. An ID may appear in several lanes. |
+| Lane | `type: "lane"`, a nonempty string `target`, and `steps` in sequence. An optional positive integer `playCount` plays the steps that many times in a row and defaults to `1`. Each iteration starts from the values before the lane unless a step sets `from`, an exact iteration boundary samples as the start of the next iteration, and the lane writes its properties until the last iteration ends. An ID may appear in several lanes. |
 | Group | `type: "serial"` starts each child after the previous child ends. `type: "parallel"` starts them together. Both have `children`. |
 | Stagger | `type: "stagger"`, `children`, and a finite nonnegative `delay` in seconds. Child index × delay determines its start. The group ends when all children have finished. |
 | Step | A positive finite `duration` in seconds, an optional `easing` object, and `effects` applied together. Use an empty array for a timed hold. |

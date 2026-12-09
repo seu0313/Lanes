@@ -6,6 +6,24 @@
       "children": [
         {
           "type": "lane",
+          "target": "dot",
+          "playCount": 3,
+          "steps": [
+            {
+              "duration": 0.25,
+              "effects": [
+                {"property": "translateY", "to": -8},
+                {"property": "opacity", "from": 0, "to": 1}
+              ]
+            },
+            {
+              "duration": 0.0625,
+              "effects": []
+            }
+          ]
+        },
+        {
+          "type": "lane",
           "target": "card",
           "steps": [
             {

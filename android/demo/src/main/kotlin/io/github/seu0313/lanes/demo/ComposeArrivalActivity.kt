@@ -31,6 +31,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.withFrameNanos
@@ -160,8 +167,26 @@ private fun PlaybackPanel(timeline: ComposeTimeline) {
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFF211733))
             .border(1.dp, Color(0xFF4B3B64), RoundedCornerShape(16.dp))
-            .padding(start = 8.dp, top = 6.dp, end = 8.dp, bottom = 10.dp),
+            .padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = 10.dp),
     ) {
+        Text(stringResource(R.string.lanes_title), color = Color(0xFFF9F5FF), fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Text(
+            stringResource(R.string.lanes_explanation),
+            Modifier.padding(top = 5.dp),
+            color = Color(0xFFB9A9CF),
+            fontSize = 12.5.sp,
+            lineHeight = 17.sp,
+        )
+        LaneChart(timeline, Modifier.padding(top = 14.dp))
+        val context = LocalContext.current
+        Text(
+            laneCaption(context, timeline.intervals, timeline.duration, timeline.currentTime),
+            Modifier.fillMaxWidth().padding(top = 10.dp).clearAndSetSemantics { },
+            color = Color(0xFFE8DCFF),
+            fontSize = 12.sp,
+            fontFamily = FontFamily.Monospace,
+            minLines = 2,
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             PlaybackButton(R.string.replay, Modifier.weight(1f)) { timeline.replay() }
             PlaybackButton(R.string.play_backward, Modifier.weight(1f)) { timeline.backward.play() }
@@ -183,6 +208,53 @@ private fun PlaybackPanel(timeline: ComposeTimeline) {
             color = Color(0xFFD5C5ED),
             fontSize = 12.sp,
             textAlign = TextAlign.End,
+        )
+    }
+}
+
+@Composable
+private fun LaneChart(timeline: ComposeTimeline, modifier: Modifier = Modifier) {
+    val rows = remember(timeline) { laneRows(timeline.intervals) }
+    val measurer = rememberTextMeasurer()
+    val style = TextStyle(color = Color(LaneColors.Label), fontSize = 11.5.sp, fontFamily = FontFamily.Monospace)
+    val rowHeight = 11.dp
+    val rowGap = 6.dp
+    Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(rowHeight * rows.size + rowGap * (rows.size - 1).coerceAtLeast(0) + 4.dp)
+            .clearAndSetSemantics { },
+    ) {
+        // Reading currentTime here redraws the chart each frame without recomposing the screen.
+        val time = timeline.currentTime
+        val duration = timeline.duration
+        val left = 64.dp.toPx()
+        val width = (size.width - left).coerceAtLeast(0f)
+        val height = rowHeight.toPx()
+        val radius = CornerRadius(height / 2)
+        fun x(seconds: Double) = left + if (duration > 0) (seconds / duration).toFloat() * width else 0f
+
+        rows.forEachIndexed { index, (target, intervals) ->
+            val top = 2.dp.toPx() + index * (height + rowGap.toPx())
+            val text = measurer.measure(target, style)
+            drawText(text, topLeft = Offset(0f, top + (height - text.size.height) / 2))
+            drawRoundRect(Color(LaneColors.Track), Offset(left, top), Size(width, height), radius)
+            for (interval in intervals) {
+                val active = time >= interval.start && time < interval.end
+                drawRoundRect(
+                    Color(if (active) LaneColors.ActiveBar else LaneColors.Bar),
+                    Offset(x(interval.start), top),
+                    Size(x(interval.end) - x(interval.start), height),
+                    radius,
+                )
+            }
+        }
+        val playhead = x(time.coerceIn(0.0, duration))
+        drawRoundRect(
+            Color(LaneColors.Playhead),
+            Offset(playhead - 1.dp.toPx(), 0f),
+            Size(2.dp.toPx(), size.height),
+            CornerRadius(1.dp.toPx()),
         )
     }
 }

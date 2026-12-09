@@ -19,6 +19,10 @@ class LanesDocument private constructor(
     companion object {
         private val json = GsonBuilder().setStrictness(Strictness.STRICT).create()
 
+        /** Compiles both branches so a declared timeline fails as early as a loaded one. */
+        internal fun of(nodes: List<Node>, reducedNodes: List<Node>?): LanesDocument =
+            LanesDocument(MotionSchedule.compile(nodes), reducedNodes?.let(MotionSchedule::compile))
+
         fun load(source: String): LanesDocument = load(StringReader(source))
 
         /** Reads a document without closing the reader. */
@@ -33,11 +37,9 @@ class LanesDocument private constructor(
             val version = numberAt(document["version"], "version")
             if (version != 1.0) invalid("version", "unsupported value $version")
             val reader = LanesDocumentReader()
-            return LanesDocument(
-                MotionSchedule.compile(reader.readNodes(document["nodes"], "nodes")),
-                document.optional("reducedMotionNodes")?.let {
-                    MotionSchedule.compile(reader.readNodes(it, "reducedMotionNodes"))
-                },
+            return of(
+                reader.readNodes(document["nodes"], "nodes"),
+                document.optional("reducedMotionNodes")?.let { reader.readNodes(it, "reducedMotionNodes") },
             )
         }
     }
@@ -46,7 +48,7 @@ class LanesDocument private constructor(
 class MotionException(message: String, cause: Throwable? = null) : IllegalArgumentException(message, cause)
 
 internal sealed interface Node {
-    data class Lane(val target: String, val steps: List<Step>) : Node
+    data class Lane(val target: String, val steps: List<Step>, val playCount: Int = 1) : Node
     data class Serial(val children: List<Node>) : Node
     data class Stagger(val delay: Double, val children: List<Node>) : Node
 }
@@ -64,7 +66,14 @@ private class LanesDocumentReader {
             "lane" -> {
                 val target = stringAt(node["target"], "$path.target")
                 if (target.isEmpty()) invalid("$path.target", "must be nonempty")
-                Node.Lane(target, array(node["steps"], "$path.steps", ::readStep))
+                val playCount = node.optional("playCount")?.let { value ->
+                    val count = numberAt(value, "$path.playCount")
+                    if (count < 1.0 || count > Int.MAX_VALUE || count % 1.0 != 0.0) {
+                        invalid("$path.playCount", "must be a positive integer")
+                    }
+                    count.toInt()
+                } ?: 1
+                Node.Lane(target, array(node["steps"], "$path.steps", ::readStep), playCount)
             }
             "serial" -> Node.Serial(readNodes(node["children"], "$path.children"))
             "parallel" -> Node.Stagger(0.0, readNodes(node["children"], "$path.children"))
@@ -88,11 +97,11 @@ private class LanesDocumentReader {
     private fun readEasing(value: JsonElement, path: String): Easing {
         val easing = objectAt(value, path)
         return when (val type = stringAt(easing["type"], "$path.type")) {
-            "linear" -> Easing.Linear
-            "ease" -> Easing.Bezier(0.25, 0.1, 0.25, 1.0)
-            "easeIn" -> Easing.Bezier(0.42, 0.0, 1.0, 1.0)
-            "easeOut" -> Easing.Bezier(0.0, 0.0, 0.58, 1.0)
-            "easeInOut" -> Easing.Bezier(0.42, 0.0, 0.58, 1.0)
+            "linear" -> MotionEasing.Linear.toEasing()
+            "ease" -> MotionEasing.Ease.toEasing()
+            "easeIn" -> MotionEasing.EaseIn.toEasing()
+            "easeOut" -> MotionEasing.EaseOut.toEasing()
+            "easeInOut" -> MotionEasing.EaseInOut.toEasing()
             "cubicBezier" -> Easing.Bezier(
                 numberAt(easing["x1"], "$path.x1"),
                 numberAt(easing["y1"], "$path.y1"),

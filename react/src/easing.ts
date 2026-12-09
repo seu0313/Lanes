@@ -5,6 +5,19 @@ export type MotionEasing =
   | { type: 'cubicBezier'; x1: number; y1: number; x2: number; y2: number }
   | { type: 'spring'; dampingRatio: number; stiffness: number };
 
+/** Easing values for declared timelines. Each one is the Lanes JSON easing object. */
+export const MotionEasing = {
+  linear: { type: 'linear' },
+  ease: { type: 'ease' },
+  easeIn: { type: 'easeIn' },
+  easeOut: { type: 'easeOut' },
+  easeInOut: { type: 'easeInOut' },
+  /** A timing curve with endpoints `(0, 0)` and `(1, 1)`. The x coordinates are in `0...1`. */
+  cubicBezier: (x1: number, y1: number, x2: number, y2: number): MotionEasing => ({ type: 'cubicBezier', x1, y1, x2, y2 }),
+  /** A zero-initial-velocity spring with unit mass. Stiffness is in seconds⁻². */
+  spring: (dampingRatio: number, stiffness: number): MotionEasing => ({ type: 'spring', dampingRatio, stiffness }),
+} as const satisfies Record<string, MotionEasing | ((...values: number[]) => MotionEasing)>;
+
 type Curve = (progress: number) => number;
 
 export function easingCurve(easing: unknown, duration: number, path: string): Curve {

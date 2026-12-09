@@ -13,6 +13,7 @@ import io.github.seu0313.lanes.MotionClock
 import io.github.seu0313.lanes.MotionDirection
 import io.github.seu0313.lanes.LanesDocument
 import io.github.seu0313.lanes.MotionException
+import io.github.seu0313.lanes.MotionInterval
 import io.github.seu0313.lanes.MotionOutcome
 import io.github.seu0313.lanes.MotionPlayback
 import io.github.seu0313.lanes.MotionRepeat
@@ -54,6 +55,9 @@ class ComposeTimeline private constructor(
     val currentTime: Double get() = state.time.doubleValue
 
     val duration: Double get() = state.schedule.duration
+
+    /** Step intervals of the selected branch, for drawing the timeline. */
+    val intervals: List<MotionInterval> get() = state.schedule.intervals
 
     val forward: ComposeTimeline get() = ComposeTimeline(state, MotionDirection.Forward)
     val backward: ComposeTimeline get() = ComposeTimeline(state, MotionDirection.Backward)

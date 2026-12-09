@@ -118,3 +118,29 @@ test('projects with the Swift matrix order and rejects any nonvisible corner', (
   assert.equal(projectMotion({ translateZ: 800 }, 0, 0).isVisible, false);
   assert.equal(projectMotion({}, -1, 0).isVisible, false);
 });
+
+test('intervals group step properties by target in timeline order', () => {
+  const compiled = compileMotion({"version":1,"nodes":[
+  {"type":"lane","target":"card","steps":[
+    {"duration":0.4,"effects":[{"property":"translateY","from":40,"to":0},{"property":"opacity","from":0,"to":1}]},
+    {"duration":0.1,"effects":[]},
+    {"duration":0.2,"effects":[{"property":"scale","to":1.05}]}
+  ]},
+  {"type":"stagger","delay":0.1,"children":[
+    {"type":"lane","target":"title","steps":[{"duration":0.3,"effects":[{"property":"opacity","to":1}]}]},
+    {"type":"lane","target":"card","steps":[{"duration":0.25,"effects":[{"property":"rotateZ","to":0.1}]}]}
+  ]}
+]});
+  const expected = [
+    ['card', 0, 0.4, ['translateY', 'opacity']],
+    ['card', 0.5, 0.7, ['scaleX', 'scaleY', 'scaleZ']],
+    ['card', 0.8, 1.05, ['rotateZ']],
+    ['title', 0.7, 1, ['opacity']],
+  ];
+  assert.deepEqual(compiled.intervals.map(({ target, properties }) => [target, [...properties]]),
+    expected.map(([target, , , properties]) => [target, properties]));
+  compiled.intervals.forEach((interval, index) => {
+    assert.ok(Math.abs(interval.start - expected[index][1]) < 1e-9);
+    assert.ok(Math.abs(interval.end - expected[index][2]) < 1e-9);
+  });
+});

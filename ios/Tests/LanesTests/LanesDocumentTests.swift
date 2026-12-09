@@ -120,4 +120,47 @@ final class LanesDocumentTests: XCTestCase {
             }
         }
     }
+
+    func testIntervalsGroupStepPropertiesByTargetInTimelineOrder() throws {
+        let json = #"""
+        {"version":1,"nodes":[
+          {"type":"lane","target":"card","steps":[
+            {"duration":0.4,"effects":[{"property":"translateY","from":40,"to":0},{"property":"opacity","from":0,"to":1}]},
+            {"duration":0.1,"effects":[]},
+            {"duration":0.2,"effects":[{"property":"scale","to":1.05}]}
+          ]},
+          {"type":"stagger","delay":0.1,"children":[
+            {"type":"lane","target":"title","steps":[{"duration":0.3,"effects":[{"property":"opacity","to":1}]}]},
+            {"type":"lane","target":"card","steps":[{"duration":0.25,"effects":[{"property":"rotateZ","to":0.1}]}]}
+          ]}
+        ]}
+        """#
+        let intervals = try LanesDocument(data: Data(json.utf8)).timeline().intervals()
+        let expected: [(String, Double, Double, [String])] = [
+            ("card", 0, 0.4, ["translateY", "opacity"]),
+            ("card", 0.5, 0.7, ["scaleX", "scaleY", "scaleZ"]),
+            ("card", 0.8, 1.05, ["rotateZ"]),
+            ("title", 0.7, 1, ["opacity"]),
+        ]
+        XCTAssertEqual(intervals.count, expected.count)
+        for (interval, (target, start, end, properties)) in zip(intervals, expected) {
+            XCTAssertEqual(interval.target, target)
+            XCTAssertEqual(interval.start, start, accuracy: 1e-9)
+            XCTAssertEqual(interval.end, end, accuracy: 1e-9)
+            XCTAssertEqual(interval.properties, properties)
+        }
+    }
+
+    func testIntervalsListEachIterationOfARepeatingLane() throws {
+        let timeline = Timeline {
+            Lane(target: "dot", playCount: 3) {
+                Motion(duration: 0.5).translateY(to: -8)
+                Motion(duration: 0.25)
+            }
+        }
+        let intervals = try timeline.intervals()
+        XCTAssertEqual(intervals.map(\.start), [0, 0.75, 1.5])
+        XCTAssertEqual(intervals.map(\.end), [0.5, 1.25, 2])
+        XCTAssertEqual(Set(intervals.map(\.properties)), [["translateY"]])
+    }
 }

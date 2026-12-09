@@ -12,7 +12,7 @@ Open [LanesDemo.xcodeproj](Demo/LanesDemo.xcodeproj) in Xcode 16 or later and ru
 
 ### Demo gallery
 
-Open the playback panel with the sliders icon to replay, pause, play in either direction, or scrub to a time. Tap the current renderer name to switch between SwiftUI and UIKit. When iOS Reduce Motion is enabled, each demo uses a short opacity-only sequence. **Definition** shows the source used by the current scene, including the shared JSON in Arrival.
+Tap **Timeline** to open the lane chart and playback controls. The chart draws one row per target with a bar for each step, lights the bars that are writing at the playhead, and lists their properties below. Replay, pause, play in either direction, or scrub to see the same moment on every row. Tap the current renderer name to switch between SwiftUI and UIKit. When iOS Reduce Motion is enabled, each demo uses a short opacity-only sequence. **Definition** shows the source used by the current scene, including the shared JSON in Arrival.
 
 - **Spark Sequence** connects two mascot bounces to a full-screen card expansion and a four-part reveal.
 - **Gate Pass** lifts a compact wallet card and unfolds it into a boarding pass.
@@ -169,6 +169,7 @@ timeline.unbind(.icon)
 - `backward.play()` traverses the same frames toward time zero. Use `forward.play()` to switch direction explicitly. Forward playback at the end restarts at zero, and backward playback at zero starts at the end.
 - Copies of a lane or timeline share their target bindings and playhead. Construct a new declaration for independent playback. When grouping declarations, register SwiftUI views with the parent timeline or pass UIKit views directly to the lanes.
 - Cancellation and target loss leave the last rendered frame on the remaining targets. The optional completion receives `.finished`, `.cancelled`, or `.targetLost`. To share one playback session across bindings you manage yourself, use `MotionPlayer` and `play(on:)`.
+- `intervals()` returns when each step writes which properties, grouped by target. A repeating lane lists each iteration. The demo's lane chart draws from it.
 - Transforms rotate about the view's center, then scale, translate, and project using an 800-point perspective. Geometry parity applies to the projected plane of the view.
 
 ## Tests

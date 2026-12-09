@@ -169,3 +169,14 @@ test('clip effects prevent duplicate Motion channels and preserve sibling steps'
   assert.equal(layoutBlocks(nodes)[1]?.step, second);
   assert.equal(compileMotion({ version: 1, nodes }).duration, 0.5);
 });
+
+test('layout places nodes after every iteration of a repeating lane', () => {
+  const nodes = [
+    { type: 'lane' as const, target: 'dot', playCount: 3, steps: [{ duration: 0.25, effects: [] }] },
+    { type: 'lane' as const, target: 'card', steps: [{ duration: 0.5, effects: [{ property: 'opacity' as const, to: 1 }] }] },
+  ];
+  const blocks = layoutBlocks(nodes);
+  assert.equal(blocks.filter(block => block.target === 'dot').length, 1);
+  assert.equal(blocks.find(block => block.target === 'card')?.start, 0.75);
+  assert.equal(compileMotion({ version: 1, nodes }).duration, 1.25);
+});

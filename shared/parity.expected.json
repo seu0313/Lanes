@@ -6,6 +6,7 @@
       "baselines": {
         "badge": {"opacity": 0.25},
         "card": {"backgroundColor": {"alpha": 0.4, "blue": 0.75, "green": 0.5, "red": 0.25}, "opacity": 0.42, "rotateX": 0.1, "rotateY": -0.25, "rotateZ": -0.05, "scaleX": 1.05, "scaleY": 1.15, "scaleZ": 0.92, "translateX": 4, "translateZ": 4},
+        "dot": {"translateY": 2},
         "title": {"opacity": 0.15, "translateY": 8}
       },
       "samples": [
@@ -14,6 +15,7 @@
           "targets": {
             "badge": {"opacity": 0.25},
             "card": {"backgroundColor": {"alpha": 0.4, "blue": 0.75, "green": 0.5, "red": 0.25}, "opacity": 0.42, "rotateX": 0.1, "rotateY": -0.25, "rotateZ": -0.05, "scaleX": 1.05, "scaleY": 1.15, "scaleZ": 0.92, "translateX": 4, "translateZ": 4},
+            "dot": {"opacity": 0, "translateY": 2},
             "title": {"opacity": 0.15, "translateY": 8}
           }
         },
@@ -22,6 +24,7 @@
           "targets": {
             "badge": {"opacity": 0.45797597195381046},
             "card": {"backgroundColor": {"alpha": 0.4, "blue": 0.75, "green": 0.5, "red": 0.25}, "opacity": 0.42, "rotateX": 0.1, "rotateY": -0.25, "rotateZ": -0.05, "scaleX": 1.05, "scaleY": 1.15, "scaleZ": 0.92, "translateX": 4, "translateZ": 4},
+            "dot": {"opacity": 0.25, "translateY": -0.5},
             "title": {"opacity": 0.15, "translateY": 8}
           }
         },
@@ -30,6 +33,7 @@
           "targets": {
             "badge": {"opacity": 0.6265537530851035},
             "card": {"backgroundColor": {"alpha": 0.4, "blue": 0.75, "green": 0.5, "red": 0.25}, "opacity": 0.42, "rotateX": 0.1, "rotateY": -0.25, "rotateZ": -0.05, "scaleX": 1.05, "scaleY": 1.15, "scaleZ": 0.92, "translateX": 4, "translateZ": 4},
+            "dot": {"opacity": 0.5, "translateY": -3},
             "title": {"opacity": 0.15, "translateY": 60}
           }
         },
@@ -38,6 +42,7 @@
           "targets": {
             "badge": {"opacity": 0.8},
             "card": {"backgroundColor": {"alpha": 0.25, "blue": 0, "green": 0, "red": 1}, "opacity": 0.42, "rotateX": 0.1, "rotateY": -0.25, "rotateZ": -0.05, "scaleX": 0.8, "scaleY": 0.8, "scaleZ": 0.8, "translateX": 20, "translateZ": 4},
+            "dot": {"opacity": 1, "translateY": -8},
             "title": {"opacity": 0.6015821149655536, "translateY": 28.123615414196216}
           }
         },
@@ -46,6 +51,7 @@
           "targets": {
             "badge": {"opacity": 0.8},
             "card": {"backgroundColor": {"alpha": 0.5, "blue": 0.8808250210902997, "green": 0, "red": 0.5370987304831942}, "opacity": 0.5025, "rotateX": 0.1, "rotateY": -0.25, "rotateZ": -0.05, "scaleX": 0.9500000000000001, "scaleY": 0.9500000000000001, "scaleZ": 0.9500000000000001, "translateX": 5, "translateZ": 4},
+            "dot": {"opacity": 0, "translateY": 2},
             "title": {"opacity": 0.8339775874010779, "translateY": 11.719229124629798}
           }
         },
@@ -54,6 +60,7 @@
           "targets": {
             "badge": {"opacity": 0.8},
             "card": {"backgroundColor": {"alpha": 0.694940787421155, "blue": 0.9823806859741181, "green": 0, "red": 0.21980473338762707}, "opacity": 0.75, "rotateX": 0.1, "rotateY": -0.25, "rotateZ": -0.05, "scaleX": 1.066964472452693, "scaleY": 1.066964472452693, "scaleZ": 1.066964472452693, "translateX": -6.696447245269294, "translateZ": 4},
+            "dot": {"opacity": 0.75, "translateY": -5.5},
             "title": {"opacity": 1, "translateY": -2.7458812069143423}
           }
         },
@@ -62,6 +69,7 @@
           "targets": {
             "badge": {"opacity": 0.8},
             "card": {"backgroundColor": {"alpha": 0.738222718335485, "blue": 0.9964853475748962, "green": 0, "red": 0.08593341792079387}, "opacity": 0.75, "rotateX": 0.1, "rotateY": -0.25, "rotateZ": -0.05, "scaleX": 1.0929336310012912, "scaleY": 1.0929336310012912, "scaleZ": 1.0929336310012912, "translateX": -9.2933631001291, "translateZ": 4},
+            "dot": {"opacity": 0, "translateY": 2},
             "title": {"opacity": 1, "translateY": 0}
           }
         },
@@ -70,6 +78,7 @@
           "targets": {
             "badge": {"opacity": 0.8},
             "card": {"backgroundColor": {"alpha": 0.75, "blue": 1, "green": 0, "red": 0}, "opacity": 0.75, "rotateX": 0.1, "rotateY": -0.25, "rotateZ": -0.05, "scaleX": 1.1, "scaleY": 1.1, "scaleZ": 1.1, "translateX": -10, "translateZ": 4},
+            "dot": {"opacity": 0.5, "translateY": -3},
             "title": {"opacity": 1, "translateY": 0}
           }
         },
@@ -78,6 +87,7 @@
           "targets": {
             "badge": {"opacity": 0.8},
             "card": {"backgroundColor": {"alpha": 0.75, "blue": 1, "green": 0, "red": 0}, "opacity": 0.75, "rotateX": -0.1940781225625369, "rotateY": 0.2891432246979843, "rotateZ": 0.09703906128126845, "scaleX": 1.1, "scaleY": 0.707895836583284, "scaleZ": 1.1, "translateX": -0.1973959145821036, "translateZ": 39.28937470750443},
+            "dot": {"opacity": 1, "translateY": -8},
             "title": {"opacity": 1, "translateY": 0}
           }
         },
@@ -86,6 +96,7 @@
           "targets": {
             "badge": {"opacity": 0.8},
             "card": {"backgroundColor": {"alpha": 0.75, "blue": 1, "green": 0, "red": 0}, "opacity": 0.75, "rotateX": -0.2, "rotateY": 0.3, "rotateZ": 0.1, "scaleX": 1.1, "scaleY": 0.7, "scaleZ": 1.1, "translateX": 0, "translateZ": 40},
+            "dot": {"opacity": 1, "translateY": -8},
             "title": {"opacity": 1, "translateY": 0}
           }
         },
@@ -94,6 +105,7 @@
           "targets": {
             "badge": {"opacity": 0.8},
             "card": {"backgroundColor": {"alpha": 0.676818215305418, "blue": 0.898145534579552, "green": 0.5023818940522199, "red": 0}, "opacity": 0.8231817846945819, "rotateX": -0.2, "rotateY": 0.3, "rotateZ": 0.1, "scaleX": 1.0707272861221673, "scaleY": 0.7, "scaleZ": 1.1, "translateX": 0, "translateZ": 40},
+            "dot": {"opacity": 1, "translateY": -8},
             "title": {"opacity": 1, "translateY": 0}
           }
         },
@@ -102,6 +114,7 @@
           "targets": {
             "badge": {"opacity": 0.8},
             "card": {"backgroundColor": {"alpha": 0.5, "blue": 0, "green": 1, "red": 0}, "opacity": 1, "rotateX": -0.2, "rotateY": 0.3, "rotateZ": 0.1, "scaleX": 1, "scaleY": 0.7, "scaleZ": 1.1, "translateX": 0, "translateZ": 40},
+            "dot": {"opacity": 1, "translateY": -8},
             "title": {"opacity": 1, "translateY": 0}
           }
         }

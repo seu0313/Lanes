@@ -170,9 +170,9 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
             Button {
                 showsPlayback.toggle()
             } label: {
-                controlLabel { Image(systemName: "slider.horizontal.3") }
+                controlLabel { Text("Timeline") }
             }
-            .accessibilityLabel(showsPlayback ? "Hide playback controls" : "Show playback controls")
+            .accessibilityLabel(showsPlayback ? "Hide timeline" : "Show timeline")
             .disabled(!canStart)
 
             Button {
@@ -200,6 +200,25 @@ struct DemoScene<ID: Hashable & Sendable, Content: View>: View {
         let duration = playback.duration
         return TimelineView(.animation(minimumInterval: 0.05, paused: status != .playing)) { _ in
             VStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Lanes").font(.subheadline.weight(.semibold))
+                    Text("Each row is a target. A bar is a step writing its properties. Scrub to see the same moment on every row.")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.7))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                DemoLaneChart(intervals: playback.intervals, duration: duration, time: playback.timeline.currentTime)
+                    .padding(.top, 8)
+
+                Text(DemoLaneChart<ID>.caption(intervals: playback.intervals, duration: duration, time: playback.timeline.currentTime))
+                    .font(.caption.monospaced())
+                    .foregroundStyle(Color(red: 0.91, green: 0.86, blue: 1))
+                    .lineLimit(2, reservesSpace: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityHidden(true)
+
                 HStack(spacing: 12) {
                     playbackButton("arrow.counterclockwise", label: "Replay", action: restart)
                     playbackButton("backward.fill", label: "Play backward") { play(backward: true) }
@@ -342,5 +361,80 @@ private struct DemoSceneAppearance: UIViewControllerRepresentable {
                 self?.onChange?(isVisible)
             }
         }
+    }
+}
+
+/// Draws one row per target with a bar for each step and a playhead at the current time.
+struct DemoLaneChart<ID: Hashable & Sendable>: View {
+    let intervals: [MotionInterval<ID>]
+    let duration: Double
+    let time: Double
+
+    private static var rowHeight: CGFloat { 11 }
+    private static var rowGap: CGFloat { 6 }
+    private static var labelWidth: CGFloat { 92 }
+
+    var body: some View {
+        let rows = Self.rows(intervals)
+        let duration = duration
+        let time = time
+        Canvas { context, size in
+            let left = Self.labelWidth
+            let width = max(0, size.width - left)
+            let height = Self.rowHeight
+            func x(_ seconds: Double) -> CGFloat {
+                left + (duration > 0 ? CGFloat(seconds / duration) * width : 0)
+            }
+
+            for (index, row) in rows.enumerated() {
+                let top = 2 + CGFloat(index) * (height + Self.rowGap)
+                context.draw(
+                    Text(row.label).font(.caption2.monospaced()).foregroundColor(Color(red: 0.84, green: 0.77, blue: 0.93)),
+                    at: CGPoint(x: 0, y: top + height / 2), anchor: .leading
+                )
+                let track = CGRect(x: left, y: top, width: width, height: height)
+                context.fill(Path(roundedRect: track, cornerRadius: height / 2), with: .color(Color(red: 0.17, green: 0.13, blue: 0.26)))
+                for interval in row.intervals {
+                    let active = time >= interval.start && time < interval.end
+                    let bar = CGRect(x: x(interval.start), y: top, width: x(interval.end) - x(interval.start), height: height)
+                    let color = active ? Color(red: 0.89, green: 0.83, blue: 1) : Color(red: 0.49, green: 0.38, blue: 0.70)
+                    context.fill(Path(roundedRect: bar, cornerRadius: height / 2), with: .color(color))
+                }
+            }
+            let playhead = x(min(max(time, 0), duration))
+            context.fill(Path(roundedRect: CGRect(x: playhead - 1, y: 0, width: 2, height: size.height), cornerRadius: 1), with: .color(.white))
+        }
+        .frame(height: CGFloat(rows.count) * Self.rowHeight + CGFloat(max(rows.count - 1, 0)) * Self.rowGap + 4)
+        .accessibilityHidden(true)
+    }
+
+    /// Lists what each lane writes at the given time, or why nothing is writing.
+    static func caption(intervals: [MotionInterval<ID>], duration: Double, time: Double) -> String {
+        let active = intervals.filter { time >= $0.start && time < $0.end }
+        if !active.isEmpty { return active.map(describe).joined(separator: " · ") }
+        if time <= 0 { return "Ready: no lane has started." }
+        if time >= duration { return "Finished: every lane holds its last value." }
+        return "Between steps: values hold until the next bar."
+    }
+
+    /// Shows uniform scale as one property, the way the DSL and Lanes JSON write it.
+    private static func describe(_ interval: MotionInterval<ID>) -> String {
+        let axes = ["scaleX", "scaleY", "scaleZ"]
+        let uniform = axes.allSatisfy { interval.properties.contains($0) }
+        let names = interval.properties.compactMap { name -> String? in
+            guard uniform, axes.contains(name) else { return name }
+            return name == "scaleX" ? "scale" : nil
+        }
+        return "\(interval.target): \(names.joined(separator: ", "))"
+    }
+
+    private static func rows(_ intervals: [MotionInterval<ID>]) -> [(label: String, intervals: [MotionInterval<ID>])] {
+        var order: [ID] = []
+        var grouped: [ID: [MotionInterval<ID>]] = [:]
+        for interval in intervals {
+            if grouped[interval.target] == nil { order.append(interval.target) }
+            grouped[interval.target, default: []].append(interval)
+        }
+        return order.map { (String(describing: $0), grouped[$0] ?? []) }
     }
 }

@@ -216,6 +216,36 @@ class MotionRuntimeTest {
         assertFalse(MotionProjection.project(pose + (MotionChannel.TranslateZ to MotionValue.Scalar(790.0)), width, height).isVisible)
     }
 
+
+    @Test
+    fun intervalsGroupStepPropertiesByTargetInTimelineOrder() {
+        val schedule = LanesDocument.load("""
+            {"version":1,"nodes":[
+              {"type":"lane","target":"card","steps":[
+                {"duration":0.4,"effects":[{"property":"translateY","from":40,"to":0},{"property":"opacity","from":0,"to":1}]},
+                {"duration":0.1,"effects":[]},
+                {"duration":0.2,"effects":[{"property":"scale","to":1.05}]}
+              ]},
+              {"type":"stagger","delay":0.1,"children":[
+                {"type":"lane","target":"title","steps":[{"duration":0.3,"effects":[{"property":"opacity","to":1}]}]},
+                {"type":"lane","target":"card","steps":[{"duration":0.25,"effects":[{"property":"rotateZ","to":0.1}]}]}
+              ]}
+            ]}
+        """.trimIndent()).compile()
+        val expected = listOf(
+            MotionInterval("card", 0.0, 0.4, listOf("translateY", "opacity")),
+            MotionInterval("card", 0.5, 0.7, listOf("scaleX", "scaleY", "scaleZ")),
+            MotionInterval("card", 0.8, 1.05, listOf("rotateZ")),
+            MotionInterval("title", 0.7, 1.0, listOf("opacity")),
+        )
+        val actual = schedule.intervals
+        assertEquals(expected.map { it.target to it.properties }, actual.map { it.target to it.properties })
+        for ((want, got) in expected.zip(actual)) {
+            assertEquals(want.start, got.start, 1e-9)
+            assertEquals(want.end, got.end, 1e-9)
+        }
+    }
+
     private fun MotionFrame.opacity(): Double =
         (getValue("card").getValue(MotionChannel.Opacity) as MotionValue.Scalar).value
 

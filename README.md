@@ -8,7 +8,7 @@ Lanes plays one animation timeline on native iOS, Android, and web views with th
 flowchart LR
     figma[Figma frames] -->|Lanes Studio Importer| studio[Lanes Studio]
     studio -->|export| json[".lanes.json"]
-    dsl[Swift result builder] --> ios
+    dsl["Code DSL · Swift, Kotlin, TypeScript"] --> ios & android & react
     json --> ios[iOS · SwiftUI and UIKit]
     json --> android[Android · Views and Compose]
     json --> react[React · DOM]
@@ -26,7 +26,7 @@ Lanes animates the views your app already renders. A timeline is data, so the sa
 | Platforms from one definition | iOS, Android, web | iOS, Android, web | iOS, Android, web | Web | One platform each |
 | Seek and reverse | Yes, on every platform | Yes | Through its state machine | Yes | Limited, and the API differs by platform |
 | Reduced-motion variant | In the file | Up to the host app | Up to the host app | Up to the host app | Up to the host app |
-| Authoring | Lanes Studio, Figma importer, Swift DSL, or JSON | After Effects | Rive editor | Code | Code |
+| Authoring | Lanes Studio, Figma importer, a code DSL on every platform, or JSON | After Effects | Rive editor | Code | Code |
 
 Lanes does not render vector artwork, play state machines, or animate layout and size. It animates translation, rotation, scale, opacity, and background color on views you provide.
 
@@ -59,6 +59,59 @@ Timeline(playback: .serial) {
     }
 }
 ```
+
+The same timeline in Kotlin and TypeScript. Wrap the outermost timeline in `LanesDocument(...)` to play it with `document.timeline()`, `rememberTimeline`, or `useLanes`.
+
+```kotlin
+import io.github.seu0313.lanes.*
+
+Timeline(
+    Lane(
+        target = "icon",
+        motions = listOf(
+            Motion(MotionEasing.EaseOut, 0.16).translateY(to = -18).scale(to = 1.1),
+            Motion(MotionEasing.Spring(0.68, 220.0), 0.36).translateY(to = 0).scale(to = 1),
+        ),
+    ),
+    Timeline(
+        TimelinePlayback.Stagger(0.08),
+        Lane(target = "title", motions = listOf(Motion().translateY(from = 16, to = 0).opacity(from = 0, to = 1))),
+        Lane(target = "detail", motions = listOf(Motion().translateY(from = 16, to = 0).opacity(from = 0, to = 1))),
+    ),
+)
+```
+
+```ts
+import { Lane, MotionEasing, Timeline, TimelinePlayback } from '@lanes/react';
+
+Timeline({
+  children: [
+    Lane({
+      target: 'icon',
+      motions: [{
+        easing: MotionEasing.easeOut,
+        duration: 0.16,
+        translateY: { to: -18 },
+        scale: { to: 1.1 },
+      }, {
+        easing: MotionEasing.spring(0.68, 220),
+        duration: 0.36,
+        translateY: { to: 0 },
+        scale: { to: 1 },
+      }],
+    }),
+    Timeline({
+      playback: TimelinePlayback.stagger(0.08),
+      children: ['title', 'detail'].map(target => Lane({
+        target,
+        motions: [{ translateY: { from: 16, to: 0 }, opacity: { from: 0, to: 1 } }],
+      })),
+    }),
+  ],
+});
+```
+
+Every platform repeats a lane with `playCount`. Swift can also omit `to` to animate back to the view's current value. Lanes JSON requires `to`, so the Kotlin and TypeScript DSLs, which produce Lanes JSON, require it too.
 
 ## Repository
 

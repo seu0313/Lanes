@@ -11,5 +11,10 @@
     <string name="playback_position">Timeline position</string>
     <string name="show_compose">Open Compose version</string>
     <string name="show_views">Open View version</string>
+    <string name="lanes_title">Lanes</string>
+    <string name="lanes_explanation">Each row is a target. A bar is a step writing its properties. Scrub to see the same moment on every row.</string>
+    <string name="lanes_ready">Ready: no lane has started.</string>
+    <string name="lanes_finished">Finished: every lane holds its last value.</string>
+    <string name="lanes_between">Between steps: values hold until the next bar.</string>
     <string name="playback_time">%1$.2f / %2$.2f s</string>
 </resources>

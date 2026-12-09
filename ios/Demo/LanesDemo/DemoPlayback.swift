@@ -19,6 +19,7 @@ final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
     @Published private(set) var timeline = Timeline<ID> {}
     @Published private(set) var status: Status = .ready
     private(set) var duration = 0.0
+    private(set) var intervals: [MotionInterval<ID>] = []
     private(set) var targetIdentity = UUID()
     private var activeRun: UUID?
 
@@ -80,6 +81,7 @@ final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
         cancel()
         targetIdentity = UUID()
         duration = (try? timeline.duration()) ?? 0
+        intervals = (try? timeline.intervals()) ?? []
         self.timeline = timeline
         status = .ready
     }

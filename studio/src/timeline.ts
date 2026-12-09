@@ -50,11 +50,13 @@ export function layoutBlocks(nodes: readonly MotionNode[]): Block[] {
   const blocks: Block[] = [];
   function visit(node: MotionNode, start: number, path: NodePath): number {
     if (node.type === 'lane') {
-      return node.steps.reduce((time, step, index) => {
+      const cycleEnd = node.steps.reduce((time, step, index) => {
         const end = time + step.duration;
         blocks.push({ path, index, target: node.target, start: time, end, step });
         return end;
       }, start);
+      // The editor shows the first iteration. Later nodes start after every iteration, as in the runtimes.
+      return start + (cycleEnd - start) * (node.playCount ?? 1);
     }
     if (node.type === 'serial') {
       return node.children.reduce((time, child, index) => visit(child, time, [...path, index]), start);

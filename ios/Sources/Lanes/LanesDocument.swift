@@ -52,7 +52,7 @@ public struct LanesDocument: Decodable {
         }
 
         private enum Key: String, CodingKey {
-            case type, target, steps, children, delay
+            case type, target, steps, children, delay, playCount
         }
 
         init(from decoder: any Decoder) throws {
@@ -67,8 +67,14 @@ public struct LanesDocument: Decodable {
                         forKey: .target, in: container, debugDescription: "Motion target IDs must be nonempty"
                     )
                 }
+                let playCount = try container.decodeIfPresent(Int.self, forKey: .playCount) ?? 1
+                guard (1...Int(Int32.max)).contains(playCount) else {
+                    throw DecodingError.dataCorruptedError(
+                        forKey: .playCount, in: container, debugDescription: "Lane play counts must be positive integers"
+                    )
+                }
                 let steps = try container.decode([Step].self, forKey: .steps)
-                content = .lane(Lane(target: id) {
+                content = .lane(Lane(target: id, playCount: playCount) {
                     for step in steps { step.value }
                 })
             case .serial:
