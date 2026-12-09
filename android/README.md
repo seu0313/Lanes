@@ -19,8 +19,8 @@ With a local checkout beside your Android project, include both modules in your 
 
 ```kotlin
 include(":lanes-core", ":lanes-view")
-project(":lanes-core").projectDir = file("../project-c/android/lanes-core")
-project(":lanes-view").projectDir = file("../project-c/android/lanes-view")
+project(":lanes-core").projectDir = file("../lanes/android/lanes-core")
+project(":lanes-view").projectDir = file("../lanes/android/lanes-view")
 ```
 
 Make the Android library and Kotlin plugins available in the root Gradle build, following the [demo's plugin configuration](build.gradle). Add `implementation(project(":lanes-view"))` to the app's dependencies. For a JVM-only consumer, include and depend on `lanes-core` alone.

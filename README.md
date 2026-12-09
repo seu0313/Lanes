@@ -1,29 +1,89 @@
 # Lanes
 
-[![CI](https://github.com/seu0313/project-c/actions/workflows/ci.yml/badge.svg)](https://github.com/seu0313/project-c/actions/workflows/ci.yml)
+[![CI](https://github.com/seu0313/lanes/actions/workflows/ci.yml/badge.svg)](https://github.com/seu0313/lanes/actions/workflows/ci.yml)
 
-Lanes is a declarative animation library for iOS, Android, and React. Define a timeline once in [Lanes JSON](shared/README.md), or author it in [Lanes Studio](studio/README.md), and bind its target IDs to SwiftUI or UIKit views, Android views, or React elements. The Swift package also provides a native result-builder DSL.
+Lanes plays one animation timeline on native iOS, Android, and web views with the same values at every moment. Design the motion in [Lanes Studio](studio/README.md) or import it from Figma, export a single [Lanes JSON](shared/README.md) file, and bind its target IDs to SwiftUI or UIKit views, Android Views, or React elements. Every platform can play, pause, seek, and reverse the timeline, and each file can carry a reduced-motion variant.
 
-## One timeline across platforms
+```mermaid
+flowchart LR
+    figma[Figma frames] -->|Lanes Studio Importer| studio[Lanes Studio]
+    studio -->|export| json[".lanes.json"]
+    dsl[Swift result builder] --> ios
+    json --> ios[iOS · SwiftUI and UIKit]
+    json --> android[Android · Views]
+    json --> react[React · DOM]
+```
 
-The **Arrival** demo reads [the same timeline file](shared/arrival.lanes.json) on each platform. It lifts and tilts the pass, then springs the badge, title, details, and replay button into place. The file also defines an opacity-only sequence for Reduce Motion.
+<!-- Media to add: docs/media/studio.gif (editing Arrival in Studio) and docs/media/arrival.gif (Arrival playing on iOS, Android, and the web side by side). -->
 
-| Platform | Run Arrival | Library usage |
+## Why Lanes
+
+Lanes animates the views your app already renders. A timeline is data, so the same file drives each platform, and a shared parity fixture checks that the Swift, Kotlin, and TypeScript runtimes sample identical values.
+
+| | Lanes | Lottie | Rive | Motion for React | SwiftUI or Compose animation |
+| --- | --- | --- | --- | --- | --- |
+| Animates | Your native views and DOM elements | Its own vector renderer | Its own vector renderer | DOM elements | Native views |
+| Platforms from one definition | iOS, Android, web | iOS, Android, web | iOS, Android, web | Web | One platform each |
+| Seek and reverse | Yes, on every platform | Yes | Through its state machine | Yes | Limited, and the API differs by platform |
+| Reduced-motion variant | In the file | Up to the host app | Up to the host app | Up to the host app | Up to the host app |
+| Authoring | Lanes Studio, Figma importer, Swift DSL, or JSON | After Effects | Rive editor | Code | Code |
+
+Lanes does not render vector artwork, play state machines, or animate layout and size. It animates translation, rotation, scale, opacity, and background color on views you provide.
+
+## Quick start
+
+The **Arrival** demo plays [one timeline file](shared/arrival.lanes.json) on each platform. It lifts and tilts a boarding pass, then springs its badge, title, details, and replay button into place. The same file defines an opacity-only sequence for Reduce Motion.
+
+| Platform | Run Arrival | Use the library |
 | --- | --- | --- |
-| iOS | Open [LanesDemo.xcodeproj](ios/Demo/LanesDemo.xcodeproj) in Xcode 16+, run the **LanesDemo** scheme, and select **Arrival**. | See [iOS](ios/README.md). |
-| Android | Open [android](android) as a Gradle project in Android Studio and run the demo module. | See [Android](android/README.md). |
-| React | In [react](react), run `npm ci` and `npm run dev`. | See [React](react/README.md). |
+| iOS | Open [LanesDemo.xcodeproj](ios/Demo/LanesDemo.xcodeproj) in Xcode 16+, run the **LanesDemo** scheme, and select **Arrival**. | [iOS](ios/README.md) |
+| Android | Open [android](android) in Android Studio and run the **demo** module. | [Android](android/README.md) |
+| React | In [react](react), run `npm ci` and `npm run dev`. | [React](react/README.md) |
+| Studio | In [studio](studio), run `npm ci` and `npm run dev`. Arrival opens in the editor. | [Lanes Studio](studio/README.md) |
 
-The runtimes use seconds, radians, and logical display units. Shared tests compare sampled properties across platforms. The view layout, fonts, and accessibility settings come from each host app.
+Each demo provides play, pause, backward playback, and a slider that seeks in seconds. The runtimes use seconds, radians, and logical display units. Layout, fonts, and accessibility settings come from the host app.
 
-The Arrival demos on all three platforms provide play, pause, backward playback, and a slider that seeks in seconds.
+A timeline is a tree of serial, parallel, and staggered groups. Each **lane** runs a sequence of motions on one target, and each **motion** animates several properties together with one duration and easing.
+
+```swift
+import Lanes
+
+Timeline(playback: .serial) {
+    Lane(target: Part.icon) {
+        Motion(easing: .easeOut, duration: 0.16).translateY(to: -18).scale(to: 1.1)
+        Motion(easing: .spring(dampingRatio: 0.68, stiffness: 220), duration: 0.36).translateY(to: 0).scale(to: 1)
+    }
+    Timeline(playback: .stagger(delay: 0.08)) {
+        Lane(target: Part.title) { Motion().translateY(from: 16).opacity(from: 0) }
+        Lane(target: Part.detail) { Motion().translateY(from: 16).opacity(from: 0) }
+    }
+}
+```
 
 ## Repository
 
 | Directory | Contents |
 | --- | --- |
-| [ios](ios) | Swift package sources, XCTest suite, and the LanesDemo app. [Package.swift](Package.swift) stays at the root. |
-| [android](android) | Kotlin core, Android View adapter, and native demo. |
-| [react](react) | TypeScript core, `useMotion` hook, and web demo. |
-| [studio](studio) | Lanes Studio, the browser editor and Figma importer. |
-| [shared](shared) | Lanes JSON v1 contract, the Arrival timeline, and the parity fixture. |
+| [ios](ios) | Swift package sources, the XCTest suite, and the LanesDemo app. [Package.swift](Package.swift) stays at the root so Swift Package Manager can resolve the package. |
+| [android](android) | Kotlin core for the JVM, the Android View adapter, and the native demo. |
+| [react](react) | TypeScript core, the `useMotion` hook, and the web demo. |
+| [studio](studio) | Lanes Studio, the browser editor and Figma importer. It uses the TypeScript core from `react/src`. |
+| [shared](shared) | The Lanes JSON v1 contract, the Arrival timeline, and the parity fixture. |
+| [docs](docs) | [Architecture](docs/ARCHITECTURE.md) and design decisions. |
+
+## Tests
+
+Continuous integration runs every suite on each push. To run them locally:
+
+| Suite | Command |
+| --- | --- |
+| Swift core on Linux or macOS | `swift test` |
+| iOS adapters on a Simulator | `xcodebuild test -scheme Lanes -destination 'platform=iOS Simulator,name=iPhone 16'` |
+| Android | `cd android && ./gradlew :lanes-core:test :lanes-view:assembleDebug :demo:assembleDebug` |
+| React | `cd react && npm ci && npm test` |
+| Studio | `cd studio && npm ci && npm run typecheck && npm test` |
+| Studio exports on every runtime | `cd studio && npm run test:parity` (requires Swift 6 and JDK 17) |
+
+## License
+
+[MIT](LICENSE)
