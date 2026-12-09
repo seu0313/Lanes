@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/seu0313/lanes/actions/workflows/ci.yml/badge.svg)](https://github.com/seu0313/lanes/actions/workflows/ci.yml)
 
-Lanes plays one animation timeline on native iOS, Android, and web views with the same values at every moment. Design the motion in [Lanes Studio](studio/README.md) or import it from Figma, export a single [Lanes JSON](shared/README.md) file, and bind its target IDs to SwiftUI or UIKit views, Android Views, or React elements. Every platform can play, pause, seek, and reverse the timeline, and each file can carry a reduced-motion variant.
+Lanes plays one animation timeline on native iOS, Android, and web views with the same values at every moment. Declare the motion in code or write a single [Lanes JSON](shared/README.md) file, and bind its target IDs to SwiftUI or UIKit views, Android Views, or React elements. Every platform can play, pause, seek, and reverse the timeline, and each file can carry a reduced-motion variant. [Lanes Studio](studio/README.md), a browser editor and Figma importer for the same JSON, is a work in progress.
 
 ```mermaid
 flowchart LR
-    figma[Figma frames] -->|Lanes Studio Importer| studio[Lanes Studio]
+    figma[Figma frames] -->|Lanes Studio Importer| studio["Lanes Studio (WIP)"]
     studio -->|export| json[".lanes.json"]
     dsl["Code DSL · Swift, Kotlin, TypeScript"] --> ios & android & react
     json --> ios[iOS · SwiftUI and UIKit]
@@ -26,7 +26,7 @@ Lanes animates the views your app already renders. A timeline is data, so the sa
 | Platforms from one definition | iOS, Android, web | iOS, Android, web | iOS, Android, web | Web | One platform each |
 | Seek and reverse | Yes, on every platform | Yes | Through its state machine | Yes | Limited, and the API differs by platform |
 | Reduced-motion variant | In the file | Up to the host app | Up to the host app | Up to the host app | Up to the host app |
-| Authoring | Lanes Studio, Figma importer, a code DSL on every platform, or JSON | After Effects | Rive editor | Code | Code |
+| Authoring | A code DSL on every platform or JSON. Lanes Studio and its Figma importer are in progress. | After Effects | Rive editor | Code | Code |
 
 Lanes does not render vector artwork, play state machines, or animate layout and size. It animates translation, rotation, scale, opacity, and background color on views you provide.
 
@@ -39,7 +39,7 @@ The **Arrival** demo plays [one timeline file](shared/arrival.lanes.json) on eac
 | iOS | Open [LanesDemo.xcodeproj](ios/Demo/LanesDemo.xcodeproj) in Xcode 16+, run the **LanesDemo** scheme, and select **Arrival**. | [iOS](ios/README.md) |
 | Android | Open [android](android) in Android Studio and run the **demo** module. | [Android](android/README.md) |
 | React | In [react](react), run `npm ci` and `npm run dev`. | [React](react/README.md) |
-| Studio | In [studio](studio), run `npm ci` and `npm run dev`. Arrival opens in the editor. | [Lanes Studio](studio/README.md) |
+| Studio (work in progress) | In [studio](studio), run `npm ci` and `npm run dev`. Arrival opens in the editor. | [Lanes Studio](studio/README.md) |
 
 Each demo provides play, pause, backward playback, and a slider that seeks in seconds. The runtimes use seconds, radians, and logical display units. Layout, fonts, and accessibility settings come from the host app.
 
@@ -120,7 +120,7 @@ Every platform repeats a lane with `playCount`. Swift can also omit `to` to anim
 | [ios](ios) | Swift package sources, the XCTest suite, and the LanesDemo app. [Package.swift](Package.swift) stays at the root so Swift Package Manager can resolve the package. |
 | [android](android) | Kotlin core for the JVM, the Android View and Jetpack Compose adapters, and the native demo. |
 | [react](react) | TypeScript core, the `useLanes` hook, and the web demo. |
-| [studio](studio) | Lanes Studio, the browser editor and Figma importer. It uses the TypeScript core from `react/src`. |
+| [studio](studio) | Lanes Studio, the browser editor and Figma importer. Work in progress. It uses the TypeScript core from `react/src`. |
 | [shared](shared) | The Lanes JSON v1 contract, the Arrival timeline, and the parity fixture. |
 | [docs](docs) | [Architecture](docs/ARCHITECTURE.md) and design decisions. |
 

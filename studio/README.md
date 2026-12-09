@@ -1,5 +1,8 @@
 # Lanes Studio
 
+> [!NOTE]
+> Lanes Studio is a work in progress. Its editor, project format, and Figma importer may change, and some workflows are incomplete. The Lanes runtimes and the Lanes JSON v1 contract do not depend on it.
+
 Lanes Studio is a browser editor for [Lanes](../README.md), the shared animation runtime for iOS, Android, and React. Build a timeline in the browser or start from a Figma design. Preview both motion variants and export one Lanes JSON v1 file for all three platforms.
 
 ## Run locally
