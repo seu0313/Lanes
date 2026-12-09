@@ -1,4 +1,4 @@
-import type { MotionDocument, MotionNode, MotionStep } from '../vendor/motion/core';
+import type { MotionDocument, MotionNode, MotionStep } from '../../react/src/core.js';
 
 export type Branch = 'nodes' | 'reducedMotionNodes';
 export type NodePath = readonly number[];

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, CircleHelp, Clock3, Copy, Plus, Trash2 } from 'lucide-react';
-import type { MotionColor, MotionEasing, MotionEffect, MotionNode, MotionStep } from '../vendor/motion/core';
+import type { MotionColor, MotionEasing, MotionEffect, MotionNode, MotionStep } from '../../react/src/core.js';
 import { canAddEffect, defaultEffect, effectLabels, effectProperties } from './effects';
 import { useTranslate } from './LocaleProvider';
 import { localizeDiagnostic } from './localization';

@@ -1,6 +1,6 @@
 # Motion Studio
 
-Motion Studio authors Motion JSON v1 with a standalone React editor and a local Figma Design importer. The repository includes the Motion core and Arrival example required to build and test Studio.
+Motion Studio authors Motion JSON v1 with a standalone React editor and a local Figma Design importer. It lives in `studio/` beside the runtimes it targets.
 
 ## Code map
 
@@ -11,7 +11,7 @@ Motion Studio authors Motion JSON v1 with a standalone React editor and a local 
 - `src/ContextMenu.tsx` handles keyboard navigation, focus, and placement for the canvas, layer, and timeline context menus.
 - `src/playhead.ts` models the clock and seek behavior. `src/usePlayhead.ts` drives it with browser animation frames.
 - `figma/main.ts` captures the selection using the Figma Plugin API. `figma/ui.ts` handles the iframe and local file download. `scripts/build-figma.mjs` builds the standalone development manifest and bundles.
-- `vendor/motion/` contains the upstream Motion core for validation, sampling, and projection. It also contains the Arrival example and a record of the upstream revision. [Motion source revision](vendor/motion/UPSTREAM.md)
+- Studio imports the Motion core for validation, sampling, and projection directly from `../react/src/core.ts`, and the Arrival example from `../shared/`. Change runtime behavior there, not in Studio.
 
 ## Behavior to preserve
 
@@ -24,4 +24,4 @@ Motion Studio authors Motion JSON v1 with a standalone React editor and a local 
 
 ## Validation
 
-Run `npm run typecheck`, `npm test`, and `npm run build`. Run `npm run test:parity` with Swift 6, JDK 17, and a local `project-c` checkout for changes to file output or transition generation. The command uses `../project-c` by default and accepts an override via `MOTION_SOURCE`. Smoke-test interactive changes in a browser. Verify Figma integration in Figma Desktop and iOS playback in an Xcode Simulator. Report platform-specific checks separately from Linux runtime tests.
+Run `npm run typecheck`, `npm test`, and `npm run build`. Run `npm run test:parity` with Swift 6 and JDK 17 for changes to file output or transition generation. The command builds the Swift and Android runtimes from the repository root and accepts an override via `MOTION_SOURCE`. Smoke-test interactive changes in a browser. Verify Figma integration in Figma Desktop and iOS playback in an Xcode Simulator. Report platform-specific checks separately from Linux runtime tests.

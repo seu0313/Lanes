@@ -1,4 +1,4 @@
-import type { MotionColor } from '../vendor/motion/core';
+import type { MotionColor } from '../../react/src/core.js';
 
 export type LayerKind = 'shape' | 'text' | 'image';
 

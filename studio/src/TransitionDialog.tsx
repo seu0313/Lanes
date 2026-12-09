@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { WandSparkles, X } from 'lucide-react';
-import type { MotionDocument } from '../vendor/motion/core';
+import type { MotionDocument } from '../../react/src/core.js';
 import { useTranslate } from './LocaleProvider';
 import { localizeDiagnostic } from './localization';
 import { generateTransition, matchLayers, pairEffects } from './project';

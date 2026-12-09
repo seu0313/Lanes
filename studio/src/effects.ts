@@ -1,4 +1,4 @@
-import type { MotionEffect } from '../vendor/motion/core';
+import type { MotionEffect } from '../../react/src/core.js';
 import { hexColor } from './scene';
 
 export const effectLabels = {

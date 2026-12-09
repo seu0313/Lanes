@@ -1,4 +1,4 @@
-import type { MotionStep } from '../vendor/motion/core';
+import type { MotionStep } from '../../react/src/core.js';
 import type { Layer } from './scene';
 
 export const presetLabels = {

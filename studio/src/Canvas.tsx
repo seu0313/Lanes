@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Focus, Minus, Plus } from 'lucide-react';
-import { projectMotion, type MotionSample } from '../vendor/motion/core';
+import { projectMotion, type MotionSample } from '../../react/src/core.js';
 import { menuKey, type MenuEvent } from './ContextMenu';
 import { useTranslate } from './LocaleProvider';
 import { cssColor, type Layer, type Scene } from './scene';

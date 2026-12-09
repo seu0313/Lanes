@@ -5,7 +5,7 @@ import {
   FilePlus2, Focus, FolderOpen, Globe, Image as ImageIcon, Keyboard, Layers3, Plus, Redo2, Save, Settings2, Square,
   Trash2, Type, Undo2, Upload, WandSparkles, X,
 } from 'lucide-react';
-import { compileMotion, type MotionEffect, type MotionNode } from '../vendor/motion/core';
+import { compileMotion, type MotionEffect, type MotionNode } from '../../react/src/core.js';
 import { Canvas, type CanvasMenuControls } from './Canvas';
 import { ContextMenu, menuFor, menuKey, type ContextMenuState, type MenuEvent, type MenuItems } from './ContextMenu';
 import { readDraft, writeDraft } from './draft';

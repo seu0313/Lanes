@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compileMotion, type MotionDocument } from '../vendor/motion/core';
+import { compileMotion, type MotionDocument } from '../../react/src/core.js';
 import { canAddEffect, defaultEffect } from '../src/effects';
 import { newHistory, projectHistory } from '../src/history';
 import { initialPlayhead, play, seek, tick } from '../src/playhead';

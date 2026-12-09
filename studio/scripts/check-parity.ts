@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { compileMotion, type MotionDocument } from '../vendor/motion/core';
+import { compileMotion, type MotionDocument } from '../../react/src/core.js';
 import { demoProject, generateTransition } from '../src/project';
 import { hexColor, makeLayer } from '../src/scene';
 
@@ -19,11 +19,11 @@ function compare(actual: unknown, expected: unknown, label: string) {
   } else assert.equal(actual, expected, label);
 }
 
-const upstream = resolve(process.env.MOTION_SOURCE ?? '../project-c');
+const upstream = resolve(process.env.MOTION_SOURCE ?? '..');
 const sources = join(upstream, 'Sources', 'Motion');
 const android = join(upstream, 'android');
 if (!existsSync(join(sources, 'MotionDocument.swift')) || !existsSync(join(android, 'gradlew'))) {
-  console.error(`Motion native sources were not found at ${upstream}. Set MOTION_SOURCE to a local project-c checkout.`);
+  console.error(`Motion native sources were not found at ${upstream}. Run from studio/ in the repository or set MOTION_SOURCE to the repository root.`);
   process.exit(1);
 }
 

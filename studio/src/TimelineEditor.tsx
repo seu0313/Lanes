@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ChevronDown, ChevronFirst, ChevronLast, GripVertical, Layers3, Minus, Pause, Play, Plus, WandSparkles, Workflow } from 'lucide-react';
-import type { MotionNode } from '../vendor/motion/core';
+import type { MotionNode } from '../../react/src/core.js';
 import { menuKey, type MenuEvent } from './ContextMenu';
 import { effectLabels } from './effects';
 import { useTranslate } from './LocaleProvider';

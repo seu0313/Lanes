@@ -11,6 +11,7 @@ Motion plays declarative animation timelines across iOS, Android, and React. The
 - `Demo/MotionDemo.xcodeproj` is the runnable iOS demo. Scene views live in `Demo/MotionDemo/Examples`. The Definition sheet shows the bundled timeline source. Arrival bundles the JSON directly from `shared/`.
 - `android/` contains the Kotlin runtime, the `MotionDocument.timeline()` view adapter, and the native demo. `react/` contains the TypeScript runtime, the `useMotion` hook, and the web demo. Both demos expose the same transport controls as iOS.
 - `Tests/MotionTests` contains XCTest coverage for the core, each adapter, and parity between UIKit and SwiftUI.
+- `studio/` contains Motion Studio, the browser editor and Figma importer that author Motion JSON. It imports the TypeScript core from `react/src` and has its own [AGENTS.md](studio/AGENTS.md). Timing and projection changes belong in the runtimes, not in Studio.
 
 ## Behavior to preserve
 
@@ -21,7 +22,7 @@ Motion plays declarative animation timelines across iOS, Android, and React. The
 
 ## Validation
 
-Run `swift test` from the package root for the platform-independent suite. Use an injected `MotionClock` for deterministic tests of playback and frame boundaries. Run the Android and React test and build commands in their respective READMEs.
+Run `swift test` from the package root for the platform-independent suite. Use an injected `MotionClock` for deterministic tests of playback and frame boundaries. Run the Android, React, and Studio test and build commands in their respective READMEs. Run `npm run test:parity` in `studio/` when a change affects the JSON contract or sampling, to compare Studio exports across Swift, Android, and React.
 
 On macOS with Xcode, run the iOS suite on a booted Simulator to validate SDK compilation and both adapters.
 
