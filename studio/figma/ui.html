@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Motion Studio Importer</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: var(--figma-color-bg, #fff); color: var(--figma-color-text, #202538); font: 14px system-ui, sans-serif; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  h1 { margin: 0; font-size: 19px; }
+  #language { font-size: 13px; width: auto; }
+  p { margin: 0 0 14px; line-height: 1.45; }
+  #status { color: var(--figma-color-text-secondary, #596078); }
+  label { display: grid; gap: 5px; margin: 10px 0; }
+  select { max-width: 100%; padding: 7px; border: 1px solid var(--figma-color-border, #dce0ea); border-radius: 5px; background: var(--figma-color-bg, white); color: inherit; }
+  button, a { display: inline-block; margin-top: 6px; padding: 8px 12px; border: 0; border-radius: 6px; background: #6856e1; color: white; font: inherit; text-decoration: none; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  a { background: var(--figma-color-bg-secondary, #eeedfa); color: var(--figma-color-text, #322970); }
+  [hidden] { display: none; }
+</style>
+<body>
+  <header>
+    <h1>Motion Studio</h1>
+    <select id="language" aria-label="Language"></select>
+  </header>
+  <p id="status" role="status">Select one or two frames, variants, or component instances.</p>
+  <div id="selection" hidden>
+    <label><span id="start-label">Start state</span><select id="start"></select></label>
+    <label><span id="end-label">End state</span><select id="end"></select></label>
+  </div>
+  <button id="capture" disabled>Prepare scene</button>
+  <a id="download" hidden>Download scene</a>
+  <!-- script -->
+</body>
+</html>
