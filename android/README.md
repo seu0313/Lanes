@@ -1,16 +1,16 @@
-# Motion for Android
+# Lanes for Android
 
-`motion-core` loads, validates, compiles, and samples portable Motion v1 JSON on the JVM. `motion-view` adds a main-thread Android View player backed by `Choreographer` on API 29 and later. The native demo packages the repository's shared [arrival timeline](../shared/arrival.motion.json) as an asset during the build.
+`lanes-core` loads, validates, compiles, and samples portable Lanes JSON v1 on the JVM. `lanes-view` adds a main-thread Android View player backed by `Choreographer` on API 29 and later. The native demo packages the repository's shared [arrival timeline](../shared/arrival.lanes.json) as an asset during the build.
 
 ## Build and run
 
 Use JDK 17 from this directory. The Android library and demo also need Android SDK Platform 35 with the SDK location set in `ANDROID_HOME` or `local.properties`.
 
 ```sh
-./gradlew :motion-core:test
-./gradlew :motion-view:assembleDebug :demo:assembleDebug
+./gradlew :lanes-core:test
+./gradlew :lanes-view:assembleDebug :demo:assembleDebug
 adb install -r demo/build/outputs/apk/debug/demo-debug.apk
-adb shell am start -n motion.demo/.ArrivalActivity
+adb shell am start -n io.github.seu0313.lanes.demo/.ArrivalActivity
 ```
 
 ## Use the library in another project
@@ -18,19 +18,19 @@ adb shell am start -n motion.demo/.ArrivalActivity
 With a local checkout beside your Android project, include both modules in your project's `settings.gradle.kts` and point Gradle to them.
 
 ```kotlin
-include(":motion-core", ":motion-view")
-project(":motion-core").projectDir = file("../project-c/android/motion-core")
-project(":motion-view").projectDir = file("../project-c/android/motion-view")
+include(":lanes-core", ":lanes-view")
+project(":lanes-core").projectDir = file("../project-c/android/lanes-core")
+project(":lanes-view").projectDir = file("../project-c/android/lanes-view")
 ```
 
-Make the Android library and Kotlin plugins available in the root Gradle build, following the [demo's plugin configuration](build.gradle). Add `implementation(project(":motion-view"))` to the app's dependencies. For a JVM-only consumer, include and depend on `motion-core` alone.
+Make the Android library and Kotlin plugins available in the root Gradle build, following the [demo's plugin configuration](build.gradle). Add `implementation(project(":lanes-view"))` to the app's dependencies. For a JVM-only consumer, include and depend on `lanes-core` alone.
 
 ## Sample on the JVM
 
 ```kotlin
-import motion.MotionChannel
-import motion.MotionDocument
-import motion.MotionValue
+import io.github.seu0313.lanes.MotionChannel
+import io.github.seu0313.lanes.MotionDocument
+import io.github.seu0313.lanes.MotionValue
 
 val document = MotionDocument.load(json)
 val schedule = document.compile(reducedMotion = false)
@@ -47,7 +47,7 @@ Frames contain the animated channels only. Baseline channels omitted from the in
 Create a timeline from the shared document and bind the views before playing it. The Arrival demo includes a scrubber and direction controls.
 
 ```kotlin
-import motion.android.timeline
+import io.github.seu0313.lanes.view.timeline
 
 val timeline = document.timeline()
 timeline.bind("card", card)
@@ -67,11 +67,11 @@ Use `currentTime`, `duration`, and `isPlaying` to display controls. Seeking appl
 ## Low-level view player
 
 ```kotlin
-import motion.MotionDocument
-import motion.MotionRepeat
-import motion.android.ViewMotionPlayer
+import io.github.seu0313.lanes.MotionDocument
+import io.github.seu0313.lanes.MotionRepeat
+import io.github.seu0313.lanes.view.ViewMotionPlayer
 
-val document = context.assets.open("arrival.motion.json").bufferedReader().use { MotionDocument.load(it) }
+val document = context.assets.open("arrival.lanes.json").bufferedReader().use { MotionDocument.load(it) }
 val player = ViewMotionPlayer()
 player.bind("card", card)
 player.bind("badge", badge)

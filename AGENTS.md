@@ -1,17 +1,17 @@
-# Motion
+# Lanes
 
-Motion plays declarative animation timelines across iOS, Android, and React. The Swift package exposes one `Motion` library with Swift tools 6.0 and iOS 16 as the minimum deployment target. [README.md](README.md) contains setup and consumer examples.
+Lanes plays declarative animation timelines across iOS, Android, and React. The Swift package exposes one `Lanes` library with Swift tools 6.0 and iOS 16 as the minimum deployment target. Its manifest is [Package.swift](Package.swift) at the root and its sources are in `ios/`. [README.md](README.md) gives an overview, and each platform directory has its own README with setup and consumer examples.
 
 ## Code map
 
-- `Sources/Motion/Timeline.swift` and `Motion.swift` define the Swift DSL. A `Timeline<ID>` groups `Track`s and nested timelines. Each `Motion` applies its chained properties together.
-- `shared/` contains the versioned JSON format documentation, the Arrival timeline, and the cross-platform sampling fixture. `Sources/Motion/MotionDocument.swift` decodes the same format into the existing Swift timeline.
+- `ios/Sources/Lanes/Timeline.swift` and `Motion.swift` define the Swift DSL. A `Timeline<ID>` groups `Track`s and nested timelines. Each `Motion` applies its chained properties together.
+- `shared/` contains the versioned JSON format documentation, the Arrival timeline, and the cross-platform sampling fixture. `ios/Sources/Lanes/MotionDocument.swift` decodes the same format into the existing Swift timeline.
 - `MotionSchedule.swift`, `MotionEasing.swift`, `MotionGeometry.swift`, and `MotionPlayback.swift` handle validation, scheduling, interpolation, projection, and the run lifecycle. These files build on Linux.
 - `TimelinePlaybackControls.swift` gives iOS tracks and timelines their own controls and target bindings. `MotionPlayer.swift` shares one playback session across weak `UIView` bindings and mounted SwiftUI targets. The iOS adapters, display-link clock, and Core Graphics conversion are guarded by `#if os(iOS)`.
-- `Demo/MotionDemo.xcodeproj` is the runnable iOS demo. Scene views live in `Demo/MotionDemo/Examples`. The Definition sheet shows the bundled timeline source. Arrival bundles the JSON directly from `shared/`.
+- `ios/Demo/LanesDemo.xcodeproj` is the runnable iOS demo. Scene views live in `ios/Demo/LanesDemo/Examples`. The Definition sheet shows the bundled timeline source. Arrival bundles the JSON directly from `shared/`.
 - `android/` contains the Kotlin runtime, the `MotionDocument.timeline()` view adapter, and the native demo. `react/` contains the TypeScript runtime, the `useMotion` hook, and the web demo. Both demos expose the same transport controls as iOS.
-- `Tests/MotionTests` contains XCTest coverage for the core, each adapter, and parity between UIKit and SwiftUI.
-- `studio/` contains Motion Studio, the browser editor and Figma importer that author Motion JSON. It imports the TypeScript core from `react/src` and has its own [AGENTS.md](studio/AGENTS.md). Timing and projection changes belong in the runtimes, not in Studio.
+- `ios/Tests/LanesTests` contains XCTest coverage for the core, each adapter, and parity between UIKit and SwiftUI.
+- `studio/` contains Lanes Studio, the browser editor and Figma importer that author Lanes JSON. It imports the TypeScript core from `react/src` and has its own [AGENTS.md](studio/AGENTS.md). Timing and projection changes belong in the runtimes, not in Studio.
 
 ## Behavior to preserve
 
@@ -28,7 +28,7 @@ On macOS with Xcode, run the iOS suite on a booted Simulator to validate SDK com
 
 ```sh
 xcrun simctl list devices booted
-xcodebuild test -scheme Motion -destination 'platform=iOS Simulator,id=<UDID>'
+xcodebuild test -scheme Lanes -destination 'platform=iOS Simulator,id=<UDID>'
 ```
 
 Report Linux test results and iOS SDK or Simulator results separately. Update README examples when a change affects how consumers declare or play a timeline.

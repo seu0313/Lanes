@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import motion.MotionDocument;
-import motion.MotionValue.Scalar;
+import io.github.seu0313.lanes.MotionDocument;
+import io.github.seu0313.lanes.MotionValue.Scalar;
 
 class StudioParity {
     public static void main(String[] args) throws Exception {

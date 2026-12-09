@@ -5,7 +5,7 @@ import { compileMotion, projectMotion } from '../dist/library/core.js';
 import { MotionPlayback } from '../dist/library/playback.js';
 
 const fixture = file => JSON.parse(readFileSync(new URL(`../../shared/${file}`, import.meta.url), 'utf8'));
-const parity = fixture('parity.motion.json');
+const parity = fixture('parity.lanes.json');
 const expected = fixture('parity.expected.json');
 
 function approximately(actual, expected, path, epsilon = 1e-8) {

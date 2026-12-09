@@ -1,5 +1,5 @@
 import { compileMotion, type MotionDocument, type MotionEffect, type MotionValues } from '../../react/src/core.js';
-import arrival from '../../shared/arrival.motion.json';
+import arrival from '../../shared/arrival.lanes.json';
 import { translator, type Translate } from './localization';
 import { clear, emptyScene, hexColor, layerId, makeLayer, validateScene, white, type Layer, type Scene } from './scene';
 

@@ -1,6 +1,6 @@
-# Motion JSON v1
+# Lanes JSON v1
 
-Author a timeline once and bind the same target IDs to native views or DOM elements on each platform. [Arrival](arrival.motion.json) is the complete example used by all three demos.
+Author a timeline once and bind the same target IDs to native views or DOM elements on each platform. [Arrival](arrival.lanes.json) is the complete example used by all three demos.
 
 ```json
 {
@@ -57,4 +57,4 @@ Transforms apply centered X, Y, and Z rotations, then scale and translation, the
 
 Provide an object with a `type` of `linear`, `ease`, `easeIn`, `easeOut`, or `easeInOut`. The default is `linear`. Custom `cubicBezier` easing takes `x1`, `y1`, `x2`, and `y2`, with each X coordinate in `0...1`. The `spring` easing takes a finite nonnegative `dampingRatio` and finite positive `stiffness` in seconds⁻² for unit mass and zero initial velocity. Spring samples may overshoot a transform endpoint. For opacity and color the progress stays within the endpoint range. Each step reaches its exact endpoint at its declared duration.
 
-[The parity fixture](parity.motion.json) and [its expected samples](parity.expected.json) are exercised by all three runtime test suites.
+[The parity fixture](parity.lanes.json) and [its expected samples](parity.expected.json) are exercised by all three runtime test suites.

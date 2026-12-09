@@ -3,7 +3,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
-def arrivalSource = rootProject.file('../shared/arrival.motion.json')
+def arrivalSource = rootProject.file('../shared/arrival.lanes.json')
 def arrivalAssets = layout.buildDirectory.dir('generated/arrivalAssets')
 def copyArrivalAsset = tasks.register('copyArrivalAsset', Sync) {
     inputs.file(arrivalSource)
@@ -12,11 +12,11 @@ def copyArrivalAsset = tasks.register('copyArrivalAsset', Sync) {
 }
 
 android {
-    namespace 'motion.demo'
+    namespace 'io.github.seu0313.lanes.demo'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'motion.demo'
+        applicationId 'io.github.seu0313.lanes.demo'
         minSdk 29
         targetSdk 35
         versionCode 1
@@ -40,5 +40,5 @@ kotlin {
 }
 
 dependencies {
-    implementation project(':motion-view')
+    implementation project(':lanes-view')
 }

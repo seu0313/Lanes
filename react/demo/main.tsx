@@ -1,6 +1,6 @@
 import { StrictMode, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import arrival from '../../shared/arrival.motion.json';
+import arrival from '../../shared/arrival.lanes.json';
 import { useMotion, type MotionControls } from '../src/index.js';
 import './style.css';
 

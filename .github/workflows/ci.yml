@@ -23,12 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Test the package on an iOS Simulator
-        run: xcodebuild test -scheme Motion -destination 'platform=iOS Simulator,name=iPhone 16'
+        run: xcodebuild test -scheme Lanes -destination 'platform=iOS Simulator,name=iPhone 16'
       - name: Build the demo app
         run: >
           xcodebuild build
-          -project Demo/MotionDemo.xcodeproj
-          -scheme MotionDemo
+          -project ios/Demo/LanesDemo.xcodeproj
+          -scheme LanesDemo
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO
 
@@ -45,7 +45,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :motion-core:test :motion-view:assembleDebug :demo:assembleDebug
+      - run: ./gradlew :lanes-core:test :lanes-view:assembleDebug :demo:assembleDebug
 
   react:
     name: React

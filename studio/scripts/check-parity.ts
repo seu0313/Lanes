@@ -20,16 +20,16 @@ function compare(actual: unknown, expected: unknown, label: string) {
 }
 
 const upstream = resolve(process.env.MOTION_SOURCE ?? '..');
-const sources = join(upstream, 'Sources', 'Motion');
+const sources = join(upstream, 'ios', 'Sources', 'Lanes');
 const android = join(upstream, 'android');
 if (!existsSync(join(sources, 'MotionDocument.swift')) || !existsSync(join(android, 'gradlew'))) {
   console.error(`Motion native sources were not found at ${upstream}. Run from studio/ in the repository or set MOTION_SOURCE to the repository root.`);
   process.exit(1);
 }
 
-const build = mkdtempSync(join(tmpdir(), 'motion-studio-parity-'));
+const build = mkdtempSync(join(tmpdir(), 'lanes-studio-parity-'));
 const swift = join(build, 'swift-sampler');
-const fixture = join(build, 'studio.motion.json');
+const fixture = join(build, 'studio.lanes.json');
 const swiftJSON = join(build, 'swift.json');
 const androidJSON = join(build, 'android.json');
 
@@ -44,7 +44,7 @@ try {
   for (const [name, model] of [['Arrival', arrival], ['Generated transition', generated]] as const) {
     writeFileSync(fixture, JSON.stringify(model));
     execFileSync(swift, [fixture, swiftJSON], { stdio: 'inherit' });
-    execFileSync('./gradlew', ['--quiet', '--init-script', resolve('scripts/parity.gradle'), ':motion-core:sampleStudioMotion',
+    execFileSync('./gradlew', ['--quiet', '--init-script', resolve('scripts/parity.gradle'), ':lanes-core:sampleStudioMotion',
       '-PstudioSampler=' + resolve('scripts/StudioParity.java'), '-PstudioMotion=' + fixture, '-PstudioOutput=' + androidJSON,
       ...(process.env.MOTION_STUDIO_GRADLE_OFFLINE === '1' ? ['--offline'] : []),
     ], { cwd: android, stdio: 'inherit' });

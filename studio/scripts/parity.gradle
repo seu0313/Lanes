@@ -1,5 +1,5 @@
 gradle.projectsEvaluated {
-    def core = gradle.rootProject.project(':motion-core')
+    def core = gradle.rootProject.project(':lanes-core')
     core.tasks.register('sampleStudioMotion', Exec) {
         dependsOn core.tasks.named('classes')
         doFirst {
