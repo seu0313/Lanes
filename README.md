@@ -1,5 +1,7 @@
 # Motion
 
+[![CI](https://github.com/seu0313/project-c/actions/workflows/ci.yml/badge.svg)](https://github.com/seu0313/project-c/actions/workflows/ci.yml)
+
 Motion is a declarative animation library for iOS, Android, and React. Define a timeline once in [Motion JSON](shared/README.md) and bind its target IDs to SwiftUI or UIKit views, Android views, or React elements. The Swift package also provides a native result-builder DSL and requires iOS 16+ and Swift 6.
 
 ## One timeline across platforms
