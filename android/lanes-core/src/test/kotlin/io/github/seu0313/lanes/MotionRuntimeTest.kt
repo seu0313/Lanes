@@ -23,13 +23,13 @@ class MotionRuntimeTest {
             lane("""{"duration":1,"easing":{"type":"spring","dampingRatio":1,"stiffness":0},"effects":[]}"""),
             lane("""{"duration":1,"effects":[{"property":"scale","to":1},{"property":"scaleY","to":2}]}"""),
         )) {
-            assertThrows(invalid, MotionException::class.java) { MotionDocument.load(invalid) }
+            assertThrows(invalid, MotionException::class.java) { LanesDocument.load(invalid) }
         }
     }
 
     @Test
     fun nullOptionalsDefaultsEmptyFallbackAndAdjacentWrites() {
-        val document = MotionDocument.load("""
+        val document = LanesDocument.load("""
             {"version":1,"reducedMotionNodes":null,"unused":{},"nodes":[
               {"type":"lane","target":"card","steps":[
                 {"duration":0.5,"effects":[{"property":"opacity","to":0.5,"from":null}],"easing":null},
@@ -48,7 +48,7 @@ class MotionRuntimeTest {
         assertEquals(0.375, sampler.sample(1.0).opacity(), 0.0)
         assertEquals(0.75, sampler.sample(1.25).opacity(), 0.0)
         assertEquals(1.0, sampler.sample(2.0).opacity(), 0.0)
-        assertEquals(0.0, MotionDocument.load("""{"version":1,"nodes":[],"reducedMotionNodes":[]}""")
+        assertEquals(0.0, LanesDocument.load("""{"version":1,"nodes":[],"reducedMotionNodes":[]}""")
             .compile(reducedMotion = true).duration, 0.0)
         assertThrows(MotionException::class.java) {
             schedule.resolve(mapOf("card" to mapOf(MotionChannel.Opacity to MotionColor.Clear)))
@@ -131,7 +131,7 @@ class MotionRuntimeTest {
     @Test
     fun allWaitsFinishSynchronously() {
         val playback = MotionPlayback(TestClock())
-        val schedule = MotionDocument.load(lane("""{"duration":2,"effects":[]}""")).compile()
+        val schedule = LanesDocument.load(lane("""{"duration":2,"effects":[]}""")).compile()
         var outcome: MotionOutcome? = null
         playback.play(schedule, captureBaseline = { _, _ -> error("No baseline requested") },
             isTargetAvailable = { error("No targets requested") }, applyFrame = { error("No frames applied") },
@@ -220,7 +220,7 @@ class MotionRuntimeTest {
         (getValue("card").getValue(MotionChannel.Opacity) as MotionValue.Scalar).value
 
     private fun opacitySchedule() =
-        MotionDocument.load(lane("""{"duration":1,"effects":[{"property":"opacity","to":1}]}""")).compile()
+        LanesDocument.load(lane("""{"duration":1,"effects":[{"property":"opacity","to":1}]}""")).compile()
 
     private fun lane(step: String) =
         """{"version":1,"nodes":[{"type":"lane","target":"card","steps":[$step]}]}"""

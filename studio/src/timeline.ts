@@ -1,4 +1,4 @@
-import type { MotionDocument, MotionNode, MotionStep } from '../../react/src/core.js';
+import type { LanesDocument, MotionNode, MotionStep } from '../../react/src/core.js';
 
 export type Branch = 'nodes' | 'reducedMotionNodes';
 export type NodePath = readonly number[];
@@ -14,7 +14,7 @@ export interface Block {
   step: MotionStep;
 }
 
-export function nodesFor(motion: MotionDocument, branch: Branch) {
+export function nodesFor(motion: LanesDocument, branch: Branch) {
   return motion[branch] ?? (branch === 'reducedMotionNodes' ? motion.nodes : []);
 }
 

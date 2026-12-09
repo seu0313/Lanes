@@ -32,10 +32,10 @@ Make the Android library and Kotlin plugins available in the root Gradle build, 
 
 ```kotlin
 import io.github.seu0313.lanes.MotionChannel
-import io.github.seu0313.lanes.MotionDocument
+import io.github.seu0313.lanes.LanesDocument
 import io.github.seu0313.lanes.MotionValue
 
-val document = MotionDocument.load(json)
+val document = LanesDocument.load(json)
 val schedule = document.compile(reducedMotion = false)
 val sampler = schedule.resolve(
     baselines = mapOf("card" to mapOf(MotionChannel.Opacity to MotionValue.Scalar(0.4))),
@@ -69,23 +69,23 @@ Use `currentTime`, `duration`, and `isPlaying` to display controls. Seeking appl
 
 ## Play with Jetpack Compose
 
-Remember a timeline in the composable that owns the targets, and mark each target with `Modifier.motionTarget`. Start playback from an effect so the targets are attached first.
+Remember a timeline in the composable that owns the targets, and mark each target with `Modifier.laneTarget`. Start playback from an effect so the targets are attached first.
 
 ```kotlin
-import io.github.seu0313.lanes.compose.motionTarget
-import io.github.seu0313.lanes.compose.rememberMotionTimeline
+import io.github.seu0313.lanes.compose.laneTarget
+import io.github.seu0313.lanes.compose.rememberTimeline
 
 @Composable
-fun Arrival(document: MotionDocument) {
-    val timeline = rememberMotionTimeline(document)
+fun Arrival(document: LanesDocument) {
+    val timeline = rememberTimeline(document)
     LaunchedEffect(timeline) {
         withFrameNanos { }
         timeline.forward.play()
     }
 
     Column {
-        Card(Modifier.motionTarget("card", timeline))
-        Text("Arrival confirmed", Modifier.motionTarget("title", timeline))
+        Card(Modifier.laneTarget("card", timeline))
+        Text("Arrival confirmed", Modifier.laneTarget("title", timeline))
         Slider(
             value = (timeline.currentTime / timeline.duration).toFloat(),
             onValueChange = { timeline.seek(timeline.duration * it) },
@@ -96,16 +96,16 @@ fun Arrival(document: MotionDocument) {
 
 The Compose timeline has the same `play`, `pause`, `seek`, `cancel`, `forward`, and `backward` API as the View timeline. `currentTime` and `isPlaying` are snapshot state, so reading them recomposes only the code that displays them. Frames never recompose or relayout the targets. The modifier transforms, fades, and fills its content in the draw phase, so put it before `clip`, `background`, and `border` to animate them too. Layout and hit testing keep the untransformed bounds.
 
-Compose has no readable resting opacity or transform, so the first run starts each target from its identity values, and later runs start from the last applied frame. To animate `backgroundColor`, pass the resting color as `motionTarget(id, timeline, background = color)` instead of `Modifier.background`. Leaving the composition ends an active run with `TargetLost`. A node that replaces a target mid-run, for example after a `key` change, receives frames only from later runs. `rememberMotionTimeline` selects the reduced-motion branch when Android reports that animators are disabled, and cancels the timeline when it leaves the composition.
+Compose has no readable resting opacity or transform, so the first run starts each target from its identity values, and later runs start from the last applied frame. To animate `backgroundColor`, pass the resting color as `laneTarget(id, timeline, background = color)` instead of `Modifier.background`. Leaving the composition ends an active run with `TargetLost`. A node that replaces a target mid-run, for example after a `key` change, receives frames only from later runs. `rememberTimeline` selects the reduced-motion branch when Android reports that animators are disabled, and cancels the timeline when it leaves the composition.
 
 ## Low-level view player
 
 ```kotlin
-import io.github.seu0313.lanes.MotionDocument
+import io.github.seu0313.lanes.LanesDocument
 import io.github.seu0313.lanes.MotionRepeat
 import io.github.seu0313.lanes.view.ViewMotionPlayer
 
-val document = context.assets.open("arrival.lanes.json").bufferedReader().use { MotionDocument.load(it) }
+val document = context.assets.open("arrival.lanes.json").bufferedReader().use { LanesDocument.load(it) }
 val player = ViewMotionPlayer()
 player.bind("card", card)
 player.bind("badge", badge)

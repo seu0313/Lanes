@@ -5,11 +5,11 @@ Lanes plays declarative animation timelines across iOS, Android, and React. The 
 ## Code map
 
 - `ios/Sources/Lanes/Timeline.swift` and `Motion.swift` define the Swift DSL. A `Timeline<ID>` groups `Lane`s and nested timelines. Each `Motion` applies its chained properties together.
-- `shared/` contains the versioned JSON format documentation, the Arrival timeline, and the cross-platform sampling fixture. `ios/Sources/Lanes/MotionDocument.swift` decodes the same format into the existing Swift timeline.
+- `shared/` contains the versioned JSON format documentation, the Arrival timeline, and the cross-platform sampling fixture. `ios/Sources/Lanes/LanesDocument.swift` decodes the same format into the existing Swift timeline.
 - `MotionSchedule.swift`, `MotionEasing.swift`, `MotionGeometry.swift`, and `MotionPlayback.swift` handle validation, scheduling, interpolation, projection, and the run lifecycle. These files build on Linux.
 - `TimelinePlaybackControls.swift` gives iOS lanes and timelines their own controls and target bindings. `MotionPlayer.swift` shares one playback session across weak `UIView` bindings and mounted SwiftUI targets. The iOS adapters, display-link clock, and Core Graphics conversion are guarded by `#if os(iOS)`.
 - `ios/Demo/LanesDemo.xcodeproj` is the runnable iOS demo. Scene views live in `ios/Demo/LanesDemo/Examples`. The Definition sheet shows the bundled timeline source. Arrival bundles the JSON directly from `shared/`.
-- `android/` contains the Kotlin runtime, the `MotionDocument.timeline()` view adapter, the `lanes-compose` adapter (`rememberMotionTimeline` and `Modifier.motionTarget`), and the native demo with View and Compose screens. `react/` contains the TypeScript runtime, the `useMotion` hook, and the web demo. Both demos expose the same transport controls as iOS.
+- `android/` contains the Kotlin runtime, the `LanesDocument.timeline()` view adapter, the `lanes-compose` adapter (`rememberTimeline` and `Modifier.laneTarget`), and the native demo with View and Compose screens. `react/` contains the TypeScript runtime, the `useLanes` hook, and the web demo. Both demos expose the same transport controls as iOS.
 - `ios/Tests/LanesTests` contains XCTest coverage for the core, each adapter, and parity between UIKit and SwiftUI.
 - `studio/` contains Lanes Studio, the browser editor and Figma importer that author Lanes JSON. It imports the TypeScript core from `react/src` and has its own [AGENTS.md](studio/AGENTS.md). Timing and projection changes belong in the runtimes, not in Studio.
 

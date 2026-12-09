@@ -10,7 +10,7 @@ import org.junit.Test
 class MotionParityTest {
     @Test
     fun sharedArrivalDocumentCompilesForAllDemoBindings() {
-        val document = File("arrival.lanes.json").bufferedReader().use { MotionDocument.load(it) }
+        val document = File("arrival.lanes.json").bufferedReader().use { LanesDocument.load(it) }
         val demoTargets = setOf("card", "badge", "title", "detail", "action")
         assertEquals(demoTargets, document.compile().targetChannels.keys)
 
@@ -25,7 +25,7 @@ class MotionParityTest {
 
     @Test
     fun samplesMatchSharedFixtureInBothBranches() {
-        val document = File("parity.lanes.json").bufferedReader().use { MotionDocument.load(it) }
+        val document = File("parity.lanes.json").bufferedReader().use { LanesDocument.load(it) }
         val cases = File("parity.expected.json").bufferedReader().use { reader ->
             JsonParser.parseReader(reader).asJsonObject.getAsJsonArray("cases")
         }

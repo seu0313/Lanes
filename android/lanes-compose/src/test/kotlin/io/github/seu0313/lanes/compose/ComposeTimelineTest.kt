@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 import io.github.seu0313.lanes.MotionChannel
 import io.github.seu0313.lanes.MotionClock
 import io.github.seu0313.lanes.MotionColor
-import io.github.seu0313.lanes.MotionDocument
+import io.github.seu0313.lanes.LanesDocument
 import io.github.seu0313.lanes.MotionException
 import io.github.seu0313.lanes.MotionOutcome
 import io.github.seu0313.lanes.MotionProjection
@@ -17,7 +17,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ComposeMotionTimelineTest {
+class ComposeTimelineTest {
     private class ManualClock : MotionClock {
         override var now = 0.0
         private var tick: ((Double) -> Unit)? = null
@@ -37,7 +37,7 @@ class ComposeMotionTimelineTest {
         }
     }
 
-    private val document = MotionDocument.load("""
+    private val document = LanesDocument.load("""
         {"version":1,"nodes":[{"type":"parallel","children":[
           {"type":"lane","target":"card","steps":[{"duration":1,"effects":[
             {"property":"opacity","from":0,"to":1},
@@ -49,14 +49,14 @@ class ComposeMotionTimelineTest {
     """.trimIndent())
 
     private val clock = ManualClock()
-    private val timeline = ComposeMotionTimeline(document.compile(), clock, checkThread = {})
+    private val timeline = ComposeTimeline(document.compile(), clock, checkThread = {})
 
-    private fun attach(id: String, background: MotionColor? = null) = MotionTargetState(background).also {
+    private fun attach(id: String, background: MotionColor? = null) = LaneTargetState(background).also {
         it.isAttached = true
         timeline.state.register(id, it)
     }
 
-    private fun MotionTargetState.scalar(channel: MotionChannel) = (transform[channel] as MotionValue.Scalar).value
+    private fun LaneTargetState.scalar(channel: MotionChannel) = (transform[channel] as MotionValue.Scalar).value
 
     @Test
     fun seekAppliesOnlyAnimatedChannelsFromCapturedBaselines() {
@@ -174,7 +174,7 @@ class ComposeMotionTimelineTest {
         val card = attach("card")
         attach("badge")
         timeline.seek(0.5)
-        val next = ComposeMotionTimeline(MotionDocument.load("""
+        val next = ComposeTimeline(LanesDocument.load("""
             {"version":1,"nodes":[{"type":"lane","target":"card","steps":[
               {"duration":1,"effects":[{"property":"translateX","to":10}]}
             ]}]}

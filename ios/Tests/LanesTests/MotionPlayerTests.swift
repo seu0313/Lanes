@@ -183,7 +183,7 @@ final class MotionPlayerTests: XCTestCase {
           ]}]
         }
         """
-        let document = try MotionDocument(data: Data(source.utf8))
+        let document = try LanesDocument(data: Data(source.utf8))
         try player.play(document, reduceMotion: true)
         clock.fire(at: 0.5)
         XCTAssertEqual(title.pose.opacity, 0.5)

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { compileMotion, type MotionDocument } from '../../react/src/core.js';
+import { compileMotion, type LanesDocument } from '../../react/src/core.js';
 import { demoProject, generateTransition } from '../src/project';
 import { hexColor, makeLayer } from '../src/scene';
 
@@ -22,7 +22,7 @@ function compare(actual: unknown, expected: unknown, label: string) {
 const upstream = resolve(process.env.MOTION_SOURCE ?? '..');
 const sources = join(upstream, 'ios', 'Sources', 'Lanes');
 const android = join(upstream, 'android');
-if (!existsSync(join(sources, 'MotionDocument.swift')) || !existsSync(join(android, 'gradlew'))) {
+if (!existsSync(join(sources, 'LanesDocument.swift')) || !existsSync(join(android, 'gradlew'))) {
   console.error(`Motion native sources were not found at ${upstream}. Run from studio/ in the repository or set MOTION_SOURCE to the repository root.`);
   process.exit(1);
 }
@@ -39,7 +39,7 @@ try {
   const arrival = demoProject().motion;
   const base = { ...makeLayer('box', 'Box', 'shape', 12, 70), radius: 0, opacity: 0.25 };
   const end = { ...base, x: 54, width: 180, opacity: 0.9, color: hexColor('#adb7fc') };
-  const generated: MotionDocument = { version: 1, nodes: generateTransition([{ start: base, end }], new Set()),
+  const generated: LanesDocument = { version: 1, nodes: generateTransition([{ start: base, end }], new Set()),
     reducedMotionNodes: generateTransition([{ start: base, end: { ...base, opacity: 0.9 } }], new Set()) };
   for (const [name, model] of [['Arrival', arrival], ['Generated transition', generated]] as const) {
     writeFileSync(fixture, JSON.stringify(model));

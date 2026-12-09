@@ -3,16 +3,16 @@ package io.github.seu0313.lanes.view
 import android.animation.ValueAnimator
 import android.view.View
 import io.github.seu0313.lanes.MotionDirection
-import io.github.seu0313.lanes.MotionDocument
+import io.github.seu0313.lanes.LanesDocument
 import io.github.seu0313.lanes.MotionException
 import io.github.seu0313.lanes.MotionOutcome
 import io.github.seu0313.lanes.MotionSchedule
 
 /** Binds a document to Android views and owns its playback position. Use on the main thread. */
-fun MotionDocument.timeline(reducedMotion: Boolean = !ValueAnimator.areAnimatorsEnabled()): ViewMotionTimeline =
-    ViewMotionTimeline(compile(reducedMotion))
+fun LanesDocument.timeline(reducedMotion: Boolean = !ValueAnimator.areAnimatorsEnabled()): ViewTimeline =
+    ViewTimeline(compile(reducedMotion))
 
-class ViewMotionTimeline private constructor(
+class ViewTimeline private constructor(
     private val state: State,
     private val direction: MotionDirection,
 ) {
@@ -22,8 +22,8 @@ class ViewMotionTimeline private constructor(
     val currentTime: Double get() = state.player.currentTime
     val duration: Double get() = state.schedule.duration
 
-    val forward: ViewMotionTimeline get() = ViewMotionTimeline(state, MotionDirection.Forward)
-    val backward: ViewMotionTimeline get() = ViewMotionTimeline(state, MotionDirection.Backward)
+    val forward: ViewTimeline get() = ViewTimeline(state, MotionDirection.Forward)
+    val backward: ViewTimeline get() = ViewTimeline(state, MotionDirection.Backward)
 
     fun bind(id: String, view: View) = state.player.bind(id, view)
     fun unbind(id: String) = state.player.unbind(id)

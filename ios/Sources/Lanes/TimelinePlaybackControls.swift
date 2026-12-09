@@ -111,14 +111,14 @@ public extension Lane where ID == ObjectIdentifier {
 public extension View {
     /// Registers a SwiftUI target with a timeline while the view is mounted.
     @MainActor
-    func motionTarget<ID: Hashable>(_ id: ID, timeline: Timeline<ID>) -> some View {
-        motionTarget(id, player: timeline.playbackState.player)
+    func laneTarget<ID: Hashable>(_ id: ID, timeline: Timeline<ID>) -> some View {
+        laneTarget(id, player: timeline.playbackState.player)
     }
 
     /// Registers a SwiftUI view as a standalone lane's target.
     @MainActor
-    func motionTarget<ID: Hashable>(_ lane: Lane<ID>) -> some View {
-        motionTarget(lane.target, player: lane.playbackState.player)
+    func laneTarget<ID: Hashable>(_ lane: Lane<ID>) -> some View {
+        laneTarget(lane.target, player: lane.playbackState.player)
     }
 }
 

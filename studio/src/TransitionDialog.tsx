@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { WandSparkles, X } from 'lucide-react';
-import type { MotionDocument } from '../../react/src/core.js';
+import type { LanesDocument } from '../../react/src/core.js';
 import { useTranslate } from './LocaleProvider';
 import { localizeDiagnostic } from './localization';
 import { generateTransition, matchLayers, pairEffects } from './project';
 import type { Scene } from './scene';
 
 export function TransitionDialog({ scene, replaces, close, apply }: {
-  scene: Scene; replaces: boolean; close: () => void; apply: (nodes: MotionDocument['nodes']) => void;
+  scene: Scene; replaces: boolean; close: () => void; apply: (nodes: LanesDocument['nodes']) => void;
 }) {
   const t = useTranslate();
   const dialog = useRef<HTMLDialogElement>(null);

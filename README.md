@@ -66,7 +66,7 @@ Timeline(playback: .serial) {
 | --- | --- |
 | [ios](ios) | Swift package sources, the XCTest suite, and the LanesDemo app. [Package.swift](Package.swift) stays at the root so Swift Package Manager can resolve the package. |
 | [android](android) | Kotlin core for the JVM, the Android View and Jetpack Compose adapters, and the native demo. |
-| [react](react) | TypeScript core, the `useMotion` hook, and the web demo. |
+| [react](react) | TypeScript core, the `useLanes` hook, and the web demo. |
 | [studio](studio) | Lanes Studio, the browser editor and Figma importer. It uses the TypeScript core from `react/src`. |
 | [shared](shared) | The Lanes JSON v1 contract, the Arrival timeline, and the parity fixture. |
 | [docs](docs) | [Architecture](docs/ARCHITECTURE.md) and design decisions. |

@@ -72,7 +72,7 @@ export function Canvas({ scene, layers, sample, selected, select, move, layerMen
               visibility: projection.isVisible ? undefined : 'hidden',
             };
             return <div key={layer.id} className={`art-layer ${selected === layer.id ? 'selected' : ''}`}
-              title={layer.name} data-motion-target={layer.id} style={style}
+              title={layer.name} data-lane-target={layer.id} style={style}
               onContextMenu={event => layerMenu(event, layer)}
               onClick={event => { event.stopPropagation(); select(layer.id); }}
               onPointerDown={event => {

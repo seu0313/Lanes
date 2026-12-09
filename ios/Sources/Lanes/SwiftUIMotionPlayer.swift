@@ -9,13 +9,13 @@ public final class SwiftUIMotionPlayer<ID: Hashable>: MotionPlayer<ID> {}
 public extension View {
     /// Registers this view with the legacy SwiftUI player while it is mounted.
     @MainActor
-    func motionTarget<ID: Hashable>(_ id: ID, player: SwiftUIMotionPlayer<ID>) -> some View {
-        motionTarget(id, player: player as MotionPlayer<ID>)
+    func laneTarget<ID: Hashable>(_ id: ID, player: SwiftUIMotionPlayer<ID>) -> some View {
+        laneTarget(id, player: player as MotionPlayer<ID>)
     }
 
     /// Registers this view as a target while it is mounted.
     @MainActor
-    func motionTarget<ID: Hashable>(_ id: ID, player: MotionPlayer<ID>) -> some View {
+    func laneTarget<ID: Hashable>(_ id: ID, player: MotionPlayer<ID>) -> some View {
         modifier(SwiftUIMotionTargetModifier(id: id, player: player))
     }
 }

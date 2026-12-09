@@ -2,9 +2,9 @@ import Foundation
 import XCTest
 @testable import Lanes
 
-final class MotionDocumentTests: XCTestCase {
+final class LanesDocumentTests: XCTestCase {
     func testPortableSamplesMatchTheSharedFixture() throws {
-        let document = try MotionDocument(contentsOf: shared("parity.lanes.json"))
+        let document = try LanesDocument(contentsOf: shared("parity.lanes.json"))
         let expectation = try JSONDecoder().decode(
             Expectations.self, from: Data(contentsOf: shared("parity.expected.json"))
         )
@@ -37,7 +37,7 @@ final class MotionDocumentTests: XCTestCase {
     }
 
     func testArrivalStartsHiddenAndRevealsTheActionLast() throws {
-        let document = try MotionDocument(contentsOf: shared("arrival.lanes.json"))
+        let document = try LanesDocument(contentsOf: shared("arrival.lanes.json"))
         let schedule = try MotionSchedule(document.timeline())
         XCTAssertEqual(schedule.duration, 1.06, accuracy: 1e-8)
         let sampler = try schedule.resolve { _, _ in MotionPose() }
@@ -60,13 +60,13 @@ final class MotionDocumentTests: XCTestCase {
             #"{"version":1,"nodes":[],"reducedMotionNodes":[{"type":"stagger","delay":-1,"children":[]}]}"#,
             #"{"version":1,"nodes":[{"type":"lane","target":"box","steps":[{"duration":1,"effects":[{"property":"backgroundColor","to":0.5}]}]}]}"#,
         ] {
-            XCTAssertThrowsError(try MotionDocument(data: Data(source.utf8)), source)
+            XCTAssertThrowsError(try LanesDocument(data: Data(source.utf8)), source)
         }
     }
 
     func testMissingReducedMotionFallsBackToTheStandardTimeline() throws {
         let source = #"{"version":1,"nodes":[{"type":"lane","target":"box","steps":[{"duration":1,"effects":[{"property":"translateY","to":10}]}]}]}"#
-        let document = try MotionDocument(data: Data(source.utf8))
+        let document = try LanesDocument(data: Data(source.utf8))
         XCTAssertEqual(try document.timeline(reduceMotion: true).duration(), 1)
     }
 

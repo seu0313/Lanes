@@ -23,37 +23,37 @@ import kotlin.math.roundToInt
  * untransformed bounds. When the timeline animates `backgroundColor`, pass the resting color as
  * [background] instead of using `Modifier.background`, so the animated color replaces it.
  */
-fun Modifier.motionTarget(id: String, timeline: ComposeMotionTimeline, background: Color? = null): Modifier =
-    this then MotionTargetElement(id, timeline.state, background)
+fun Modifier.laneTarget(id: String, timeline: ComposeTimeline, background: Color? = null): Modifier =
+    this then LaneTargetElement(id, timeline.state, background)
 
-private class MotionTargetElement(
+private class LaneTargetElement(
     val id: String,
-    val timeline: ComposeMotionTimeline.State,
+    val timeline: ComposeTimeline.State,
     val background: Color?,
-) : ModifierNodeElement<MotionTargetNode>() {
-    override fun create() = MotionTargetNode(id, timeline, background?.toMotionColor())
+) : ModifierNodeElement<LaneTargetNode>() {
+    override fun create() = LaneTargetNode(id, timeline, background?.toMotionColor())
 
-    override fun update(node: MotionTargetNode) = node.update(id, timeline, background?.toMotionColor())
+    override fun update(node: LaneTargetNode) = node.update(id, timeline, background?.toMotionColor())
 
     override fun InspectorInfo.inspectableProperties() {
-        name = "motionTarget"
+        name = "laneTarget"
         properties["id"] = id
         properties["background"] = background
     }
 
     // Compare the shared state by identity, not by value.
     override fun equals(other: Any?) =
-        other is MotionTargetElement && other.id == id && other.timeline === timeline && other.background == background
+        other is LaneTargetElement && other.id == id && other.timeline === timeline && other.background == background
 
     override fun hashCode() = (id.hashCode() * 31 + System.identityHashCode(timeline)) * 31 + background.hashCode()
 }
 
-private class MotionTargetNode(
+private class LaneTargetNode(
     private var id: String,
-    private var timeline: ComposeMotionTimeline.State,
+    private var timeline: ComposeTimeline.State,
     background: MotionColor?,
 ) : Modifier.Node(), DrawModifierNode {
-    private val target = MotionTargetState(background)
+    private val target = LaneTargetState(background)
 
     override fun onAttach() {
         target.isAttached = true
@@ -67,7 +67,7 @@ private class MotionTargetNode(
         timeline.unregister(id, target)
     }
 
-    fun update(id: String, timeline: ComposeMotionTimeline.State, background: MotionColor?) {
+    fun update(id: String, timeline: ComposeTimeline.State, background: MotionColor?) {
         if (id != this.id || timeline !== this.timeline) {
             if (isAttached) this.timeline.unregister(this.id, target)
             this.id = id

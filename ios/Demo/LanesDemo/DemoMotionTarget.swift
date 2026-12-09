@@ -12,7 +12,7 @@ extension View {
     ) -> some View {
         switch renderer {
         case .swiftUI:
-            motionTarget(id, timeline: timeline)
+            laneTarget(id, timeline: timeline)
         case .uiKit:
             UIKitInterfaceTarget(id: id, timeline: timeline, content: self)
         }

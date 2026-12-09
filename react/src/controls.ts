@@ -1,7 +1,7 @@
 import { prefersReducedMotion, type MotionPlayer, type MotionPlayOptions } from './dom.js';
 import type { MotionDirection, MotionRepeat } from './playback.js';
 
-export type UseMotionOptions = MotionPlayOptions;
+export type UseLanesOptions = MotionPlayOptions;
 
 export interface MotionPlaybackDirection {
   play(): void;
@@ -27,7 +27,7 @@ export interface MotionControls {
 
 export function createMotionControls(
   player: MotionPlayer,
-  inputs: () => { document: unknown; options?: UseMotionOptions },
+  inputs: () => { document: unknown; options?: UseLanesOptions },
 ): { controls: MotionControls; dispose(): void } {
   const refs = new Map<string, ReturnType<MotionControls['target']>>();
   let prepared: { document: unknown; reducedMotion: boolean; repeating: MotionRepeat } | undefined;

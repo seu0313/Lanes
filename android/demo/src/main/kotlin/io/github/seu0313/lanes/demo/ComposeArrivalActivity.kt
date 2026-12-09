@@ -52,16 +52,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import io.github.seu0313.lanes.MotionDocument
-import io.github.seu0313.lanes.compose.ComposeMotionTimeline
-import io.github.seu0313.lanes.compose.motionTarget
-import io.github.seu0313.lanes.compose.rememberMotionTimeline
+import io.github.seu0313.lanes.LanesDocument
+import io.github.seu0313.lanes.compose.ComposeTimeline
+import io.github.seu0313.lanes.compose.laneTarget
+import io.github.seu0313.lanes.compose.rememberTimeline
 
 /** Plays the shared Arrival timeline on Compose layouts with the same controls as the View demo. */
 class ComposeArrivalActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val document = assets.open("arrival.lanes.json").bufferedReader().use { MotionDocument.load(it) }
+        val document = assets.open("arrival.lanes.json").bufferedReader().use { LanesDocument.load(it) }
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFD7BEFF))) {
                 ArrivalScreen(document, onShowViews = ::finish)
@@ -71,8 +71,8 @@ class ComposeArrivalActivity : ComponentActivity() {
 }
 
 @Composable
-private fun ArrivalScreen(document: MotionDocument, onShowViews: () -> Unit) {
-    val timeline = rememberMotionTimeline(document)
+private fun ArrivalScreen(document: LanesDocument, onShowViews: () -> Unit) {
+    val timeline = rememberTimeline(document)
     // Saves the playhead so a configuration change seeks back instead of replaying.
     val restoredTime = rememberSaveable(saver = Saver({ timeline.currentTime }, { it })) { -1.0 }
     LaunchedEffect(timeline) {
@@ -100,13 +100,13 @@ private fun ArrivalScreen(document: MotionDocument, onShowViews: () -> Unit) {
             }
             PlaybackPanel(timeline)
             Spacer(Modifier.height(24.dp))
-            ArrivalCard(Modifier.motionTarget("card", timeline))
+            ArrivalCard(Modifier.laneTarget("card", timeline))
             Spacer(Modifier.height(30.dp))
-            Badge(Modifier.motionTarget("badge", timeline))
+            Badge(Modifier.laneTarget("badge", timeline))
             Spacer(Modifier.height(15.dp))
             Text(
                 stringResource(R.string.arrival_title),
-                Modifier.fillMaxWidth().motionTarget("title", timeline),
+                Modifier.fillMaxWidth().laneTarget("title", timeline),
                 color = Color(0xFFF9F5FF),
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Medium,
@@ -115,7 +115,7 @@ private fun ArrivalScreen(document: MotionDocument, onShowViews: () -> Unit) {
             Spacer(Modifier.height(9.dp))
             Text(
                 stringResource(R.string.arrival_detail),
-                Modifier.fillMaxWidth().motionTarget("detail", timeline),
+                Modifier.fillMaxWidth().laneTarget("detail", timeline),
                 color = Color(0xFFC7BCDE),
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center,
@@ -127,12 +127,12 @@ private fun ArrivalScreen(document: MotionDocument, onShowViews: () -> Unit) {
 }
 
 @Composable
-private fun ReplayButton(timeline: ComposeMotionTimeline) {
+private fun ReplayButton(timeline: ComposeTimeline) {
     // Reading the playhead here keeps per-frame recomposition inside this button.
     val finished = !timeline.isPlaying && timeline.currentTime == timeline.duration
     Button(
         onClick = { timeline.replay() },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).motionTarget("action", timeline),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).laneTarget("action", timeline),
         enabled = finished,
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
@@ -146,14 +146,14 @@ private fun ReplayButton(timeline: ComposeMotionTimeline) {
     }
 }
 
-private fun ComposeMotionTimeline.replay() {
+private fun ComposeTimeline.replay() {
     pause()
     seek(0.0)
     forward.play()
 }
 
 @Composable
-private fun PlaybackPanel(timeline: ComposeMotionTimeline) {
+private fun PlaybackPanel(timeline: ComposeTimeline) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -197,7 +197,7 @@ private fun PlaybackButton(text: Int, modifier: Modifier, enabled: Boolean = tru
 @Composable
 private fun ArrivalCard(modifier: Modifier) {
     val shape = RoundedCornerShape(22.dp)
-    // motionTarget comes first so the transform also applies to the clip, fill, and border.
+    // laneTarget comes first so the transform also applies to the clip, fill, and border.
     Column(
         modifier
             .fillMaxWidth()

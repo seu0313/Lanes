@@ -219,7 +219,7 @@ public class MotionPlayer<ID: Hashable>: ObservableObject {
 public extension MotionPlayer where ID == String {
     /// Plays a portable document using the system Reduce Motion setting unless overridden.
     func play(
-        _ document: MotionDocument,
+        _ document: LanesDocument,
         reduceMotion: Bool? = nil,
         repeating: MotionRepeat = .once,
         completion: (@MainActor (MotionOutcome) -> Void)? = nil

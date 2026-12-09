@@ -24,10 +24,10 @@ Each native Swift example has separate view and timeline files under [Examples](
 
 ## Play a JSON timeline
 
-To play a shared JSON timeline, bundle the file with your app and decode it before starting playback on iOS. Connect its target IDs with `.motionTarget(_:timeline:)` for SwiftUI or `timeline.bind(_:to:)` for UIKit.
+To play a shared JSON timeline, bundle the file with your app and decode it before starting playback on iOS. Connect its target IDs with `.laneTarget(_:timeline:)` for SwiftUI or `timeline.bind(_:to:)` for UIKit.
 
 ```swift
-let document = try MotionDocument(contentsOf: timelineURL)
+let document = try LanesDocument(contentsOf: timelineURL)
 let timeline = document.timeline(reduceMotion: UIAccessibility.isReduceMotionEnabled)
 // Connect the views for the document's target IDs.
 try timeline.play()
@@ -110,7 +110,7 @@ final class EntrancePlayback {
 
 ## SwiftUI
 
-Keep the timeline in `@State` so its bindings and playhead survive body updates. Start playback after the targets appear. For a standalone lane, attach `.motionTarget(lane)` to its view.
+Keep the timeline in `@State` so its bindings and playhead survive body updates. Start playback after the targets appear. For a standalone lane, attach `.laneTarget(lane)` to its view.
 
 ```swift
 import Lanes
@@ -124,9 +124,9 @@ struct EntranceView: View {
     var body: some View {
         VStack {
             Image(systemName: "sparkle")
-                .motionTarget(.icon, timeline: timeline)
+                .laneTarget(.icon, timeline: timeline)
             Text("Welcome")
-                .motionTarget(.caption, timeline: timeline)
+                .laneTarget(.caption, timeline: timeline)
 
             Button("Play") { perform { try timeline.play() } }
             Button("Pause") { timeline.pause() }
@@ -156,7 +156,7 @@ Use the same `Timeline<Part>` when attaching the SwiftUI caption and registering
 
 ```swift
 // Apply this modifier to the SwiftUI caption.
-Text("Welcome").motionTarget(Part.caption, timeline: timeline)
+Text("Welcome").laneTarget(Part.caption, timeline: timeline)
 
 // In the UIKit view's setup and teardown, respectively.
 try timeline.bind(iconView, to: .icon)

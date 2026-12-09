@@ -11,7 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import io.github.seu0313.lanes.MotionClock
 import io.github.seu0313.lanes.MotionDirection
-import io.github.seu0313.lanes.MotionDocument
+import io.github.seu0313.lanes.LanesDocument
 import io.github.seu0313.lanes.MotionException
 import io.github.seu0313.lanes.MotionOutcome
 import io.github.seu0313.lanes.MotionPlayback
@@ -20,14 +20,14 @@ import io.github.seu0313.lanes.MotionSchedule
 
 /**
  * Remembers a timeline for [document] and cancels it silently when it leaves the composition.
- * Attach targets with [androidx.compose.ui.Modifier.motionTarget], then play after they appear.
+ * Attach targets with [androidx.compose.ui.Modifier.laneTarget], then play after they appear.
  */
 @Composable
-fun rememberMotionTimeline(
-    document: MotionDocument,
+fun rememberTimeline(
+    document: LanesDocument,
     reducedMotion: Boolean = !ValueAnimator.areAnimatorsEnabled(),
-): ComposeMotionTimeline {
-    val timeline = remember(document, reducedMotion) { ComposeMotionTimeline(document.compile(reducedMotion)) }
+): ComposeTimeline {
+    val timeline = remember(document, reducedMotion) { ComposeTimeline(document.compile(reducedMotion)) }
     DisposableEffect(timeline) { onDispose { timeline.dispose() } }
     return timeline
 }
@@ -37,7 +37,7 @@ fun rememberMotionTimeline(
  * [forward] and [backward] share targets and position. Use on the main thread.
  */
 @Stable
-class ComposeMotionTimeline private constructor(
+class ComposeTimeline private constructor(
     internal val state: State,
     private val direction: MotionDirection,
 ) {
@@ -55,8 +55,8 @@ class ComposeMotionTimeline private constructor(
 
     val duration: Double get() = state.schedule.duration
 
-    val forward: ComposeMotionTimeline get() = ComposeMotionTimeline(state, MotionDirection.Forward)
-    val backward: ComposeMotionTimeline get() = ComposeMotionTimeline(state, MotionDirection.Backward)
+    val forward: ComposeTimeline get() = ComposeTimeline(state, MotionDirection.Forward)
+    val backward: ComposeTimeline get() = ComposeTimeline(state, MotionDirection.Backward)
 
     /** Starts or resumes in this instance's direction. Every animated target must be attached. */
     fun play(completion: ((MotionOutcome) -> Unit)? = null) {
@@ -99,7 +99,7 @@ class ComposeMotionTimeline private constructor(
     }
 
     override fun equals(other: Any?): Boolean =
-        other is ComposeMotionTimeline && other.state === state && other.direction == direction
+        other is ComposeTimeline && other.state === state && other.direction == direction
 
     override fun hashCode(): Int = 31 * System.identityHashCode(state) + direction.hashCode()
 
@@ -113,17 +113,17 @@ class ComposeMotionTimeline private constructor(
         val playing = mutableStateOf(false)
         var completion: ((MotionOutcome) -> Unit)? = null
 
-        private val registrations = mutableMapOf<String, MotionTargetState>()
-        private var activeTargets: Map<String, MotionTargetState>? = null
+        private val registrations = mutableMapOf<String, LaneTargetState>()
+        private var activeTargets: Map<String, LaneTargetState>? = null
 
-        fun register(id: String, target: MotionTargetState) {
+        fun register(id: String, target: LaneTargetState) {
             checkThread()
             require(id.isNotEmpty()) { "Target ID must be nonempty" }
             val previous = registrations.put(id, target)
             if (previous != null && previous !== target && activeTargets?.get(id) === previous) targetLost()
         }
 
-        fun unregister(id: String, target: MotionTargetState) {
+        fun unregister(id: String, target: LaneTargetState) {
             checkThread()
             if (registrations[id] === target) registrations.remove(id)
             if (activeTargets?.get(id) === target) targetLost()
@@ -133,8 +133,8 @@ class ComposeMotionTimeline private constructor(
             if (playback.isPrepared) return
             // The run keeps the registrations it captured, so a replacement target never
             // receives frames from it.
-            val targets = mutableMapOf<String, MotionTargetState>()
-            fun available(id: String): MotionTargetState? =
+            val targets = mutableMapOf<String, LaneTargetState>()
+            fun available(id: String): LaneTargetState? =
                 targets[id]?.takeIf { registrations[id] === it && it.isAttached }
 
             try {
@@ -223,5 +223,5 @@ internal class ChoreographerClock : MotionClock {
 }
 
 private fun checkMainThread() {
-    check(Looper.myLooper() === Looper.getMainLooper()) { "ComposeMotionTimeline requires the main thread" }
+    check(Looper.myLooper() === Looper.getMainLooper()) { "ComposeTimeline requires the main thread" }
 }

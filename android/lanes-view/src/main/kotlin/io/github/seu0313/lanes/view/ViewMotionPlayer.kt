@@ -13,7 +13,7 @@ import kotlin.math.roundToInt
 import io.github.seu0313.lanes.MotionChannel
 import io.github.seu0313.lanes.MotionClock
 import io.github.seu0313.lanes.MotionColor
-import io.github.seu0313.lanes.MotionDocument
+import io.github.seu0313.lanes.LanesDocument
 import io.github.seu0313.lanes.MotionDirection
 import io.github.seu0313.lanes.MotionException
 import io.github.seu0313.lanes.MotionOutcome
@@ -82,7 +82,7 @@ class ViewMotionPlayer {
 
     /** Selects the reduced-motion timeline when the system has disabled animators. */
     fun play(
-        document: MotionDocument,
+        document: LanesDocument,
         repeating: MotionRepeat = MotionRepeat.Once,
         reducedMotion: Boolean = !ValueAnimator.areAnimatorsEnabled(),
         completion: (MotionOutcome) -> Unit = {},

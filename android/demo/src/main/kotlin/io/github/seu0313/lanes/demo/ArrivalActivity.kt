@@ -24,12 +24,12 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import kotlin.math.roundToInt
-import io.github.seu0313.lanes.MotionDocument
-import io.github.seu0313.lanes.view.ViewMotionTimeline
+import io.github.seu0313.lanes.LanesDocument
+import io.github.seu0313.lanes.view.ViewTimeline
 import io.github.seu0313.lanes.view.timeline
 
 class ArrivalActivity : Activity() {
-    private lateinit var timeline: ViewMotionTimeline
+    private lateinit var timeline: ViewTimeline
     private lateinit var action: Button
     private lateinit var seekBar: SeekBar
     private lateinit var timeLabel: TextView
@@ -38,7 +38,7 @@ class ArrivalActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        timeline = assets.open("arrival.lanes.json").bufferedReader().use { MotionDocument.load(it) }.timeline()
+        timeline = assets.open("arrival.lanes.json").bufferedReader().use { LanesDocument.load(it) }.timeline()
 
         val viewport = ScrollView(this).apply {
             isFillViewport = true
@@ -131,7 +131,7 @@ class ArrivalActivity : Activity() {
         play(timeline.forward)
     }
 
-    private fun play(direction: ViewMotionTimeline) {
+    private fun play(direction: ViewTimeline) {
         direction.play { updatePlaybackControls() }
         updatePlaybackControls()
     }

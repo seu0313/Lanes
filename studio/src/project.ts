@@ -1,4 +1,4 @@
-import { compileMotion, type MotionDocument, type MotionEffect, type MotionValues } from '../../react/src/core.js';
+import { compileMotion, type LanesDocument, type MotionEffect, type MotionValues } from '../../react/src/core.js';
 import arrival from '../../shared/arrival.lanes.json';
 import { translator, type Translate } from './localization';
 import { clear, emptyScene, hexColor, layerId, makeLayer, validateScene, white, type Layer, type Scene } from './scene';
@@ -8,7 +8,7 @@ export interface Project {
   version: 1;
   name: string;
   scene: Scene;
-  motion: MotionDocument;
+  motion: LanesDocument;
 }
 
 export function newProject(name = 'Untitled animation', scene = emptyScene()): Project {
@@ -33,7 +33,7 @@ export function demoProject(t: Translate = translator('en')): Project {
   ];
   const project = newProject(t('Arrival'), scene);
   compileMotion(arrival);
-  return { ...project, motion: arrival as MotionDocument };
+  return { ...project, motion: arrival as LanesDocument };
 }
 
 export function readProject(input: unknown, name: string): Project {
@@ -44,7 +44,7 @@ export function readProject(input: unknown, name: string): Project {
     validateScene(file.scene);
     if (file.kind === 'lanes-scene') return newProject(file.name, file.scene);
     compileMotion(file.motion);
-    return { ...newProject(file.name, file.scene), motion: file.motion as MotionDocument };
+    return { ...newProject(file.name, file.scene), motion: file.motion as LanesDocument };
   }
   const regular = compileMotion(input);
   const reduced = compileMotion(input, { reducedMotion: true });
@@ -55,7 +55,7 @@ export function readProject(input: unknown, name: string): Project {
     ...makeLayer(id, id, 'text', 46 + index % 3 * 184, 45 + Math.floor(index / 3) * 118),
     color: hexColor('#374166'), radius: 8, height: 78,
   }));
-  return { ...newProject(name, scene), motion: input as MotionDocument };
+  return { ...newProject(name, scene), motion: input as LanesDocument };
 }
 
 export function collectIds(project: Project) {
@@ -156,7 +156,7 @@ export function pairEffects({ start, end }: Pair): MotionEffect[] {
   return changes;
 }
 
-export function generateTransition(pairs: Pair[], excluded: ReadonlySet<string>): MotionDocument['nodes'] {
+export function generateTransition(pairs: Pair[], excluded: ReadonlySet<string>): LanesDocument['nodes'] {
   const lanes = pairs.filter(pair => !excluded.has(pair.start.id)).flatMap(pair => {
     const effects = pairEffects(pair);
     return effects.length ? [{ type: 'lane' as const, target: pair.start.id,

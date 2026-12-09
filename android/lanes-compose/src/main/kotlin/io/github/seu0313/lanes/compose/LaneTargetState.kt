@@ -9,7 +9,7 @@ import io.github.seu0313.lanes.MotionValue
  * The rendering state of one mounted target. Each modifier node owns its own instance, so a
  * replacement node never shares state with the node it replaced. Use on the main thread.
  */
-internal class MotionTargetState(var background: MotionColor? = null) {
+internal class LaneTargetState(var background: MotionColor? = null) {
     /** True between the node's attach and detach. Runs only write to attached targets. */
     var isAttached = false
 

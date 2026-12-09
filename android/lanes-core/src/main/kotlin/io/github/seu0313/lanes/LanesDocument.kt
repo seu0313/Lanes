@@ -9,7 +9,7 @@ import java.io.Reader
 import java.io.StringReader
 
 /** A version 1 portable timeline. Time is measured in seconds and rotation in radians. */
-class MotionDocument private constructor(
+class LanesDocument private constructor(
     private val standard: MotionSchedule,
     private val reduced: MotionSchedule?,
 ) {
@@ -19,10 +19,10 @@ class MotionDocument private constructor(
     companion object {
         private val json = GsonBuilder().setStrictness(Strictness.STRICT).create()
 
-        fun load(source: String): MotionDocument = load(StringReader(source))
+        fun load(source: String): LanesDocument = load(StringReader(source))
 
         /** Reads a document without closing the reader. */
-        fun load(source: Reader): MotionDocument {
+        fun load(source: Reader): LanesDocument {
             val root = try {
                 json.fromJson(source, JsonElement::class.java)
             } catch (error: JsonParseException) {
@@ -32,8 +32,8 @@ class MotionDocument private constructor(
             val document = root.asJsonObject
             val version = numberAt(document["version"], "version")
             if (version != 1.0) invalid("version", "unsupported value $version")
-            val reader = MotionDocumentReader()
-            return MotionDocument(
+            val reader = LanesDocumentReader()
+            return LanesDocument(
                 MotionSchedule.compile(reader.readNodes(document["nodes"], "nodes")),
                 document.optional("reducedMotionNodes")?.let {
                     MotionSchedule.compile(reader.readNodes(it, "reducedMotionNodes"))
@@ -54,7 +54,7 @@ internal sealed interface Node {
 internal data class Step(val duration: Double, val easing: Easing, val effects: List<Effect>)
 internal data class Effect(val channels: List<MotionChannel>, val from: MotionValue?, val to: MotionValue)
 
-private class MotionDocumentReader {
+private class LanesDocumentReader {
     fun readNodes(value: JsonElement?, path: String): List<Node> =
         array(value, path, ::readNode)
 

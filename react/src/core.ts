@@ -23,7 +23,7 @@ export type MotionNode =
   | { type: 'serial' | 'parallel'; children: readonly MotionNode[] }
   | { type: 'stagger'; delay: number; children: readonly MotionNode[] };
 
-export interface MotionDocument {
+export interface LanesDocument {
   readonly version: 1;
   readonly nodes: readonly MotionNode[];
   readonly reducedMotionNodes?: readonly MotionNode[] | null;

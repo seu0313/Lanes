@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compileMotion, type MotionDocument } from '../../react/src/core.js';
+import { compileMotion, type LanesDocument } from '../../react/src/core.js';
 import { canAddEffect, defaultEffect } from '../src/effects';
 import { newHistory, projectHistory } from '../src/history';
 import { initialPlayhead, play, seek, tick } from '../src/playhead';
@@ -60,7 +60,7 @@ test('two poses produce centered translation, rotation, color and opacity in a p
   const start = { ...makeLayer('card', 'Card', 'shape', 20, 30), opacity: 0, radius: 0, rotation: 0.1 };
   const end = { ...start, x: 30, y: 40, width: start.width * 2, height: start.height * 2,
     opacity: 1, rotation: 0.4, color: hexColor('#4af0bc') };
-  const motion: MotionDocument = { version: 1, nodes: generateTransition([{ start, end }], new Set()) };
+  const motion: LanesDocument = { version: 1, nodes: generateTransition([{ start, end }], new Set()) };
   const compiled = compileMotion(JSON.parse(JSON.stringify(motion)));
   assert.equal(compiled.duration, 0.3);
   const sampler = compiled.resolve();

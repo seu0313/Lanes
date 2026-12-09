@@ -2,7 +2,7 @@ import Foundation
 
 @main struct StudioParity {
     static func main() throws {
-        let document = try MotionDocument(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
+        let document = try LanesDocument(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
         let branches = try [false, true].map { reduced -> [String: Any] in
             let schedule = try MotionSchedule(document.timeline(reduceMotion: reduced))
             let sampler = try schedule.resolve { _, _ in MotionPose() }

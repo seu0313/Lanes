@@ -17,13 +17,13 @@ To install a local build into another React app, pack the library from `react/` 
 npm run build:library
 npm pack
 cd /path/to/react-app
-npm install /path/to/motion/react/lanes-react-0.1.0.tgz
+npm install /path/to/lanes/react/lanes-react-0.1.0.tgz
 ```
 
 ## Play a timeline in React
 
 ```tsx
-import { useMotion } from '@lanes/react';
+import { useLanes } from '@lanes/react';
 
 const timeline = {
   version: 1,
@@ -35,31 +35,31 @@ const timeline = {
 };
 
 export function Example() {
-  const motion = useMotion(timeline);
+  const intro = useLanes(timeline);
 
   return (
     <>
-      <h1 ref={motion.target('title')}>Arrival confirmed</h1>
-      <button onClick={motion.play}>Play</button>
-      <button onClick={motion.pause}>Pause</button>
-      <button onClick={() => motion.seek(0.25)}>Seek to 0.25 seconds</button>
-      <button onClick={motion.backward.play}>Backward</button>
+      <h1 ref={intro.target('title')}>Arrival confirmed</h1>
+      <button onClick={intro.play}>Play</button>
+      <button onClick={intro.pause}>Pause</button>
+      <button onClick={() => intro.seek(0.25)}>Seek to 0.25 seconds</button>
+      <button onClick={intro.backward.play}>Backward</button>
     </>
   );
 }
 ```
 
-Each effect-bearing ID needs one mounted HTML element. `motion.target(id)` returns the same ref on every render, so you can use it in a list. Play from a button handler or a layout effect in the component that owns the hook.
+Each effect-bearing ID needs one mounted HTML element. `intro.target(id)` returns the same ref on every render, so you can use it in a list. Play from a button handler or a layout effect in the component that owns the hook.
 
-`motion.play()` starts or resumes forward playback. Use `motion.backward.play()` to play from the same position toward zero and `motion.restart()` for a Replay button. Forward play at the end starts from zero. Backward play at zero starts at the end of a finite timeline or at the first repeat boundary for an infinite timeline.
+`intro.play()` starts or resumes forward playback. Use `intro.backward.play()` to play from the same position toward zero and `intro.restart()` for a Replay button. Forward play at the end starts from zero. Backward play at zero starts at the end of a finite timeline or at the first repeat boundary for an infinite timeline.
 
-`motion.seek(seconds)` applies the requested frame immediately and keeps playback running or paused. Read `currentTime`, `duration`, and `isPlaying` when rendering controls. The Arrival demo polls these values only while its playback panel is open. The getters do not trigger React renders.
+`intro.seek(seconds)` applies the requested frame immediately and keeps playback running or paused. Read `currentTime`, `duration`, and `isPlaying` when rendering controls. The Arrival demo polls these values only while its playback panel is open. The getters do not trigger React renders.
 
-Pass `onComplete` to receive `'finished'`, `'cancelled'` from an explicit `motion.cancel()`, or `'targetLost'` when an active target disappears. The hook unmounts silently. Document, repeat count, and reduced-motion changes select a new timeline on the next play or seek. Playback defaults to the OS reduced-motion preference and one iteration. Pass `reducedMotion` to override the preference or `repeating` as a positive integer or `'forever'`.
+Pass `onComplete` to receive `'finished'`, `'cancelled'` from an explicit `intro.cancel()`, or `'targetLost'` when an active target disappears. The hook unmounts silently. Document, repeat count, and reduced-motion changes select a new timeline on the next play or seek. Playback defaults to the OS reduced-motion preference and one iteration. Pass `reducedMotion` to override the preference or `repeating` as a positive integer or `'forever'`.
 
 ## Low-level API
 
-`MotionPlayer`, `useMotionPlayer`, and `useMotionTarget` remain available. The low-level `player.play(document, options)` rejects concurrent playback. To migrate a scene, replace the player and per-target hooks with `useMotion(document, options)` and use `motion.target(id)` for each ref.
+Use `useLanesPlayer` and `useLanesTarget` when you manage a `MotionPlayer` and its registrations yourself, for example to share one player across components. The low-level `player.play(document, options)` rejects concurrent playback.
 For seekable playback with the low-level player, call `player.prepare(document, options)` after binding targets. Then use `resume()`, `resume('backward')`, `pause()`, and `seek(seconds)`.
 
 Each registration starts with an identity logical transform, and later runs inherit its most recent transform. Lanes reads computed opacity and background color at the start of a run when those properties are animated. Use a dedicated element for a Lanes transform and put authored CSS transforms and transitions on a wrapper. The adapter uses the HTML border box dimensions reported by `offsetWidth` and `offsetHeight` for clipping and writes a centered `matrix3d`. Background colors are rendered as CSS `color(srgb ...)`. Browser CSS serialization, gamut conversion, and rasterization apply at the adapter boundary.

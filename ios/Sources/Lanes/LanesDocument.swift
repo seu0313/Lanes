@@ -1,7 +1,7 @@
 import Foundation
 
 /// A versioned Lanes JSON document that can also be played by Android and React.
-public struct MotionDocument: Decodable {
+public struct LanesDocument: Decodable {
     private let standard: Timeline<String>
     private let reduced: Timeline<String>?
 

@@ -10,7 +10,7 @@ struct ArrivalView: View {
         guard let url = DemoDefinitionSource.url(for: .arrival) else {
             throw CocoaError(.fileNoSuchFile)
         }
-        return try MotionDocument(contentsOf: url)
+        return try LanesDocument(contentsOf: url)
     }
 
     var body: some View {

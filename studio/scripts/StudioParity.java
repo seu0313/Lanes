@@ -5,12 +5,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import io.github.seu0313.lanes.MotionDocument;
+import io.github.seu0313.lanes.LanesDocument;
 import io.github.seu0313.lanes.MotionValue.Scalar;
 
 class StudioParity {
     public static void main(String[] args) throws Exception {
-        var document = MotionDocument.Companion.load(Files.readString(Path.of(args[0])));
+        var document = LanesDocument.Companion.load(Files.readString(Path.of(args[0])));
         var branches = new ArrayList<>();
         for (boolean reduced : new boolean[] { false, true }) {
             var schedule = document.compile(reduced);
