@@ -46,7 +46,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :lanes-core:test :lanes-view:assembleDebug :demo:assembleDebug
+      - run: ./gradlew :lanes-core:test :lanes-view:assembleDebug :lanes-compose:testDebugUnitTest :lanes-compose:assembleDebug :demo:assembleDebug
 
   react:
     name: React

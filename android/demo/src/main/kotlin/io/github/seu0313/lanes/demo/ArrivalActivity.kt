@@ -1,6 +1,7 @@
 package io.github.seu0313.lanes.demo
 
 import android.app.Activity
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
@@ -77,6 +78,7 @@ class ArrivalActivity : Activity() {
         val title = label(R.string.arrival_title, 30f, "#F9F5FF", medium = true)
         val detail = label(R.string.arrival_detail, 16f, "#C7BCDE")
         action = replayButton()
+        column.addView(composeVersionLink(), LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         column.addView(playbackPanel(), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             bottomMargin = 24.dp
         })
@@ -184,6 +186,13 @@ class ArrivalActivity : Activity() {
             setPadding(8.dp, 0, 8.dp, 0)
         }
         addView(timeLabel, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
+
+    private fun composeVersionLink() = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+        setText(R.string.show_compose)
+        isAllCaps = false
+        setTextColor(Color.parseColor("#D4B7FF"))
+        setOnClickListener { startActivity(Intent(context, ComposeArrivalActivity::class.java)) }
     }
 
     private fun controlWidth() = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)

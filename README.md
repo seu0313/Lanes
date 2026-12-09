@@ -10,7 +10,7 @@ flowchart LR
     studio -->|export| json[".lanes.json"]
     dsl[Swift result builder] --> ios
     json --> ios[iOS · SwiftUI and UIKit]
-    json --> android[Android · Views]
+    json --> android[Android · Views and Compose]
     json --> react[React · DOM]
 ```
 
@@ -65,7 +65,7 @@ Timeline(playback: .serial) {
 | Directory | Contents |
 | --- | --- |
 | [ios](ios) | Swift package sources, the XCTest suite, and the LanesDemo app. [Package.swift](Package.swift) stays at the root so Swift Package Manager can resolve the package. |
-| [android](android) | Kotlin core for the JVM, the Android View adapter, and the native demo. |
+| [android](android) | Kotlin core for the JVM, the Android View and Jetpack Compose adapters, and the native demo. |
 | [react](react) | TypeScript core, the `useMotion` hook, and the web demo. |
 | [studio](studio) | Lanes Studio, the browser editor and Figma importer. It uses the TypeScript core from `react/src`. |
 | [shared](shared) | The Lanes JSON v1 contract, the Arrival timeline, and the parity fixture. |
@@ -79,7 +79,7 @@ Continuous integration runs every suite on each push. To run them locally:
 | --- | --- |
 | Swift core on Linux or macOS | `swift test` |
 | iOS adapters on a Simulator | `xcodebuild test -scheme Lanes -destination 'platform=iOS Simulator,name=iPhone 16'` |
-| Android | `cd android && ./gradlew :lanes-core:test :lanes-view:assembleDebug :demo:assembleDebug` |
+| Android | `cd android && ./gradlew :lanes-core:test :lanes-view:assembleDebug :lanes-compose:testDebugUnitTest :lanes-compose:assembleDebug :demo:assembleDebug` |
 | React | `cd react && npm ci && npm test` |
 | Studio | `cd studio && npm ci && npm run typecheck && npm test` |
 | Studio exports on every runtime | `cd studio && npm run test:parity` (requires Swift 6 and JDK 17) |

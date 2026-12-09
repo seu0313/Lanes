@@ -2,12 +2,13 @@
     <application
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@style/Theme.Motion">
+        android:theme="@style/Theme.Lanes">
         <activity android:name=".ArrivalActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".ComposeArrivalActivity" android:exported="false" />
     </application>
 </manifest>

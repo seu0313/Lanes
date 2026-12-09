@@ -16,4 +16,5 @@ The first release under the Lanes name. Nothing has been published to a package 
 
 - Lanes Studio in `studio/`, a browser editor and Figma importer that exports Lanes JSON. Studio files use the `.lanes-project.json` and `.lanes-scene.json` extensions.
 - Continuous integration for Swift on Linux, the iOS Simulator, Android, React, Studio, and Studio export parity across Swift, Android, and React.
+- `lanes-compose`, a Jetpack Compose adapter with `rememberMotionTimeline` and `Modifier.motionTarget`. It applies frames in the draw phase and shares the View adapter's projection. The Android demo adds a Compose version of Arrival.
 - Maven publication metadata for the Android libraries, JitPack configuration, and npm package metadata.

@@ -19,18 +19,19 @@ flowchart TB
         uikit[UIKit]
         swiftui[SwiftUI]
         view[Android View]
+        compose[Jetpack Compose]
         dom[DOM and React hook]
     end
     json --> swiftCore & kotlinCore & tsCore
     fixture -.verifies.-> swiftCore & kotlinCore & tsCore
     swiftCore --> uikit & swiftui
-    kotlinCore --> view
+    kotlinCore --> view & compose
     tsCore --> dom
     tsCore --> studio[Lanes Studio]
 ```
 
 - **Cores** validate a document, compile it into a schedule, and sample that schedule at any time. They have no UI dependencies. The Swift core builds and tests on Linux, the Kotlin core runs on the plain JVM, and the TypeScript core runs in Node.
-- **Adapters** capture starting values from real views, drive a frame clock, and write sampled values back. They own rendering details: `CATransform3D` and SwiftUI modifiers on iOS, `View.animationMatrix` on Android, and CSS `matrix3d` on the web.
+- **Adapters** capture starting values from real views, drive a frame clock, and write sampled values back. They own rendering details: `CATransform3D` and SwiftUI modifiers on iOS, `View.animationMatrix` and a draw-phase `Modifier.Node` on Android, and CSS `matrix3d` on the web.
 - **Lanes Studio** imports the TypeScript core directly from `react/src`, so the editor previews exactly what the web runtime plays. Timing or projection changes belong in the cores, never in Studio.
 
 ## Timing model
@@ -85,7 +86,7 @@ Adapters share the same lifecycle rules:
 2. **Runs are tied to their registrations.** A run remembers the exact view registrations it captured at the start. If a view is replaced mid-run, for example after a SwiftUI identity change or a React remount, the new view does not receive frames from the old run.
 3. **Stopping leaves the last frame.** Pause, cancellation, and target loss all keep the last applied frame on screen. Completion runs after the clock stops, and reports `finished`, `cancelled`, or `targetLost`.
 4. **Direct playback keeps its baselines** after it finishes, so the same timeline can be sought or played backward from the end without re-capturing.
-5. **UI mutation happens on the main thread.** Swift enforces this with `@MainActor`, and the Android adapter checks the main looper at each entry point.
+5. **UI mutation happens on the main thread.** Swift enforces this with `@MainActor`, and the Android adapters check the main looper at each entry point.
 
 ## Determinism and testing
 

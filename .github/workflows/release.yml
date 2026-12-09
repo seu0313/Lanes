@@ -39,7 +39,7 @@ jobs:
 
       - name: Publish the Android libraries to a local repository
         working-directory: android
-        run: ./gradlew :lanes-core:publishToMavenLocal :lanes-view:publishToMavenLocal -Dmaven.repo.local=${{ github.workspace }}/artifacts/maven
+        run: ./gradlew :lanes-core:publishToMavenLocal :lanes-view:publishToMavenLocal :lanes-compose:publishToMavenLocal -Dmaven.repo.local=${{ github.workspace }}/artifacts/maven
 
       - name: Build Lanes Studio and its Figma importer
         working-directory: studio

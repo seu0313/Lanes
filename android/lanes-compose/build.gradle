@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+    id 'maven-publish'
+}
+
+description = 'Plays Lanes timelines on Jetpack Compose layouts with a draw-phase modifier.'
+
+android {
+    namespace 'io.github.seu0313.lanes.compose'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 29
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose true
+    }
+
+    publishing {
+        singleVariant('release') {
+            withSourcesJar()
+        }
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+dependencies {
+    api project(':lanes-core')
+    api platform('androidx.compose:compose-bom:2024.12.01')
+    api 'androidx.compose.ui:ui'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            register('release', MavenPublication) {
+                from components.release
+            }
+        }
+    }
+}
+
+apply from: rootProject.file('publishing.gradle')

@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'lanes-android'
-include ':lanes-core', ':lanes-view', ':demo'
+include ':lanes-core', ':lanes-view', ':lanes-compose', ':demo'
