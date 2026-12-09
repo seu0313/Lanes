@@ -1,0 +1,63 @@
+name: Release dry run
+
+# Runs only when started by hand. It verifies and packages every artifact and drafts a
+# GitHub release, but it does not publish to npm, Maven, or any other registry.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to draft, such as 0.1.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pack the React library
+        working-directory: react
+        run: |
+          npm ci
+          npm run build:library
+          npm pack --pack-destination ../artifacts
+
+      - name: Publish the Android libraries to a local repository
+        working-directory: android
+        run: ./gradlew :lanes-core:publishToMavenLocal :lanes-view:publishToMavenLocal -Dmaven.repo.local=${{ github.workspace }}/artifacts/maven
+
+      - name: Build Lanes Studio and its Figma importer
+        working-directory: studio
+        run: |
+          npm ci
+          npm run build
+          tar -czf ../artifacts/lanes-studio-web.tgz -C dist web
+          tar -czf ../artifacts/lanes-studio-figma.tgz -C dist figma
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lanes-${{ inputs.version }}
+          path: artifacts
+
+      - name: Draft the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar -czf lanes-maven-${{ inputs.version }}.tgz -C artifacts maven
+          gh release create "v${{ inputs.version }}" --draft --title "Lanes ${{ inputs.version }}" \
+            --notes "See CHANGELOG.md." artifacts/*.tgz lanes-maven-${{ inputs.version }}.tgz

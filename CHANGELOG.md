@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0 (Unreleased)
+
+The first release under the Lanes name. Nothing has been published to a package registry yet.
+
+### Changed
+
+- Renamed the library from Motion to Lanes. The Swift package, module, and product are `Lanes`, the Android modules are `lanes-core` and `lanes-view` in `io.github.seu0313.lanes`, and the npm package is `@lanes/react`.
+- Renamed the Swift `Track` type to `Lane`, `Timeline.track` to `Timeline.lane`, and `Track(view:)` to `Lane(view:)`.
+- Renamed the JSON node type `"track"` to `"lane"` in the Lanes JSON v1 contract. Shared files use the `.lanes.json` extension.
+- Moved the Swift sources, tests, and the LanesDemo app into `ios/`. `Package.swift` stays at the repository root.
+- Removed the `MotionTimeline`, `MotionNode`, `MotionStep`, `MotionNodeBuilder`, and `MotionStepBuilder` aliases.
+
+### Added
+
+- Lanes Studio in `studio/`, a browser editor and Figma importer that exports Lanes JSON. Studio files use the `.lanes-project.json` and `.lanes-scene.json` extensions.
+- Continuous integration for Swift on Linux, the iOS Simulator, Android, React, Studio, and Studio export parity across Swift, Android, and React.
+- Maven publication metadata for the Android libraries, JitPack configuration, and npm package metadata.

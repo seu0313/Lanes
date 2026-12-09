@@ -1,5 +1,12 @@
 plugins {
     id 'org.jetbrains.kotlin.jvm'
+    id 'maven-publish'
+}
+
+description = 'Loads, validates, compiles, and samples Lanes JSON v1 timelines on the JVM.'
+
+java {
+    withSourcesJar()
 }
 
 kotlin {
@@ -21,3 +28,13 @@ tasks.named('test') {
         new File(shared, 'arrival.lanes.json'),
     )
 }
+
+publishing {
+    publications {
+        register('release', MavenPublication) {
+            from components.java
+        }
+    }
+}
+
+apply from: rootProject.file('publishing.gradle')

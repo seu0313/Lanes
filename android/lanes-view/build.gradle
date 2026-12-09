@@ -1,7 +1,10 @@
 plugins {
     id 'com.android.library'
     id 'org.jetbrains.kotlin.android'
+    id 'maven-publish'
 }
+
+description = 'Plays Lanes timelines on Android Views with a Choreographer clock.'
 
 android {
     namespace 'io.github.seu0313.lanes.view'
@@ -15,6 +18,12 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    publishing {
+        singleVariant('release') {
+            withSourcesJar()
+        }
+    }
 }
 
 kotlin {
@@ -24,3 +33,15 @@ kotlin {
 dependencies {
     api project(':lanes-core')
 }
+
+afterEvaluate {
+    publishing {
+        publications {
+            register('release', MavenPublication) {
+                from components.release
+            }
+        }
+    }
+}
+
+apply from: rootProject.file('publishing.gradle')

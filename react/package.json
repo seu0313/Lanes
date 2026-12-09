@@ -3,8 +3,28 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
+  "description": "Lanes runtime and React hook: play one Lanes JSON timeline with the same sampled values as iOS and Android.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/seu0313/lanes.git",
+    "directory": "react"
+  },
+  "homepage": "https://github.com/seu0313/lanes/tree/main/react#readme",
+  "keywords": [
+    "animation",
+    "motion",
+    "timeline",
+    "react",
+    "cross-platform",
+    "reduced-motion"
+  ],
+  "sideEffects": false,
   "type": "module",
-  "files": ["dist/library"],
+  "files": [
+    "dist/library",
+    "README.md",
+    "LICENSE"
+  ],
   "exports": {
     ".": {
       "types": "./dist/library/index.d.ts",
@@ -23,7 +43,9 @@
     "test": "npm run build:library && node --test test/*.test.mjs",
     "build": "npm run build:library && tsc --project tsconfig.demo.json && vite build",
     "build:library": "tsc --project tsconfig.json",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "prepack": "node -e \"require('node:fs').copyFileSync('../LICENSE', 'LICENSE')\"",
+    "prepublishOnly": "npm test"
   },
   "peerDependencies": {
     "react": "^18.3.0 || ^19.0.0"

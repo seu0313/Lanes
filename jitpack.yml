@@ -1,0 +1,5 @@
+# JitPack builds the Android libraries from android/ and serves what lands in Maven Local.
+jdk:
+  - openjdk17
+install:
+  - cd android && ./gradlew :lanes-core:publishToMavenLocal :lanes-view:publishToMavenLocal
