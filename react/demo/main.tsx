@@ -26,24 +26,37 @@ function Arrival() {
     <main className="arrival">
       <section className="scene" aria-labelledby="arrival-title">
         <article className="ticket" ref={playback.target('card')} data-lane-target="card" aria-label="Arrival in Kyoto">
-          <div className="ticket-face" aria-hidden="true">
+          <div className="ticket-text" aria-hidden="true">
             <div className="ticket-type">Arrival</div>
             <div className="ticket-destination">Kyoto</div>
-            <div className="ticket-ribbon" />
           </div>
-          <div className="ticket-stub" aria-hidden="true"><div className="ticket-barcode" /></div>
+          <div className="ticket-icon" aria-hidden="true"><Glyph name="airplane" /></div>
         </article>
-
-        <div className="confirmation">
-          <div className="badge" ref={playback.target('badge')} data-lane-target="badge" aria-hidden="true"><span /></div>
-          <h1 id="arrival-title" ref={playback.target('title')} data-lane-target="title">Arrival confirmed</h1>
-          <p ref={playback.target('detail')} data-lane-target="detail">Your Kyoto pass is ready.</p>
-          <button className="replay" ref={playback.target('action')} data-lane-target="action" onClick={replay} disabled={!actionReady} type="button">Replay</button>
-        </div>
+        <div className="badge" ref={playback.target('badge')} data-lane-target="badge" aria-hidden="true"><Glyph name="check" /></div>
+        <h1 id="arrival-title" ref={playback.target('title')} data-lane-target="title">Arrival confirmed</h1>
+        <p ref={playback.target('detail')} data-lane-target="detail">Your Kyoto pass is ready.</p>
+        <button className="replay" ref={playback.target('action')} data-lane-target="action" onClick={replay} disabled={!actionReady} type="button">
+          <span className="replay-face"><Glyph name="replay" />Replay</span>
+        </button>
       </section>
 
       <PlaybackPanel playback={playback} compiled={compiled} onChange={syncAction} onReplay={replay} />
     </main>
+  );
+}
+
+/** Icons as round strokes on a 24-unit grid, each with its stroke width. The Android demo draws the same strokes. */
+const glyphs = {
+  check: [['M6 12.5 10.5 17 18.5 8', 2.4]],
+  replay: [['M12 6A7 7 0 1 1 5 13M14.5 3.5 12 6l2.5 2.5', 2.2]],
+  airplane: [['M6 10.6 19.6 15.6', 3.4], ['M13 13.2 9.6 6.8M7.4 11.2 4.6 8', 3], ['M3.5 20.5h17', 2]],
+} as const;
+
+function Glyph({ name }: { name: keyof typeof glyphs }) {
+  return (
+    <svg className="glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      {glyphs[name].map(([d, width]) => <path key={d} d={d} strokeWidth={width} />)}
+    </svg>
   );
 }
 

@@ -2,6 +2,7 @@
     <string name="app_name">Lanes Arrival</string>
     <string name="card_label">ARRIVAL</string>
     <string name="destination">Kyoto</string>
+    <string name="card_description">Arrival in Kyoto</string>
     <string name="arrival_title">Arrival confirmed</string>
     <string name="arrival_detail">Your Kyoto pass is ready.</string>
     <string name="replay">Replay</string>

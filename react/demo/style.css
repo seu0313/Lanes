@@ -22,7 +22,7 @@ button:focus-visible { outline: 2px solid #dbc9ff; outline-offset: 5px; }
 }
 
 @media (min-width: 60rem) {
-  .arrival { grid-template-columns: 25rem 24rem; gap: 5rem; }
+  .arrival { grid-template-columns: 380px 24rem; gap: 5rem; }
 }
 
 .playback-buttons button {
@@ -74,118 +74,107 @@ button:focus-visible { outline: 2px solid #dbc9ff; outline-offset: 5px; }
 
 .playback-time { color: #d5c5ed; font-size: .8rem; font-variant-numeric: tabular-nums; text-align: end; }
 
-.scene { width: min(100%, 25rem); }
+/* The scene matches the iOS Arrival demo: same colors, sizes, and spacing in points. */
+.scene {
+  --accent: #b8a1ff;
+  --ink: #1f1738;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 380px);
+  text-align: center;
+}
 
 .ticket {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 158px;
+  margin-bottom: 9px;
+  padding: 0 24px;
   overflow: hidden;
-  border: 1px solid #674989;
-  border-radius: 1.4rem;
-  background: linear-gradient(145deg, #3a2754, #2a1e42 70%);
-  box-shadow: 0 1.35rem 3rem #0b07178c;
+  border-radius: 24px;
+  background: linear-gradient(to bottom right, #422b61, #261a40);
+  text-align: start;
 }
 
-.ticket-face {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-content: center;
-  min-height: 10.75rem;
-  padding: 1.7rem 1.9rem;
-}
+.ticket::before,
+.ticket::after { position: absolute; inset: 0; content: ''; pointer-events: none; border-radius: inherit; }
+.ticket::before { bottom: auto; height: 6px; border-radius: 0; background: linear-gradient(90deg, #734fcf, var(--accent)); }
+.ticket::after { border: 1px solid #b8a1ff4d; }
+
+.ticket-text { display: grid; gap: 7px; min-width: 0; }
 
 .ticket-type {
-  color: #dac2f5;
-  font-size: .7rem;
-  font-weight: 700;
-  letter-spacing: .24em;
+  color: var(--accent);
+  font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 3px;
   text-transform: uppercase;
 }
 
 .ticket-destination {
-  margin-top: .25rem;
-  font-size: clamp(3rem, 12vw, 4.4rem);
-  font-weight: 680;
-  line-height: 1.04;
-  letter-spacing: -.085em;
+  overflow: hidden;
+  font: 700 39px/1.1 ui-rounded, system-ui, sans-serif;
+  white-space: nowrap;
 }
 
-.ticket-ribbon {
-  position: absolute;
-  z-index: -1;
-  top: -48%;
-  right: -16%;
-  width: 49%;
-  height: 190%;
-  transform: rotate(32deg);
-  background: linear-gradient(90deg, #8e58d7 0 9%, #a675ee 9% 77%, #65409b 77%);
-  box-shadow: 0 0 2rem #7e46bc72;
-}
-
-.ticket-stub {
+.ticket-icon {
   display: grid;
-  place-items: center start;
-  min-height: 3rem;
-  padding: .8rem 1.9rem;
-  border-top: 1px dashed #735995;
-  background: #251a3c;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  color: var(--accent);
+  background: #b8a1ff21;
 }
 
-.ticket-barcode {
-  width: 5rem;
-  height: .75rem;
-  opacity: .64;
-  background: repeating-linear-gradient(90deg, #a48cbf 0 2px, transparent 2px 4px, #a48cbf 4px 5px, transparent 5px 8px, #a48cbf 8px 11px, transparent 11px 13px);
-}
-
-.confirmation {
-  display: grid;
-  justify-items: center;
-  margin-top: 2.5rem;
-  text-align: center;
-}
+.glyph { display: block; width: 30px; height: 30px; }
 
 .badge {
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border: 1px solid #8963b8;
-  border-radius: 1rem;
-  background: #583b84;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--accent);
 }
 
-.badge span {
-  width: .6rem;
-  height: .95rem;
-  border: solid #f2e7ff;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
+.badge .glyph { width: 28px; height: 28px; }
 
-h1 {
-  margin: 1rem 0 0;
-  font-size: clamp(1.8rem, 7vw, 2.65rem);
-  line-height: 1.07;
-  letter-spacing: -.06em;
-}
+h1 { margin: 0; font-size: 34px; font-weight: 700; line-height: 41px; }
 
-p {
-  margin: .65rem 0 0;
-  color: #c7b8d8;
-  line-height: 1.45;
-}
+.scene p { margin: 0; color: #ffffffb8; font-size: 17px; line-height: 22px; }
 
 .replay {
   width: 100%;
-  min-height: 3.2rem;
-  margin-top: 1.75rem;
-  padding: .65rem 1rem;
-  border: 1px solid #c7a8ff;
-  border-radius: .9rem;
-  color: #1e1234;
-  background: #b695f4;
-  font-weight: 670;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
 }
 
-.replay:enabled:hover { background: #c8adfc; }
+/* The lane animates the button's opacity, so the disabled state dims its face instead. */
+.replay-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 50px;
+  border-radius: inherit;
+  color: var(--ink);
+  background: var(--accent);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.replay-face .glyph { width: 22px; height: 22px; }
+.replay:enabled:hover .replay-face { background: #c8b6ff; }
 .replay:disabled { cursor: default; }
+.replay:disabled .replay-face { opacity: .5; }

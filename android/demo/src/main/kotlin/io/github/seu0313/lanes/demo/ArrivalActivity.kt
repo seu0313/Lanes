@@ -2,13 +2,16 @@ package io.github.seu0313.lanes.demo
 
 import android.app.Activity
 import android.content.Intent
-import android.content.res.ColorStateList
+import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Shader
+import android.graphics.RectF
+import android.graphics.Path
+import android.graphics.LinearGradient
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
@@ -30,7 +33,7 @@ import io.github.seu0313.lanes.view.timeline
 
 class ArrivalActivity : Activity() {
     private lateinit var timeline: ViewTimeline
-    private lateinit var action: Button
+    private lateinit var action: View
     private lateinit var seekBar: SeekBar
     private lateinit var timeLabel: TextView
     private lateinit var pause: Button
@@ -75,20 +78,21 @@ class ArrivalActivity : Activity() {
             }
         }
 
-        val card = arrivalCard()
+        // The scene matches the iOS and web Arrival demos: same colors, sizes, and spacing in dp.
+        val card = ArrivalCardView(this)
         val badge = badge()
-        val title = label(R.string.arrival_title, 30f, "#F9F5FF", medium = true)
-        val detail = label(R.string.arrival_detail, 16f, "#C7BCDE")
-        action = replayButton()
+        val title = label(R.string.arrival_title, 34f, Color.WHITE, bold = true)
+        val detail = label(R.string.arrival_detail, 17f, ArrivalColors.Detail)
+        action = ReplayButtonView(this).apply { setOnClickListener { replay() } }
         column.addView(composeVersionLink(), LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         column.addView(playbackPanel(), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             bottomMargin = 24.dp
         })
-        column.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        column.addView(badge, LinearLayout.LayoutParams(52.dp, 52.dp).apply { topMargin = 30.dp })
-        column.addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 15.dp })
-        column.addView(detail, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 9.dp })
-        column.addView(action, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 30.dp })
+        column.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, 158.dp))
+        column.addView(badge, LinearLayout.LayoutParams(52.dp, 52.dp).apply { topMargin = 23.dp })
+        column.addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 14.dp })
+        column.addView(detail, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 14.dp })
+        column.addView(action, LinearLayout.LayoutParams(MATCH_PARENT, 50.dp).apply { topMargin = 24.dp })
         timeline.bind("card", card)
         timeline.bind("badge", badge)
         timeline.bind("title", title)
@@ -156,8 +160,8 @@ class ArrivalActivity : Activity() {
         background = rounded("#211733", 16, "#4B3B64")
         setPadding(14.dp, 14.dp, 14.dp, 10.dp)
 
-        addView(label(R.string.lanes_title, 16f, "#F9F5FF", medium = true).apply { gravity = Gravity.START })
-        addView(label(R.string.lanes_explanation, 12.5f, "#B9A9CF").apply {
+        addView(label(R.string.lanes_title, 16f, Color.parseColor("#F9F5FF"), medium = true).apply { gravity = Gravity.START })
+        addView(label(R.string.lanes_explanation, 12.5f, Color.parseColor("#B9A9CF")).apply {
             gravity = Gravity.START
             setLineSpacing(0f, 1.25f)
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 5.dp })
@@ -167,7 +171,8 @@ class ArrivalActivity : Activity() {
             textSize = 12f
             typeface = Typeface.MONOSPACE
             setTextColor(Color.parseColor("#E8DCFF"))
-            minLines = 2
+            // Reserve the longest caption so the scene below does not shift during playback.
+            minLines = 4
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         addView(captionView, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 10.dp })
@@ -227,91 +232,26 @@ class ArrivalActivity : Activity() {
         setOnClickListener { click() }
     }
 
-    private fun arrivalCard(): View = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        background = rounded("#2B2144", 22, "#4A386A")
-        clipToOutline = true
-
-        val ribbon = View(context).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.parseColor("#7250CF"), Color.parseColor("#D3B9FF")),
-            )
-        }
-        addView(ribbon, LinearLayout.LayoutParams(MATCH_PARENT, 7.dp))
-
-        val body = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(23.dp, 19.dp, 23.dp, 18.dp)
-        }
-        val eyebrow = label(R.string.card_label, 12f, "#D4B7FF", medium = true).apply {
-            gravity = Gravity.START
-            letterSpacing = 0.23f
-        }
-        val destination = label(R.string.destination, 46f, "#FAF6FF", medium = true).apply {
-            gravity = Gravity.START
-        }
-        body.addView(eyebrow)
-        body.addView(destination, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 6.dp })
-        addView(body)
-
-        val perforation = object : View(context) {
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#6C548A") }
-
-            override fun onDraw(canvas: Canvas) {
-                var x = 23.dp.toFloat()
-                while (x < width - 23.dp) {
-                    canvas.drawRoundRect(x, 0f, x + 4.dp, 2.dp.toFloat(), 1.dp.toFloat(), 1.dp.toFloat(), paint)
-                    x += 9.dp
-                }
-            }
-        }
-        addView(perforation, LinearLayout.LayoutParams(MATCH_PARENT, 2.dp).apply { bottomMargin = 22.dp })
-    }
-
     private fun badge(): View = object : View(this) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#EDDDFF")
-            strokeWidth = 2.dp.toFloat()
-            strokeCap = Paint.Cap.ROUND
-        }
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ArrivalColors.Accent }
 
         init {
-            background = rounded("#452877", 26, "#8B60D5")
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
 
         override fun onDraw(canvas: Canvas) {
-            val cx = width / 2f
-            val cy = height / 2f
-            canvas.drawLine(cx - 7.dp, cy, cx - 2.dp, cy + 5.dp, paint)
-            canvas.drawLine(cx - 2.dp, cy + 5.dp, cx + 8.dp, cy - 5.dp, paint)
+            canvas.drawCircle(width / 2f, height / 2f, width / 2f, fill)
+            val size = 28.dp.toFloat()
+            Glyph.Check.draw(canvas, (width - size) / 2, (height - size) / 2, size, ArrivalColors.Ink)
         }
     }
 
-    private fun replayButton(): Button = Button(this).apply {
-        setText(R.string.replay)
-        isAllCaps = false
-        textSize = 16f
-        setTextColor(Color.parseColor("#21133A"))
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        minHeight = 50.dp
-        setPadding(24.dp, 12.dp, 24.dp, 12.dp)
-        stateListAnimator = null
-        background = RippleDrawable(
-            ColorStateList.valueOf(Color.parseColor("#3321133A")),
-            rounded("#D7BEFF", 14),
-            null,
-        )
-        setOnClickListener { replay() }
-    }
-
-    private fun label(text: Int, size: Float, color: String, medium: Boolean = false) = TextView(this).apply {
+    private fun label(text: Int, size: Float, color: Int, bold: Boolean = false, medium: Boolean = false) = TextView(this).apply {
         setText(text)
         textSize = size
-        setTextColor(Color.parseColor(color))
+        setTextColor(color)
         gravity = Gravity.CENTER
-        typeface = Typeface.create(if (medium) "sans-serif-medium" else "sans-serif", Typeface.NORMAL)
+        typeface = Typeface.create(if (medium) "sans-serif-medium" else "sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
         includeFontPadding = false
     }
 
@@ -322,4 +262,125 @@ class ArrivalActivity : Activity() {
     }
 
     private val Int.dp: Int get() = (this * resources.displayMetrics.density).roundToInt()
+}
+
+/** The Arrival ticket: a gradient card with an accent bar along the top, the destination, and an arrival icon. */
+private class ArrivalCardView(context: Context) : LinearLayout(context) {
+    private val density = resources.displayMetrics.density
+    private val radius = 24 * density
+    private val bounds = RectF()
+    private val clip = Path()
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bar = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = density
+        color = ArrivalColors.CardBorder
+    }
+
+    init {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setWillNotDraw(false)
+        setPadding((24 * density).toInt(), 0, (24 * density).toInt(), 0)
+        contentDescription = context.getString(R.string.card_description)
+
+        val text = LinearLayout(context).apply { orientation = VERTICAL }
+        text.addView(TextView(context).apply {
+            setText(R.string.card_label)
+            textSize = 12f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.25f
+            setTextColor(ArrivalColors.Accent)
+            includeFontPadding = false
+        })
+        text.addView(TextView(context).apply {
+            setText(R.string.destination)
+            textSize = 39f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            includeFontPadding = false
+            maxLines = 1
+        }, LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = (7 * density).toInt() })
+        addView(text, LayoutParams(0, WRAP_CONTENT, 1f))
+
+        val icon = object : View(context) {
+            private val tile = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ArrivalColors.IconFill }
+
+            override fun onDraw(canvas: Canvas) {
+                canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), 15 * density, 15 * density, tile)
+                val size = 30 * density
+                Glyph.Airplane.draw(canvas, (width - size) / 2, (height - size) / 2, size, ArrivalColors.Accent)
+            }
+        }
+        addView(icon, LayoutParams((54 * density).toInt(), (54 * density).toInt()).apply { marginStart = (8 * density).toInt() })
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        bounds.set(0f, 0f, w.toFloat(), h.toFloat())
+        clip.reset()
+        clip.addRoundRect(bounds, radius, radius, Path.Direction.CW)
+        fill.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), ArrivalColors.CardTop, ArrivalColors.CardBottom, Shader.TileMode.CLAMP)
+        bar.shader = LinearGradient(0f, 0f, w.toFloat(), 0f, ArrivalColors.BarStart, ArrivalColors.Accent, Shader.TileMode.CLAMP)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.save()
+        canvas.clipPath(clip)
+        canvas.drawRect(bounds, fill)
+        canvas.drawRect(0f, 0f, bounds.right, 6 * density, bar)
+        canvas.restore()
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        val inset = border.strokeWidth / 2
+        canvas.drawRoundRect(inset, inset, bounds.right - inset, bounds.bottom - inset, radius - inset, radius - inset, border)
+    }
+}
+
+/** A capsule Replay button with an icon. It dims its face when disabled because the lane animates the view's alpha. */
+private class ReplayButtonView(context: Context) : View(context) {
+    private val density = resources.displayMetrics.density
+    private val label = context.getString(R.string.replay)
+    private val face = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 17 * resources.displayMetrics.scaledDensity
+        typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+        color = ArrivalColors.Ink
+    }
+
+    init {
+        isClickable = true
+        isFocusable = true
+        contentDescription = label
+    }
+
+    override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
+
+    override fun setEnabled(enabled: Boolean) {
+        super.setEnabled(enabled)
+        invalidate()
+    }
+
+    override fun drawableStateChanged() {
+        super.drawableStateChanged()
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val alpha = if (isEnabled) 255 else 128
+        face.color = if (isPressed) 0xFFC8B6FF.toInt() else ArrivalColors.Accent
+        face.alpha = alpha
+        canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), height / 2f, height / 2f, face)
+
+        val icon = 22 * density
+        val gap = 6 * density
+        val textWidth = text.measureText(label)
+        val left = (width - icon - gap - textWidth) / 2
+        val ink = (alpha shl 24) or (ArrivalColors.Ink and 0xFFFFFF)
+        Glyph.Replay.draw(canvas, left, (height - icon) / 2, icon, ink)
+        text.color = ink
+        canvas.drawText(label, left + icon + gap, height / 2f - (text.descent() + text.ascent()) / 2, text)
+    }
 }
