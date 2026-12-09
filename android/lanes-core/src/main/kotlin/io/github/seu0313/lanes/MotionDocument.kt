@@ -46,7 +46,7 @@ class MotionDocument private constructor(
 class MotionException(message: String, cause: Throwable? = null) : IllegalArgumentException(message, cause)
 
 internal sealed interface Node {
-    data class Track(val target: String, val steps: List<Step>) : Node
+    data class Lane(val target: String, val steps: List<Step>) : Node
     data class Serial(val children: List<Node>) : Node
     data class Stagger(val delay: Double, val children: List<Node>) : Node
 }
@@ -61,10 +61,10 @@ private class MotionDocumentReader {
     private fun readNode(value: JsonElement?, path: String): Node {
         val node = objectAt(value, path)
         return when (val type = stringAt(node["type"], "$path.type")) {
-            "track" -> {
+            "lane" -> {
                 val target = stringAt(node["target"], "$path.target")
                 if (target.isEmpty()) invalid("$path.target", "must be nonempty")
-                Node.Track(target, array(node["steps"], "$path.steps", ::readStep))
+                Node.Lane(target, array(node["steps"], "$path.steps", ::readStep))
             }
             "serial" -> Node.Serial(readNodes(node["children"], "$path.children"))
             "parallel" -> Node.Stagger(0.0, readNodes(node["children"], "$path.children"))

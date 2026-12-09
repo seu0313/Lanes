@@ -78,8 +78,8 @@ struct MotionSchedule<ID: Hashable> {
 
         mutating func append(_ node: Timeline<ID>, start: Double) throws -> Double {
             switch node.content {
-            case .track(let track):
-                return try append(track, start: start)
+            case .lane(let lane):
+                return try append(lane, start: start)
             case .group(let playback, let children):
                 switch playback {
                 case .serial:
@@ -93,32 +93,32 @@ struct MotionSchedule<ID: Hashable> {
             }
         }
 
-        mutating func append(_ track: Track<ID>, start: Double) throws -> Double {
-            guard track.playCount > 0 else { throw MotionError.invalidRepeatCount(track.playCount) }
-            if track.playCount == 1 { return try appendMotions(track, start: start) }
+        mutating func append(_ lane: Lane<ID>, start: Double) throws -> Double {
+            guard lane.playCount > 0 else { throw MotionError.invalidRepeatCount(lane.playCount) }
+            if lane.playCount == 1 { return try appendMotions(lane, start: start) }
 
-            // Keep a single local cycle, so a long track repeat takes no additional storage.
+            // Keep a single local cycle, so a long lane repeat takes no additional storage.
             var cycle = Builder()
-            let duration = try cycle.appendMotions(track, start: 0)
+            let duration = try cycle.appendMotions(lane, start: 0)
             if duration == 0 { return start }
-            let end = start + duration * Double(track.playCount)
-            let lastStart = start + duration * Double(track.playCount - 1)
+            let end = start + duration * Double(lane.playCount)
+            let lastStart = start + duration * Double(lane.playCount - 1)
             guard end.isFinite, start + duration > start, lastStart < end else { throw MotionError.timingOverflow }
 
-            if let channels = try cycle.sortedSegments()[track.target] {
-                if segments[track.target] == nil { targetIDs.append(track.target) }
+            if let channels = try cycle.sortedSegments()[lane.target] {
+                if segments[lane.target] == nil { targetIDs.append(lane.target) }
                 for (channel, spans) in channels {
                     let segment = Segment(start: start, end: end, content: .repeated(duration: duration, segments: spans))
-                    segments[track.target, default: [:]][channel, default: []].append(segment)
+                    segments[lane.target, default: [:]][channel, default: []].append(segment)
                 }
             }
             return end
         }
 
-        mutating func appendMotions(_ track: Track<ID>, start: Double) throws -> Double {
+        mutating func appendMotions(_ lane: Lane<ID>, start: Double) throws -> Double {
             var end = start
-            for motion in track.motions {
-                end = try append(motion, id: track.target, start: end)
+            for motion in lane.motions {
+                end = try append(motion, id: lane.target, start: end)
             }
             return end
         }

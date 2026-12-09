@@ -16,12 +16,12 @@ class MotionRuntimeTest {
             """{"version":"1","nodes":[]}""",
             """{"version":1,"nodes":[]} true""",
             """{"version":1,"nodes":[],"reducedMotionNodes":[{"type":"stagger","delay":-0.1,"children":[]}]}""",
-            track("""{"duration":0,"effects":[]}"""),
-            track("""{"duration":1,"effects":[{"property":"opacity","to":1.1}]}"""),
-            track("""{"duration":1,"effects":[{"property":"translateZ","to":"7"}]}"""),
-            track("""{"duration":1,"easing":{"type":"cubicBezier","x1":-1,"y1":0,"x2":1,"y2":1},"effects":[]}"""),
-            track("""{"duration":1,"easing":{"type":"spring","dampingRatio":1,"stiffness":0},"effects":[]}"""),
-            track("""{"duration":1,"effects":[{"property":"scale","to":1},{"property":"scaleY","to":2}]}"""),
+            lane("""{"duration":0,"effects":[]}"""),
+            lane("""{"duration":1,"effects":[{"property":"opacity","to":1.1}]}"""),
+            lane("""{"duration":1,"effects":[{"property":"translateZ","to":"7"}]}"""),
+            lane("""{"duration":1,"easing":{"type":"cubicBezier","x1":-1,"y1":0,"x2":1,"y2":1},"effects":[]}"""),
+            lane("""{"duration":1,"easing":{"type":"spring","dampingRatio":1,"stiffness":0},"effects":[]}"""),
+            lane("""{"duration":1,"effects":[{"property":"scale","to":1},{"property":"scaleY","to":2}]}"""),
         )) {
             assertThrows(invalid, MotionException::class.java) { MotionDocument.load(invalid) }
         }
@@ -31,7 +31,7 @@ class MotionRuntimeTest {
     fun nullOptionalsDefaultsEmptyFallbackAndAdjacentWrites() {
         val document = MotionDocument.load("""
             {"version":1,"reducedMotionNodes":null,"unused":{},"nodes":[
-              {"type":"track","target":"card","steps":[
+              {"type":"lane","target":"card","steps":[
                 {"duration":0.5,"effects":[{"property":"opacity","to":0.5,"from":null}],"easing":null},
                 {"duration":0.25,"effects":[]},
                 {"duration":0.5,"effects":[{"property":"opacity","to":0.25}]},
@@ -131,7 +131,7 @@ class MotionRuntimeTest {
     @Test
     fun allWaitsFinishSynchronously() {
         val playback = MotionPlayback(TestClock())
-        val schedule = MotionDocument.load(track("""{"duration":2,"effects":[]}""")).compile()
+        val schedule = MotionDocument.load(lane("""{"duration":2,"effects":[]}""")).compile()
         var outcome: MotionOutcome? = null
         playback.play(schedule, captureBaseline = { _, _ -> error("No baseline requested") },
             isTargetAvailable = { error("No targets requested") }, applyFrame = { error("No frames applied") },
@@ -220,10 +220,10 @@ class MotionRuntimeTest {
         (getValue("card").getValue(MotionChannel.Opacity) as MotionValue.Scalar).value
 
     private fun opacitySchedule() =
-        MotionDocument.load(track("""{"duration":1,"effects":[{"property":"opacity","to":1}]}""")).compile()
+        MotionDocument.load(lane("""{"duration":1,"effects":[{"property":"opacity","to":1}]}""")).compile()
 
-    private fun track(step: String) =
-        """{"version":1,"nodes":[{"type":"track","target":"card","steps":[$step]}]}"""
+    private fun lane(step: String) =
+        """{"version":1,"nodes":[{"type":"lane","target":"card","steps":[$step]}]}"""
 
     private class TestClock : MotionClock {
         override var now = 10.0

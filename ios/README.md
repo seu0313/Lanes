@@ -24,7 +24,7 @@ Each native Swift example has separate view and timeline files under [Examples](
 
 ## Play a JSON timeline
 
-To play a shared JSON timeline, bundle the file with your app and decode it before starting playback on iOS. Connect its track IDs with `.motionTarget(_:timeline:)` for SwiftUI or `timeline.bind(_:to:)` for UIKit.
+To play a shared JSON timeline, bundle the file with your app and decode it before starting playback on iOS. Connect its target IDs with `.motionTarget(_:timeline:)` for SwiftUI or `timeline.bind(_:to:)` for UIKit.
 
 ```swift
 let document = try MotionDocument(contentsOf: timelineURL)
@@ -49,7 +49,7 @@ enum Part: Hashable {
 
 func entrance() -> Timeline<Part> {
     Timeline(playback: .serial) {
-        Track(target: .icon, playCount: 2) {
+        Lane(target: .icon, playCount: 2) {
             Motion(easing: .easeOut, duration: 0.16)
                 .translateY(to: -18)
                 .scale(to: 1.1)
@@ -58,8 +58,8 @@ func entrance() -> Timeline<Part> {
                 .scale(to: 1)
         }
         Timeline(playback: .stagger(delay: 0.08)) {
-            Track(target: .icon) { Motion().rotateY(from: 0.3) }
-            Track(target: .caption) {
+            Lane(target: .icon) { Motion().rotateY(from: 0.3) }
+            Lane(target: .caption) {
                 Motion().translateY(from: 16).opacity(from: 0)
             }
         }
@@ -67,9 +67,9 @@ func entrance() -> Timeline<Part> {
 }
 ```
 
-`Timeline` can contain tracks and nested timelines. Its default `playback` is `.serial`. Use `.parallel` to start children together or `.stagger(delay:)` to offset their start times.
+`Timeline` can contain lanes and nested timelines. Its default `playback` is `.serial`. Use `.parallel` to start children together or `.stagger(delay:)` to offset their start times.
 
-`Track` runs its motions in order against one target. `playCount` counts the first play and defaults to `1`. Each repeat uses the same inherited starting values and any explicit `from:` values. While a track repeats, its affected properties are reserved for that track through the end of its last iteration.
+`Lane` runs its motions in order against one target. `playCount` counts the first play and defaults to `1`. Each repeat uses the same inherited starting values and any explicit `from:` values. While a lane repeats, its affected properties are reserved for that lane through the end of its last iteration.
 
 `Motion` is one timed animation. Chained properties animate together, using a shared easing and duration. `Motion()` defaults to 0.3 seconds and `.easeInOut`. Use `Motion(duration:)` without any chained properties for a hold. Translations use points, rotations use radians, opacity ranges from 0 to 1, and background colors use `MotionColor` in sRGB.
 
@@ -78,16 +78,16 @@ Supply either endpoint or both. An omitted endpoint uses the property's precedin
 
 ## UIKit
 
-Pass a UIKit view directly to a standalone track. Lanes holds view bindings weakly.
+Pass a UIKit view directly to a standalone lane. Lanes holds view bindings weakly.
 
 ```swift
-try Track(view: iconView, playCount: 2) {
+try Lane(view: iconView, playCount: 2) {
     Motion(easing: .easeOut, duration: 0.18).translateY(to: -18)
     Motion(duration: 0.32).translateY(to: 0)
 }.play()
 ```
 
-A timeline accepts tracks whose targets are UIKit views. For a timeline with stable IDs, bind the views before playing it.
+A timeline accepts lanes whose targets are UIKit views. For a timeline with stable IDs, bind the views before playing it.
 
 ```swift
 import Lanes
@@ -110,7 +110,7 @@ final class EntrancePlayback {
 
 ## SwiftUI
 
-Keep the timeline in `@State` so its bindings and playhead survive body updates. Start playback after the targets appear. For a standalone track, attach `.motionTarget(track)` to its view.
+Keep the timeline in `@State` so its bindings and playhead survive body updates. Start playback after the targets appear. For a standalone lane, attach `.motionTarget(lane)` to its view.
 
 ```swift
 import Lanes
@@ -167,7 +167,7 @@ timeline.unbind(.icon)
 
 - `play()` starts or resumes from the current position. `pause()` holds the last rendered frame. `seek(seconds)` applies a frame immediately, clamps to `0...duration()`, and preserves the running or paused state. Use `currentTime` and `isPlaying` to read the playhead.
 - `backward.play()` traverses the same frames toward time zero. Use `forward.play()` to switch direction explicitly. Forward playback at the end restarts at zero, and backward playback at zero starts at the end.
-- Copies of a track or timeline share their target bindings and playhead. Construct a new declaration for independent playback. When grouping declarations, register SwiftUI views with the parent timeline or pass UIKit views directly to the tracks.
+- Copies of a lane or timeline share their target bindings and playhead. Construct a new declaration for independent playback. When grouping declarations, register SwiftUI views with the parent timeline or pass UIKit views directly to the lanes.
 - Cancellation and target loss leave the last rendered frame on the remaining targets. The optional completion receives `.finished`, `.cancelled`, or `.targetLost`. To share one playback session across bindings you manage yourself, use `MotionPlayer` and `play(on:)`.
 - Transforms rotate about the view's center, then scale, translate, and project using an 800-point perspective. Geometry parity applies to the projected plane of the view.
 

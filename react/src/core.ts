@@ -19,7 +19,7 @@ export interface MotionStep {
 }
 
 export type MotionNode =
-  | { type: 'track'; target: string; steps: readonly MotionStep[] }
+  | { type: 'lane'; target: string; steps: readonly MotionStep[] }
   | { type: 'serial' | 'parallel'; children: readonly MotionNode[] }
   | { type: 'stagger'; delay: number; children: readonly MotionNode[] };
 
@@ -112,7 +112,7 @@ function compileNodes(nodes: unknown[], rootPath: string): CompiledMotion {
 
   function appendNode(node: unknown, start: number, path: string): number {
     if (!isObject(node)) throw new TypeError(`${path} must be an object`);
-    if (node.type === 'track') {
+    if (node.type === 'lane') {
       const { target } = node;
       if (typeof target !== 'string' || target.length === 0) throw new TypeError(`${path}.target must be a nonempty string`);
       return array(node.steps, `${path}.steps`).reduce<number>(

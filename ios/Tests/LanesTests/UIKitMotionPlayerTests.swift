@@ -152,7 +152,7 @@ final class UIKitMotionPlayerTests: XCTestCase {
         layer.add(animation, forKey: "client.borderWidth")
 
         let timeline = Timeline<Int> {
-            Timeline.track(1) {
+            Timeline.lane(1) {
                 Motion(duration: 1) {
                     MotionEffect.opacity(to: 0.25)
                     MotionEffect.backgroundColor(to: end)
@@ -197,7 +197,7 @@ final class UIKitMotionPlayerTests: XCTestCase {
         layer.backgroundColor = background.cgColor
 
         let timeline = Timeline<Int> {
-            Timeline.track(1) {
+            Timeline.lane(1) {
                 Motion(duration: 1) {
                     MotionEffect.translateX(to: 12)
                     MotionEffect.rotateY(to: .pi / 2)
@@ -217,7 +217,7 @@ final class UIKitMotionPlayerTests: XCTestCase {
         XCTAssertTrue(CATransform3DEqualToTransform(layer.transform, sampled))
 
         layer.bounds.size.width = 200
-        try player.play(Timeline { .track(1) { Motion(duration: 1) { .translateY(to: 14) } } }) {
+        try player.play(Timeline { .lane(1) { Motion(duration: 1) { .translateY(to: 14) } } }) {
             outcomes.append($0)
         }
         clock.fire(at: 1)
@@ -243,7 +243,7 @@ final class UIKitMotionPlayerTests: XCTestCase {
         layer.opacity = 0.75
         let collapse = CATransform3DMakeScale(0, 0, 0)
 
-        try player.play(Timeline { .track(1) { Motion(duration: 1) { .translateZ(to: 1_000) } } })
+        try player.play(Timeline { .lane(1) { Motion(duration: 1) { .translateZ(to: 1_000) } } })
         clock.fire(at: 1)
         XCTAssertTrue(CATransform3DEqualToTransform(layer.transform, collapse))
         XCTAssertFalse(view.isHidden)
@@ -251,7 +251,7 @@ final class UIKitMotionPlayerTests: XCTestCase {
 
         view.isHidden = true
         layer.opacity = 0
-        try player.play(Timeline { .track(1) { Motion(duration: 1) { .translateZ(to: 0) } } })
+        try player.play(Timeline { .lane(1) { Motion(duration: 1) { .translateZ(to: 0) } } })
         XCTAssertTrue(CATransform3DEqualToTransform(layer.transform, collapse))
         clock.fire(at: 1)
         XCTAssertTrue(CATransform3DEqualToTransform(layer.transform, MotionGeometry.projection(
@@ -280,14 +280,14 @@ final class UIKitMotionPlayerTests: XCTestCase {
     }
 
     private func move(to x: Double) -> Timeline<Int> {
-        Timeline { .track(1) { Motion(duration: 1) { .translateX(to: x) } } }
+        Timeline { .lane(1) { Motion(duration: 1) { .translateX(to: x) } } }
     }
 
     private func parallelMoves(from x: Double? = nil) -> Timeline<Int> {
         Timeline {
             Timeline.parallel {
-                Timeline.track(1) { Motion(duration: 1) { .translateX(from: x, to: 40) } }
-                Timeline.track(2) { Motion(duration: 1) { .opacity(from: 0.75, to: 0.5) } }
+                Timeline.lane(1) { Motion(duration: 1) { .translateX(from: x, to: 40) } }
+                Timeline.lane(2) { Motion(duration: 1) { .opacity(from: 0.75, to: 0.5) } }
             }
         }
     }

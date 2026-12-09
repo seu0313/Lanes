@@ -1,4 +1,4 @@
-/// How a timeline starts its children. A track's motions always run in order.
+/// How a timeline starts its children. A lane's motions always run in order.
 public enum TimelinePlayback: Equatable, Sendable {
     case serial
     case parallel
@@ -9,7 +9,7 @@ public enum TimelinePlayback: Equatable, Sendable {
 /// A composable motion sequence for targets identified by stable IDs.
 public struct Timeline<ID: Hashable> {
     indirect enum Content {
-        case track(Track<ID>)
+        case lane(Lane<ID>)
         case group(TimelinePlayback, [Timeline])
     }
 
@@ -27,10 +27,10 @@ public struct Timeline<ID: Hashable> {
         self.content = content
     }
 
-    public static func track(
+    public static func lane(
         _ id: ID, playCount: Int = 1, @MotionBuilder _ content: () -> [Motion]
     ) -> Self {
-        Self(content: .track(Track(target: id, playCount: playCount, content)))
+        Self(content: .lane(Lane(target: id, playCount: playCount, content)))
     }
 
     public static func serial(@TimelineBuilder<ID> _ content: () -> [Self]) -> Self {
@@ -47,7 +47,7 @@ public struct Timeline<ID: Hashable> {
 }
 
 /// Runs a sequence of motions on one target.
-public struct Track<ID: Hashable> {
+public struct Lane<ID: Hashable> {
     let target: ID
     let playCount: Int
     let motions: [Motion]
@@ -65,13 +65,13 @@ public struct Track<ID: Hashable> {
     }
 
     /// The duration in seconds, including all iterations.
-    public func duration() throws -> Double { try Timeline(content: .track(self)).duration() }
+    public func duration() throws -> Double { try Timeline(content: .lane(self)).duration() }
 }
 
 @resultBuilder
 public enum TimelineBuilder<ID: Hashable> {
     public static func buildExpression(_ timeline: Timeline<ID>) -> [Timeline<ID>] { [timeline] }
-    public static func buildExpression(_ track: Track<ID>) -> [Timeline<ID>] { [Timeline(content: .track(track))] }
+    public static func buildExpression(_ lane: Lane<ID>) -> [Timeline<ID>] { [Timeline(content: .lane(lane))] }
     public static func buildBlock(_ parts: [Timeline<ID>]...) -> [Timeline<ID>] { parts.flatMap { $0 } }
     public static func buildOptional(_ part: [Timeline<ID>]?) -> [Timeline<ID>] { part ?? [] }
     public static func buildEither(first: [Timeline<ID>]) -> [Timeline<ID>] { first }

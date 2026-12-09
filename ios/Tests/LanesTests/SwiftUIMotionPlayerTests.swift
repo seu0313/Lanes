@@ -13,7 +13,7 @@ final class SwiftUIMotionPlayerTests: XCTestCase {
         let untouched = SwiftUIMotionTargetState<Int>()
         let tint = MotionColor(red: 0.25, green: 0.5, blue: 0.75)
         let timeline = Timeline<Int> {
-            .track(1) {
+            .lane(1) {
                 Motion(duration: 1) {
                     MotionEffect.translateX(to: 24)
                     MotionEffect.rotateZ(to: .pi)
@@ -109,8 +109,8 @@ final class SwiftUIMotionPlayerTests: XCTestCase {
         first.appear(id: 1, player: player)
         pending.appear(id: 2, player: player)
         let sequence = Timeline<Int> {
-            Timeline.track(1) { Motion(duration: 1) { .translateX(to: 8) } }
-            Timeline.track(2) { Motion(duration: 1) { .translateX(from: 4, to: 12) } }
+            Timeline.lane(1) { Motion(duration: 1) { .translateX(to: 8) } }
+            Timeline.lane(2) { Motion(duration: 1) { .translateX(from: 4, to: 12) } }
         }
         var outcomes: [MotionOutcome] = []
         try player.play(sequence) { outcomes.append($0) }
@@ -195,8 +195,8 @@ final class SwiftUIMotionPlayerTests: XCTestCase {
 
         let parallel = Timeline<Int> {
             .parallel {
-                Timeline.track(1) { Motion(duration: 1) { .translateX(from: 10, to: 20) } }
-                Timeline.track(2) { Motion(duration: 1) { .translateX(from: 11, to: 21) } }
+                Timeline.lane(1) { Motion(duration: 1) { .translateX(from: 10, to: 20) } }
+                Timeline.lane(2) { Motion(duration: 1) { .translateX(from: 11, to: 21) } }
             }
         }
         var outcomes: [MotionOutcome] = []
@@ -221,7 +221,7 @@ final class SwiftUIMotionPlayerTests: XCTestCase {
         let target = SwiftUIMotionTargetState<Int>()
         target.appear(id: 1, player: player)
         try player.play(Timeline {
-            .track(1) {
+            .lane(1) {
                 Motion(duration: 1) {
                     MotionEffect.rotateY(to: .pi / 2)
                     MotionEffect.translateZ(to: 760)
@@ -302,7 +302,7 @@ final class SwiftUIMotionPlayerTests: XCTestCase {
     }
 
     private func move(_ id: Int, to end: Double) -> Timeline<Int> {
-        Timeline { .track(id) { Motion(duration: 1) { .translateX(to: end) } } }
+        Timeline { .lane(id) { Motion(duration: 1) { .translateX(to: end) } } }
     }
 }
 

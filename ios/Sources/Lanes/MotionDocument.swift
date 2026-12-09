@@ -48,7 +48,7 @@ public struct MotionDocument: Decodable {
         let value: Timeline<String>
 
         private enum Kind: String, Decodable {
-            case track, serial, parallel, stagger
+            case lane, serial, parallel, stagger
         }
 
         private enum Key: String, CodingKey {
@@ -60,7 +60,7 @@ public struct MotionDocument: Decodable {
             let kind = try container.decode(Kind.self, forKey: .type)
             let content: Timeline<String>.Content
             switch kind {
-            case .track:
+            case .lane:
                 let id = try container.decode(String.self, forKey: .target)
                 guard !id.isEmpty else {
                     throw DecodingError.dataCorruptedError(
@@ -68,7 +68,7 @@ public struct MotionDocument: Decodable {
                     )
                 }
                 let steps = try container.decode([Step].self, forKey: .steps)
-                content = .track(Track(target: id) {
+                content = .lane(Lane(target: id) {
                     for step in steps { step.value }
                 })
             case .serial:

@@ -21,18 +21,18 @@ enum DeliveryRouteTimeline {
 
         return Timeline {
             Timeline(playback: .parallel) {
-                Track(target: .parcel) {
+                Lane(target: .parcel) {
                     Motion(easing: .easeInOut, duration: 0.22)
                         .translateX(from: -width / 2, to: -width / 2)
                 }
-                Track(target: .progress) {
+                Lane(target: .progress) {
                     Motion(easing: .easeInOut, duration: 0.22)
                         .opacity(from: 0, to: 0)
                 }
-                Track(target: .confirmation) {
+                Lane(target: .confirmation) {
                     Motion(easing: .easeInOut, duration: 0.22).opacity(from: 0, to: 0)
                 }
-                Track(target: .arrival) {
+                Lane(target: .arrival) {
                     Motion(easing: .easeInOut, duration: 0.22).opacity(from: 0, to: 0)
                 }
             }
@@ -44,12 +44,12 @@ enum DeliveryRouteTimeline {
             Timeline(playback: .parallel) {
                 pulse(.destination)
                 Timeline(playback: .stagger(delay: 0.11)) {
-                    Track(target: .confirmation) {
+                    Lane(target: .confirmation) {
                         Motion(easing: .spring(dampingRatio: 0.75, stiffness: 225), duration: 0.44)
                             .translateY(from: 34, to: 0)
                             .opacity(to: 1)
                     }
-                    Track(target: .arrival) {
+                    Lane(target: .arrival) {
                         Motion(easing: .easeOut, duration: 0.36)
                             .translateY(from: 15, to: 0)
                             .opacity(to: 1)
@@ -64,11 +64,11 @@ enum DeliveryRouteTimeline {
     ) -> Timeline<DeliveryRouteTarget> {
         let startScale = max(0.001, start)
         return Timeline(playback: .parallel) {
-            Track(target: .parcel) {
+            Lane(target: .parcel) {
                 Motion(easing: .easeInOut, duration: duration)
                     .translateX(from: width * (start - 0.5), to: width * (end - 0.5))
             }
-            Track(target: .parcel) {
+            Lane(target: .parcel) {
                 Motion(easing: .easeOut, duration: duration / 2)
                     .translateY(from: 0, to: -15)
                     .rotateZ(from: 0, to: -0.12)
@@ -76,7 +76,7 @@ enum DeliveryRouteTimeline {
                     .translateY(to: 0)
                     .rotateZ(to: 0)
             }
-            Track(target: .progress) {
+            Lane(target: .progress) {
                 Motion(easing: .easeInOut, duration: duration)
                     .scaleX(from: startScale, to: end)
                     .translateX(from: -width * (1 - startScale) / 2, to: -width * (1 - end) / 2)
@@ -85,8 +85,8 @@ enum DeliveryRouteTimeline {
         }
     }
 
-    private static func pulse(_ target: DeliveryRouteTarget) -> Track<DeliveryRouteTarget> {
-        Track(target: target) {
+    private static func pulse(_ target: DeliveryRouteTarget) -> Lane<DeliveryRouteTarget> {
+        Lane(target: target) {
             Motion(easing: .easeOut, duration: 0.11).scale(from: 1, to: 1.72)
             Motion(easing: .spring(dampingRatio: 0.77, stiffness: 340), duration: 0.15).scale(to: 1)
         }
@@ -94,11 +94,11 @@ enum DeliveryRouteTimeline {
 
     private static var reduced: Timeline<DeliveryRouteTarget> {
         Timeline(playback: .parallel) {
-            Track(target: .progress) {
+            Lane(target: .progress) {
                 Motion(easing: .easeOut, duration: 0.18).opacity(from: 0, to: 1)
             }
             for target in [DeliveryRouteTarget.confirmation, .arrival] {
-                Track(target: target) {
+                Lane(target: target) {
                     Motion(easing: .easeOut, duration: 0.08).opacity(from: 0, to: 0)
                     Motion(easing: .easeOut, duration: 0.22).opacity(to: 1)
                 }

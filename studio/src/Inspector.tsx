@@ -54,11 +54,11 @@ interface LayerInspectorProps {
   changeLayer: (changes: Partial<Layer>) => void;
   changeScene: (changes: Partial<Scene>) => void;
   remove: () => void;
-  addTrack: () => void;
+  addLane: () => void;
   isEnd: boolean;
 }
 
-export function LayerInspector({ layer, scene, changeLayer, changeScene, remove, addTrack, isEnd }: LayerInspectorProps) {
+export function LayerInspector({ layer, scene, changeLayer, changeScene, remove, addLane, isEnd }: LayerInspectorProps) {
   const t = useTranslate();
   if (!layer) return <PanelSection title={t('Canvas')}>
     <div className="field-pair">
@@ -98,7 +98,7 @@ export function LayerInspector({ layer, scene, changeLayer, changeScene, remove,
       </>}
     </PanelSection>
     <div className="inspector-actions">
-      {!isEnd && <button className="button" onClick={addTrack}><Plus size={15}/> {t('Add track')}</button>}
+      {!isEnd && <button className="button" onClick={addLane}><Plus size={15}/> {t('Add lane')}</button>}
       <button className="icon-button danger" title={t('Delete layer')} aria-label={t('Delete layer')} onClick={remove}><Trash2 size={17}/></button>
     </div>
   </>;
@@ -155,30 +155,30 @@ export function MotionInspector({ node, stepIndex, layers, updateNode, selectSte
   const t = useTranslate();
   if (!node) return <div className="inspector-empty"><Clock3 size={24}/><p>{t('Select a step in the timeline or a node in Structure.')}</p></div>;
 
-  const step = node.type === 'track' ? node.steps[stepIndex] : undefined;
+  const step = node.type === 'lane' ? node.steps[stepIndex] : undefined;
   const nextEffect = step && effectProperties.find(property => canAddEffect(step.effects, property));
   function updateStep(edit: (step: MotionStep) => MotionStep) {
-    updateNode(current => current.type === 'track'
+    updateNode(current => current.type === 'lane'
       ? { ...current, steps: current.steps.map((item, index) => index === stepIndex ? edit(item) : item) } : current);
   }
   function newStep() {
-    if (node?.type !== 'track') return;
-    updateNode(current => current.type === 'track'
+    if (node?.type !== 'lane') return;
+    updateNode(current => current.type === 'lane'
       ? { ...current, steps: [...current.steps, { duration: 0.3, effects: [] }] } : current);
     selectStep(node.steps.length);
   }
   function duplicateStep() {
     if (!step) return;
-    updateNode(current => current.type === 'track' ? {
+    updateNode(current => current.type === 'lane' ? {
       ...current, steps: [...current.steps.slice(0, stepIndex + 1), step, ...current.steps.slice(stepIndex + 1)],
     } : current);
     selectStep(stepIndex + 1);
   }
   function moveStep(offset: number) {
-    if (node?.type !== 'track' || stepIndex + offset < 0 || stepIndex + offset >= node.steps.length) return;
+    if (node?.type !== 'lane' || stepIndex + offset < 0 || stepIndex + offset >= node.steps.length) return;
     const next = stepIndex + offset;
     updateNode(current => {
-      if (current.type !== 'track') return current;
+      if (current.type !== 'lane') return current;
       const steps = [...current.steps];
       [steps[stepIndex], steps[next]] = [steps[next], steps[stepIndex]];
       return { ...current, steps };
@@ -187,16 +187,16 @@ export function MotionInspector({ node, stepIndex, layers, updateNode, selectSte
   }
 
   return <>
-    <PanelSection title={t(node.type === 'track' ? 'Track' : 'Group')}>
-      {node.type === 'track' ? <label className="field"><span>{t('Target')}</span>
-        <select value={node.target} onChange={event => updateNode(current => current.type === 'track' ? { ...current, target: event.target.value } : current)}>
+    <PanelSection title={t(node.type === 'lane' ? 'Lane' : 'Group')}>
+      {node.type === 'lane' ? <label className="field"><span>{t('Target')}</span>
+        <select value={node.target} onChange={event => updateNode(current => current.type === 'lane' ? { ...current, target: event.target.value } : current)}>
           {!layers.some(layer => layer.id === node.target) && <option value={node.target}>{t('{target} (unbound)', { target: node.target })}</option>}
           {layers.map(layer => <option key={layer.id} value={layer.id}>{layer.name}</option>)}
         </select>
       </label> : <>
         <label className="field"><span>{t('Playback')}</span><select value={node.type} onChange={event => {
           const type = event.target.value as 'serial' | 'parallel' | 'stagger';
-          updateNode(current => current.type === 'track' ? current
+          updateNode(current => current.type === 'lane' ? current
             : type === 'stagger' ? { type, children: current.children, delay: 0.1 } : { type, children: current.children });
         }}><option value="serial">{t('Serial')}</option><option value="parallel">{t('Parallel')}</option><option value="stagger">{t('Stagger')}</option></select></label>
         {node.type === 'stagger' && <NumberField label={t('Delay (s)')} value={node.delay} min={0}
@@ -209,7 +209,7 @@ export function MotionInspector({ node, stepIndex, layers, updateNode, selectSte
         <button className="icon-button danger" title={t('Delete node')} aria-label={t('Delete node')} onClick={removeNode}><Trash2 size={17}/></button>
       </div>
     </PanelSection>
-    {node.type === 'track' && <PanelSection title={t('Steps')}>
+    {node.type === 'lane' && <PanelSection title={t('Steps')}>
       <div className="step-picker">
         <select aria-label={t('Selected step')} value={step ? stepIndex : ''} onChange={event => selectStep(Number(event.target.value))}>
           {!step && <option value="">{t('Select a step')}</option>}
@@ -243,7 +243,7 @@ export function MotionInspector({ node, stepIndex, layers, updateNode, selectSte
           <button className="icon-button" title={t('Move step later')} aria-label={t('Move step later')} onClick={() => moveStep(1)}><ChevronDown size={17}/></button>
           <button className="icon-button" title={t('Duplicate step')} aria-label={t('Duplicate step')} onClick={duplicateStep}><Copy size={16}/></button>
           <button className="icon-button danger" aria-label={t('Delete step')} title={t('Delete step')} onClick={() => {
-            updateNode(current => current.type === 'track' ? { ...current, steps: current.steps.filter((_, index) => index !== stepIndex) } : current);
+            updateNode(current => current.type === 'lane' ? { ...current, steps: current.steps.filter((_, index) => index !== stepIndex) } : current);
             selectStep(Math.max(0, stepIndex - 1));
           }}><Trash2 size={17}/></button>
         </div>

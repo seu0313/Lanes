@@ -7,7 +7,7 @@ Author a timeline once and bind the same target IDs to native views or DOM eleme
   "version": 1,
   "nodes": [
     {
-      "type": "track",
+      "type": "lane",
       "target": "title",
       "steps": [
         {
@@ -29,7 +29,7 @@ Author a timeline once and bind the same target IDs to native views or DOM eleme
 | Object | Fields and behavior |
 | --- | --- |
 | Document | `version` is `1`. `nodes` run in sequence. Optional `reducedMotionNodes` is another sequence selected when the host requests reduced motion. |
-| Track | `type: "track"`, a nonempty string `target`, and `steps` in sequence. An ID may appear in several tracks. |
+| Lane | `type: "lane"`, a nonempty string `target`, and `steps` in sequence. An ID may appear in several lanes. |
 | Group | `type: "serial"` starts each child after the previous child ends. `type: "parallel"` starts them together. Both have `children`. |
 | Stagger | `type: "stagger"`, `children`, and a finite nonnegative `delay` in seconds. Child index × delay determines its start. The group ends when all children have finished. |
 | Step | A positive finite `duration` in seconds, an optional `easing` object, and `effects` applied together. Use an empty array for a timed hold. |

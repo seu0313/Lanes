@@ -26,7 +26,7 @@ The web editor and Figma importer support English, 한국어, and 日本語. The
 
 Right-click a layer, an empty canvas area, a clip, or a timeline group for actions specific to that target. Add layers at the pointer, apply a motion preset, or add effects to a clip. A focused layer or timeline control also opens its menu with **Shift+F10**. Use the layer's ellipsis button on touch screens.
 
-Bind each exported track target ID to its view using the [iOS](../README.md#one-timeline-across-platforms), [Android](../android/README.md), and [React](../react/README.md#play-a-timeline-in-react) Motion APIs. Use matching target geometry and initial properties for consistent results when a step inherits its start value. Timeline values use seconds, radians, and logical display units.
+Bind each exported lane target ID to its view using the [iOS](../ios/README.md#play-a-json-timeline), [Android](../android/README.md), and [React](../react/README.md#play-a-timeline-in-react) Motion APIs. Use matching target geometry and initial properties for consistent results when a step inherits its start value. Timeline values use seconds, radians, and logical display units.
 
 ## Bring in Figma designs
 

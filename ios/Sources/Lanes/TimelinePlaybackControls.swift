@@ -20,7 +20,7 @@ public extension Timeline {
     @MainActor var isPlaying: Bool { playbackState.player.isRunning }
     @MainActor var currentTime: Double { playbackState.player.currentTime }
 
-    /// Connects a UIKit view to a track's ID.
+    /// Connects a UIKit view to a lane's ID.
     @MainActor @discardableResult
     func bind(_ view: UIView, to id: ID) throws -> Self {
         try playbackState.player.bind(view, to: id)
@@ -51,25 +51,25 @@ public extension Timeline {
     @MainActor
     fileprivate func bindNativeTargets(to player: MotionPlayer<ID>) throws {
         switch content {
-        case .track(let track):
-            if let view = track.nativeTarget?.view { try player.bindIfNeeded(view, to: track.target) }
+        case .lane(let lane):
+            if let view = lane.nativeTarget?.view { try player.bindIfNeeded(view, to: lane.target) }
         case .group(_, let children):
             for child in children { try child.bindNativeTargets(to: player) }
         }
     }
 }
 
-public extension Track {
+public extension Lane {
     var backward: Self {
-        var track = self
-        track.direction = .backward
-        return track
+        var lane = self
+        lane.direction = .backward
+        return lane
     }
 
     var forward: Self {
-        var track = self
-        track.direction = .forward
-        return track
+        var lane = self
+        lane.direction = .forward
+        return lane
     }
 
     @MainActor var isPlaying: Bool { playbackState.player.isRunning }
@@ -86,20 +86,20 @@ public extension Track {
 
     @MainActor
     func play(completion: (@MainActor (MotionOutcome) -> Void)? = nil) throws {
-        try playbackState.play(Timeline(content: .track(self)), direction: direction, completion: completion)
+        try playbackState.play(Timeline(content: .lane(self)), direction: direction, completion: completion)
     }
 
     @MainActor
     func pause() { playbackState.pause() }
 
     @MainActor
-    func seek(_ seconds: Double) throws { try playbackState.seek(seconds, in: Timeline(content: .track(self))) }
+    func seek(_ seconds: Double) throws { try playbackState.seek(seconds, in: Timeline(content: .lane(self))) }
 
     @MainActor
     func cancel() { playbackState.player.cancel() }
 }
 
-public extension Track where ID == ObjectIdentifier {
+public extension Lane where ID == ObjectIdentifier {
     /// Targets a UIKit view directly. The view is held weakly and can be used in a parent timeline.
     @MainActor
     init(view: UIView, playCount: Int = 1, @MotionBuilder _ content: () -> [Motion]) {
@@ -115,10 +115,10 @@ public extension View {
         motionTarget(id, player: timeline.playbackState.player)
     }
 
-    /// Registers a SwiftUI view as a standalone track's target.
+    /// Registers a SwiftUI view as a standalone lane's target.
     @MainActor
-    func motionTarget<ID: Hashable>(_ track: Track<ID>) -> some View {
-        motionTarget(track.target, player: track.playbackState.player)
+    func motionTarget<ID: Hashable>(_ lane: Lane<ID>) -> some View {
+        motionTarget(lane.target, player: lane.playbackState.player)
     }
 }
 
@@ -160,7 +160,7 @@ final class TimelinePlaybackState<ID: Hashable> {
             return
         }
         if let completion { onComplete = completion }
-        // Keep a one-shot value such as Track(view: ...).play() alive until it stops.
+        // Keep a one-shot value such as Lane(view: ...).play() alive until it stops.
         retainedWhilePlaying = self
         do {
             try player.resume(direction)

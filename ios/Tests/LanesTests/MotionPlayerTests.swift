@@ -6,27 +6,27 @@ import XCTest
 
 final class MotionPlayerTests: XCTestCase {
     @MainActor
-    func testStandaloneTrackAndParentTimelineReuseTheViewWithoutAPlayerArgument() async throws {
+    func testStandaloneLaneAndParentTimelineReuseTheViewWithoutAPlayerArgument() async throws {
         let view = UIView()
-        var track = Track(view: view) {
+        var lane = Lane(view: view) {
             Motion(easing: .linear, duration: 1).opacity(from: 0, to: 1)
         }
-        let _: Track<ObjectIdentifier> = track
+        let _: Lane<ObjectIdentifier> = lane
         let clock = MixedTestClock()
-        track.playbackState = TimelinePlaybackState(clock: clock)
-        try track.seek(0.25)
+        lane.playbackState = TimelinePlaybackState(clock: clock)
+        try lane.seek(0.25)
         XCTAssertEqual(view.layer.opacity, 0.25)
-        try track.play()
+        try lane.play()
         clock.fire(at: 0.25)
-        track.pause()
-        XCTAssertEqual(track.currentTime, 0.5)
-        XCTAssertFalse(track.isPlaying)
-        try track.backward.play()
+        lane.pause()
+        XCTAssertEqual(lane.currentTime, 0.5)
+        XCTAssertFalse(lane.isPlaying)
+        try lane.backward.play()
         clock.fire(at: 0.5)
         XCTAssertEqual(view.layer.opacity, 0.25)
-        track.cancel()
+        lane.cancel()
 
-        let scene = Timeline { track }
+        let scene = Timeline { lane }
         try scene.seek(0.75)
         XCTAssertEqual(view.layer.opacity, 0.75)
         XCTAssertFalse(scene.isPlaying)
@@ -35,8 +35,8 @@ final class MotionPlayerTests: XCTestCase {
     @MainActor
     func testTimelineCanSeekBothKindsAndLosesAPausedBinding() async throws {
         var scene = Timeline {
-            Track(target: "card") { Motion(easing: .linear, duration: 1).opacity(from: 0, to: 1) }
-            Track(target: "title") { Motion(easing: .linear, duration: 1).translateY(to: 24) }
+            Lane(target: "card") { Motion(easing: .linear, duration: 1).opacity(from: 0, to: 1) }
+            Lane(target: "title") { Motion(easing: .linear, duration: 1).translateY(to: 24) }
         }
         let clock = MixedTestClock()
         scene.playbackState = TimelinePlaybackState(clock: clock)
@@ -60,16 +60,16 @@ final class MotionPlayerTests: XCTestCase {
     }
 
     @MainActor
-    func testTemporaryDirectTrackIsRetainedOnlyUntilPlaybackFinishes() async throws {
+    func testTemporaryDirectLaneIsRetainedOnlyUntilPlaybackFinishes() async throws {
         let view = UIView()
         let clock = MixedTestClock()
         weak var playback: TimelinePlaybackState<ObjectIdentifier>?
 
         do {
-            var track = Track(view: view) { Motion(duration: 1).opacity(to: 0.5) }
-            track.playbackState = TimelinePlaybackState(clock: clock)
-            playback = track.playbackState
-            try track.play()
+            var lane = Lane(view: view) { Motion(duration: 1).opacity(to: 0.5) }
+            lane.playbackState = TimelinePlaybackState(clock: clock)
+            playback = lane.playbackState
+            try lane.play()
         }
 
         XCTAssertNotNil(playback)
@@ -88,8 +88,8 @@ final class MotionPlayerTests: XCTestCase {
         title.appear(id: "title", player: player)
 
         let timeline = Timeline<String> {
-            Timeline.track("card") { Motion(duration: 1) { .opacity(from: 0.25, to: 1) } }
-            Timeline.track("title") { Motion(duration: 1) { .translateY(from: 0, to: 32) } }
+            Timeline.lane("card") { Motion(duration: 1) { .opacity(from: 0.25, to: 1) } }
+            Timeline.lane("title") { Motion(duration: 1) { .translateY(from: 0, to: 32) } }
         }
         var outcomes: [MotionOutcome] = []
         try timeline.play(on: player, repeating: .count(2)) { outcomes.append($0) }
@@ -126,8 +126,8 @@ final class MotionPlayerTests: XCTestCase {
 
         let timeline = Timeline<String> {
             .parallel {
-                Timeline.track("card") { Motion(duration: 1) { .opacity(from: 0, to: 1) } }
-                Timeline.track("title") { Motion(duration: 1) { .translateY(from: 0, to: 32) } }
+                Timeline.lane("card") { Motion(duration: 1) { .opacity(from: 0, to: 1) } }
+                Timeline.lane("title") { Motion(duration: 1) { .translateY(from: 0, to: 32) } }
             }
         }
         XCTAssertThrowsError(try player.play(timeline)) {
@@ -175,10 +175,10 @@ final class MotionPlayerTests: XCTestCase {
         let source = """
         {
           "version": 1,
-          "nodes": [{"type":"track","target":"title","steps":[
+          "nodes": [{"type":"lane","target":"title","steps":[
             {"duration":1,"effects":[{"property":"translateY","to":32}]}
           ]}],
-          "reducedMotionNodes": [{"type":"track","target":"title","steps":[
+          "reducedMotionNodes": [{"type":"lane","target":"title","steps":[
             {"duration":1,"effects":[{"property":"opacity","from":0,"to":1}]}
           ]}]
         }

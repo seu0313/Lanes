@@ -40,7 +40,7 @@ final class MotionSamplingTests: XCTestCase {
         let transparentRed = MotionColor(red: 1, green: 0, blue: 0, alpha: 0)
         let blue = MotionColor(red: 0, green: 0, blue: 1)
         let timeline = Timeline<Int> {
-            Timeline.track(1) { Motion(duration: 1) { .backgroundColor(to: blue) } }
+            Timeline.lane(1) { Motion(duration: 1) { .backgroundColor(to: blue) } }
         }
         let sampler = try MotionSchedule(timeline).resolve { _, _ in MotionPose(backgroundColor: transparentRed) }
         XCTAssertEqual(sampler.frame(at: 0)[1]?.pose.backgroundColor, transparentRed)
@@ -59,7 +59,7 @@ final class MotionSamplingTests: XCTestCase {
         let end = MotionColor(red: 0.75, green: 0, blue: 0, alpha: 0.75)
         for control in [-2.0, 3] {
             let timeline = Timeline<Int> {
-                Timeline.track(1) {
+                Timeline.lane(1) {
                     Motion(duration: 1, easing: .cubicBezier(x1: 0, y1: control, x2: 1, y2: control)) {
                         MotionEffect.translateX(from: 0, to: 10)
                         MotionEffect.opacity(from: 0.25, to: 0.75)
@@ -84,7 +84,7 @@ final class MotionSamplingTests: XCTestCase {
 
     func testFiniteScalarInterpolationAcrossEntireDoubleRange() throws {
         let timeline = Timeline<Int> {
-            Timeline.track(1) {
+            Timeline.lane(1) {
                 Motion(duration: 1) { .translateX(from: -.greatestFiniteMagnitude, to: .greatestFiniteMagnitude) }
                 Motion(duration: 1, easing: .cubicBezier(x1: 0, y1: 3, x2: 1, y2: 3)) {
                     MotionEffect.translateX(to: -.greatestFiniteMagnitude)

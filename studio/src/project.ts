@@ -157,12 +157,12 @@ export function pairEffects({ start, end }: Pair): MotionEffect[] {
 }
 
 export function generateTransition(pairs: Pair[], excluded: ReadonlySet<string>): MotionDocument['nodes'] {
-  const tracks = pairs.filter(pair => !excluded.has(pair.start.id)).flatMap(pair => {
+  const lanes = pairs.filter(pair => !excluded.has(pair.start.id)).flatMap(pair => {
     const effects = pairEffects(pair);
-    return effects.length ? [{ type: 'track' as const, target: pair.start.id,
+    return effects.length ? [{ type: 'lane' as const, target: pair.start.id,
       steps: [{ duration: 0.3, easing: { type: 'easeInOut' as const }, effects }] }] : [];
   });
-  return tracks.length ? [{ type: 'parallel', children: tracks }] : [];
+  return lanes.length ? [{ type: 'parallel', children: lanes }] : [];
 }
 
 export function duplicateLayer(project: Project, state: 'start' | 'end', id: string, t: Translate = translator('en')) {

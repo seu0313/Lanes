@@ -21,12 +21,12 @@ enum FocusSessionTimeline {
 
         return Timeline {
             Timeline(playback: .parallel) {
-                Track(target: .dial) {
+                Lane(target: .dial) {
                     Motion(easing: .easeInOut, duration: 0.20)
                         .scale(from: 0.76, to: 0.76)
                         .translateY(from: layout.lift, to: layout.lift)
                 }
-                Track(target: .arc) {
+                Lane(target: .arc) {
                     Motion(easing: .easeInOut, duration: 0.20)
                         .scale(from: 0.76, to: 0.76)
                         .translateY(from: layout.lift, to: layout.lift)
@@ -34,7 +34,7 @@ enum FocusSessionTimeline {
                         .opacity(from: 0.55, to: 0.55)
                 }
                 for target in details + [.pulse] {
-                    Track(target: target) {
+                    Lane(target: target) {
                         Motion(easing: .easeInOut, duration: 0.20)
                             .opacity(from: 0, to: 0)
                     }
@@ -42,12 +42,12 @@ enum FocusSessionTimeline {
             }
 
             Timeline(playback: .parallel) {
-                Track(target: .dial) {
+                Lane(target: .dial) {
                     Motion(easing: .spring(dampingRatio: 0.68, stiffness: 195), duration: 0.52)
                         .translateY(to: 0)
                         .scale(to: 1)
                 }
-                Track(target: .arc) {
+                Lane(target: .arc) {
                     Motion(easing: .spring(dampingRatio: 0.68, stiffness: 195), duration: 0.52)
                         .translateY(to: 0)
                         .scale(to: 1)
@@ -55,9 +55,9 @@ enum FocusSessionTimeline {
                         .opacity(to: 1)
                 }
                 Timeline(playback: .serial) {
-                    Track(target: .pulse) { Motion(easing: .easeOut, duration: 0.36) }
+                    Lane(target: .pulse) { Motion(easing: .easeOut, duration: 0.36) }
                     Timeline(playback: .parallel) {
-                        Track(target: .pulse) {
+                        Lane(target: .pulse) {
                             Motion(easing: .easeOut, duration: 0.14)
                                 .scale(from: 0.95, to: 1.04)
                                 .opacity(to: 0.56)
@@ -67,7 +67,7 @@ enum FocusSessionTimeline {
                         }
                         Timeline(playback: .stagger(delay: 0.105)) {
                             for target in details {
-                                Track(target: target) {
+                                Lane(target: target) {
                                     Motion(easing: .spring(dampingRatio: 0.77, stiffness: 250), duration: 0.39)
                                         .translateY(from: 16, to: 0)
                                         .opacity(to: 1)
@@ -83,7 +83,7 @@ enum FocusSessionTimeline {
     private static var reduced: Timeline<FocusSessionTarget> {
         Timeline(playback: .parallel) {
             for target in details {
-                Track(target: target) {
+                Lane(target: target) {
                     Motion(easing: .easeOut, duration: 0.24).opacity(from: 0, to: 1)
                 }
             }

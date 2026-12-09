@@ -82,7 +82,7 @@ export function TransitionDialog({ scene, replaces, close, apply }: {
       : t('No supported changes selected')}</span>
       <button className="button" onClick={close}>{t('Cancel')}</button>
       <button className="button primary" disabled={unresolved || !changed} onClick={() => apply(generateTransition(result.pairs, excluded))}>
-        {t(replaces ? 'Replace branch' : 'Generate tracks')}
+        {t(replaces ? 'Replace branch' : 'Generate lanes')}
       </button>
     </footer>
   </dialog>;

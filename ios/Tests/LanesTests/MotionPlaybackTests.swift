@@ -76,8 +76,8 @@ final class MotionPlaybackTests: XCTestCase {
         let session = MotionPlaybackSession<Int>(clock: clock)
         let timeline = Timeline<Int> {
             Timeline.parallel {
-                Timeline.track(1) { Motion(duration: 1) { .translateY(to: 10) } }
-                Timeline.track(2) { Motion(duration: 1) { .translateY(to: 20) } }
+                Timeline.lane(1) { Motion(duration: 1) { .translateY(to: 10) } }
+                Timeline.lane(2) { Motion(duration: 1) { .translateY(to: 20) } }
             }
         }
         var available: Set = [1, 2]
@@ -152,7 +152,7 @@ final class MotionPlaybackTests: XCTestCase {
 
         let emptyTimelines: [Timeline<Int>] = [
             Timeline {},
-            Timeline { .track(3) { Motion(duration: 5) {} } },
+            Timeline { .lane(3) { Motion(duration: 5) {} } },
         ]
         for timeline in emptyTimelines {
             var outcomes: [MotionOutcome] = []
@@ -350,16 +350,16 @@ final class MotionPlaybackTests: XCTestCase {
     }
 
     @MainActor
-    func testBackwardSamplesNestedTimelineAndEveryTrackIteration() async throws {
+    func testBackwardSamplesNestedTimelineAndEveryLaneIteration() async throws {
         let clock = TestClock()
         let session = MotionPlaybackSession<Int>(clock: clock)
         let timeline = Timeline(playback: .serial) {
-            Track(target: 1, playCount: 2) {
+            Lane(target: 1, playCount: 2) {
                 Motion(easing: .easeIn, duration: 1).translateY(from: 0, to: 10)
             }
             Timeline(playback: .stagger(delay: 0.25)) {
-                Track(target: 1) { Motion(easing: .linear, duration: 1).opacity(to: 0.5) }
-                Track(target: 2) { Motion(easing: .linear, duration: 0.5).translateX(to: 20) }
+                Lane(target: 1) { Motion(easing: .linear, duration: 1).opacity(to: 0.5) }
+                Lane(target: 2) { Motion(easing: .linear, duration: 0.5).translateX(to: 20) }
             }
         }
         let schedule = try MotionSchedule(timeline)
@@ -382,7 +382,7 @@ final class MotionPlaybackTests: XCTestCase {
 
     private func move(to end: Double, duration: Double = 1) -> Timeline<Int> {
         Timeline<Int> {
-            Timeline.track(1) { Motion(duration: duration) { .translateY(to: end) } }
+            Timeline.lane(1) { Motion(duration: duration) { .translateY(to: end) } }
         }
     }
 }

@@ -28,7 +28,7 @@ import { useMotion } from '@lanes/react';
 const timeline = {
   version: 1,
   nodes: [{
-    type: 'track',
+    type: 'lane',
     target: 'title',
     steps: [{ duration: 0.35, effects: [{ property: 'translateY', from: 20, to: 0 }] }],
   }],

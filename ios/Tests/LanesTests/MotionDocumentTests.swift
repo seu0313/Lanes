@@ -55,17 +55,17 @@ final class MotionDocumentTests: XCTestCase {
     func testUnsupportedVersionAndMalformedValuesFailAtLoad() {
         for source in [
             #"{"version":2,"nodes":[]}"#,
-            #"{"version":1,"nodes":[{"type":"track","target":"","steps":[]}]}"#,
-            #"{"version":1,"nodes":[{"type":"track","target":"box","steps":[{"duration":1,"effects":[{"property":"opacity","to":2}]}]}]}"#,
+            #"{"version":1,"nodes":[{"type":"lane","target":"","steps":[]}]}"#,
+            #"{"version":1,"nodes":[{"type":"lane","target":"box","steps":[{"duration":1,"effects":[{"property":"opacity","to":2}]}]}]}"#,
             #"{"version":1,"nodes":[],"reducedMotionNodes":[{"type":"stagger","delay":-1,"children":[]}]}"#,
-            #"{"version":1,"nodes":[{"type":"track","target":"box","steps":[{"duration":1,"effects":[{"property":"backgroundColor","to":0.5}]}]}]}"#,
+            #"{"version":1,"nodes":[{"type":"lane","target":"box","steps":[{"duration":1,"effects":[{"property":"backgroundColor","to":0.5}]}]}]}"#,
         ] {
             XCTAssertThrowsError(try MotionDocument(data: Data(source.utf8)), source)
         }
     }
 
     func testMissingReducedMotionFallsBackToTheStandardTimeline() throws {
-        let source = #"{"version":1,"nodes":[{"type":"track","target":"box","steps":[{"duration":1,"effects":[{"property":"translateY","to":10}]}]}]}"#
+        let source = #"{"version":1,"nodes":[{"type":"lane","target":"box","steps":[{"duration":1,"effects":[{"property":"translateY","to":10}]}]}]}"#
         let document = try MotionDocument(data: Data(source.utf8))
         XCTAssertEqual(try document.timeline(reduceMotion: true).duration(), 1)
     }

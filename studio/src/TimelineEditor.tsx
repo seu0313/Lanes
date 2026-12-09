@@ -20,7 +20,7 @@ interface Props {
   changeBranch: (branch: Branch) => void;
   selection: SelectedStep | undefined;
   select: (path: NodePath, index?: number) => void;
-  add: (type: Group['type'] | 'track', root?: boolean) => void;
+  add: (type: Group['type'] | 'lane', root?: boolean) => void;
   hasLayer: boolean;
   valid: boolean;
   structure: boolean;
@@ -32,7 +32,7 @@ interface Props {
   resize: (path: NodePath, index: number, duration: number) => void;
   stepMenu: (event: MenuEvent, block: Block) => void;
   nodeMenu: (event: MenuEvent, path: NodePath, node: MotionNode) => void;
-  trackMenu: (event: MenuEvent, time?: number) => void;
+  laneMenu: (event: MenuEvent, time?: number) => void;
 }
 
 function timecode(seconds: number) {
@@ -56,8 +56,8 @@ function SeekTime({ time, duration, seek }: { time: number; duration: number; se
   </label>;
 }
 
-function RowBlock({ block, span, selection, select, lane, snap, resize, stepMenu }: {
-  block: Block; span: number; selection: Props['selection']; select: Props['select']; lane: number;
+function RowBlock({ block, span, selection, select, stack, snap, resize, stepMenu }: {
+  block: Block; span: number; selection: Props['selection']; select: Props['select']; stack: number;
   snap: boolean; resize: Props['resize']; stepMenu: Props['stepMenu'];
 }) {
   const t = useTranslate();
@@ -83,7 +83,7 @@ function RowBlock({ block, span, selection, select, lane, snap, resize, stepMenu
   }
 
   return <div className={`timeline-clip ${pending !== undefined ? 'resizing' : ''}`}
-    style={{ left: `${block.start / span * 100}%`, width: `${shownDuration / span * 100}%`, top: 6 + lane * 25 }}
+    style={{ left: `${block.start / span * 100}%`, width: `${shownDuration / span * 100}%`, top: 6 + stack * 25 }}
     onContextMenu={event => stepMenu(event, block)}>
     <button aria-label={t('{target}, {effects}, step {index}', { target: block.target, effects: title, index: block.index + 1 })}
       title={`${title} · ${timecode(block.start)}s–${timecode(block.end)}s`}
@@ -127,19 +127,19 @@ function Structure({ nodes, layers, select, selection, nodeMenu, parent = [] }: 
   const labelForGroup = { serial: 'Serial', parallel: 'Parallel', stagger: 'Stagger' } as const;
   return <ul className="structure-list">{nodes.map((node, index) => {
     const path = [...parent, index];
-    const label = node.type === 'track' ? layers.find(layer => layer.id === node.target)?.name ?? node.target
+    const label = node.type === 'lane' ? layers.find(layer => layer.id === node.target)?.name ?? node.target
       : t(labelForGroup[node.type]);
-    const count = node.type === 'track' ? node.steps.length : node.children.length;
-    const countLabel = node.type === 'track' ? count === 1 ? '{count} step' : '{count} steps'
+    const count = node.type === 'lane' ? node.steps.length : node.children.length;
+    const countLabel = node.type === 'lane' ? count === 1 ? '{count} step' : '{count} steps'
       : count === 1 ? '{count} node' : '{count} nodes';
     return <li key={index}>
       <button className={samePath(selection?.path, path) ? 'selected' : ''} onClick={() => select(path)}
         aria-haspopup="menu" onContextMenu={event => nodeMenu(event, path, node)}
         onKeyDown={event => { if (menuKey(event)) nodeMenu(event, path, node); }}>
-        {node.type === 'track' ? <Layers3 size={15}/> : <Workflow size={15}/>} {label}
+        {node.type === 'lane' ? <Layers3 size={15}/> : <Workflow size={15}/>} {label}
         <small>{t(countLabel, { count })}</small>
       </button>
-      {node.type !== 'track' && <Structure nodes={node.children} layers={layers} select={select}
+      {node.type !== 'lane' && <Structure nodes={node.children} layers={layers} select={select}
         selection={selection} nodeMenu={nodeMenu} parent={path}/>}
     </li>;
   })}</ul>;
@@ -148,7 +148,7 @@ function Structure({ nodes, layers, select, selection, nodeMenu, parent = [] }: 
 export function TimelineEditor(props: Props) {
   const t = useTranslate();
   const { nodes, layers, duration, head, branch, changeBranch, selection, select, add, hasLayer, valid, play, seek,
-    structure, setStructure, presetTarget, applyPreset, resize, stepMenu, nodeMenu, trackMenu } = props;
+    structure, setStructure, presetTarget, applyPreset, resize, stepMenu, nodeMenu, laneMenu } = props;
   const [menu, setMenu] = useState(false);
   const [presets, setPresets] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -177,7 +177,7 @@ export function TimelineEditor(props: Props) {
     const bounds = ruler.current?.getBoundingClientRect();
     const time = bounds && 'clientX' in event && event.clientX >= bounds.left
       ? Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)) * span : undefined;
-    trackMenu(event, time);
+    laneMenu(event, time);
   }
 
   return <section className="timeline panel" aria-label={t('Timeline editor')}>
@@ -201,14 +201,14 @@ export function TimelineEditor(props: Props) {
           <option value="nodes">{t('Standard motion')}</option><option value="reducedMotionNodes">{t('Reduced motion')}</option>
         </select>
         <div className="menu-anchor">
-          <button className="button small" aria-label={t('Add timeline node')} title={t('Add track or group')} aria-expanded={menu}
+          <button className="button small" aria-label={t('Add timeline node')} title={t('Add lane or group')} aria-expanded={menu}
             onClick={() => { setPresets(false); setMenu(!menu); }}><Plus size={16}/><ChevronDown size={12}/></button>
           {menu && <div className="popup timeline-menu">
-            {(['track', 'serial', 'parallel', 'stagger'] as const).map(type => <button key={type}
-              disabled={type === 'track' && !hasLayer} onClick={() => {
+            {(['lane', 'serial', 'parallel', 'stagger'] as const).map(type => <button key={type}
+              disabled={type === 'lane' && !hasLayer} onClick={() => {
                 add(type);
                 setMenu(false);
-              }}>{t(type === 'track' ? 'Add track' : `Add ${type} group`)}</button>)}
+              }}>{t(type === 'lane' ? 'Add lane' : `Add ${type} group`)}</button>)}
             <button onClick={() => { add('serial', true); setMenu(false); }}>{t('Add root group')}</button>
           </div>}
         </div>
@@ -243,12 +243,12 @@ export function TimelineEditor(props: Props) {
     {structure ? <div className="structure-scroll" tabIndex={0} aria-label={t('Timeline structure')}
       onContextMenu={timelineMenu} onKeyDown={event => { if (event.target === event.currentTarget && menuKey(event)) timelineMenu(event); }}>
       {nodes.length ? <Structure nodes={nodes} layers={layers} select={select} selection={selection} nodeMenu={nodeMenu}/>
-        : <p className="timeline-empty">{t('Add a track or group to start this timeline.')}</p>}
-    </div> : <div className="timeline-scroll" ref={scroll} tabIndex={0} aria-label={t('Timeline tracks')}
+        : <p className="timeline-empty">{t('Add a lane or group to start this timeline.')}</p>}
+    </div> : <div className="timeline-scroll" ref={scroll} tabIndex={0} aria-label={t('Timeline lanes')}
       onContextMenu={timelineMenu} onKeyDown={event => { if (event.target === event.currentTarget && menuKey(event)) timelineMenu(event); }}>
       <div className="timeline-content" style={{ width: `${zoom * 100}%` }}>
         <div className="timeline-ruler">
-          <div className="track-heading">{t('TRACKS')}</div>
+          <div className="track-heading">{t('LANES')}</div>
           <div className="ruler" ref={ruler} onPointerDown={event => {
             if (event.button !== 0) return;
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -271,32 +271,32 @@ export function TimelineEditor(props: Props) {
           </div>
         </div>
         {byId.size === 0 && <p className="timeline-empty">{t(valid
-          ? hasLayer ? 'Select a layer and choose a motion preset or add a track.' : 'Add a layer to start animating.'
+          ? hasLayer ? 'Select a layer and choose a motion preset or add a lane.' : 'Add a layer to start animating.'
           : 'Fix the timeline validation error to resume preview.')}</p>}
         {[...byId].map(([id, row]) => {
           const ends: number[] = [];
-          const lanes = row.sort((a, b) => a.start - b.start).map(block => {
-            let lane = ends.findIndex(end => end <= block.start);
-            if (lane < 0) lane = ends.length;
-            ends[lane] = block.end;
-            return { lane, block };
+          const stacks = row.sort((a, b) => a.start - b.start).map(block => {
+            let stack = ends.findIndex(end => end <= block.start);
+            if (stack < 0) stack = ends.length;
+            ends[stack] = block.end;
+            return { stack, block };
           });
           const layer = layers.find(layer => layer.id === id);
           const first = row[0];
           if (!first) return null;
-          const track = nodeAt(nodes, first.path);
+          const lane = nodeAt(nodes, first.path);
           return <div className="track-row" key={id}>
             <button className="track-label" onClick={() => select(first.path, first.index)} title={layer?.name ?? id}
               aria-haspopup="menu"
-              onContextMenu={event => { if (track) nodeMenu(event, first.path, track); }}
+              onContextMenu={event => { if (lane) nodeMenu(event, first.path, lane); }}
               onKeyDown={event => {
-                if (track && menuKey(event)) nodeMenu(event, first.path, track);
+                if (lane && menuKey(event)) nodeMenu(event, first.path, lane);
               }}>
               <span className="track-dot" /> <span>{layer?.name ?? id}</span>
             </button>
             <div className="track-lane" style={{ height: 14 + ends.length * 25, backgroundSize: `${interval / span * 100}% 100%` }}>
-              {lanes.map(({ lane, block }) => <RowBlock key={`${block.path.join('.')}-${block.index}`}
-                block={block} lane={lane} span={span} selection={selection} select={select} snap={snap} resize={resize} stepMenu={stepMenu}/>)}
+              {stacks.map(({ stack, block }) => <RowBlock key={`${block.path.join('.')}-${block.index}`}
+                block={block} stack={stack} span={span} selection={selection} select={select} snap={snap} resize={resize} stepMenu={stepMenu}/>)}
               <div className="playhead-line" style={{ left: `${head.time / span * 100}%` }} />
             </div>
           </div>;

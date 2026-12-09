@@ -51,7 +51,7 @@ private class ScheduleBuilder {
         nodes.fold(start) { end, node -> append(node, end) }
 
     private fun append(node: Node, start: Double): Double = when (node) {
-        is Node.Track -> node.steps.fold(start) { end, step -> append(step, node.target, end) }
+        is Node.Lane -> node.steps.fold(start) { end, step -> append(step, node.target, end) }
         is Node.Serial -> appendSerial(node.children, start)
         is Node.Stagger -> appendStagger(node, start)
     }

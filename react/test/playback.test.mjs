@@ -35,7 +35,7 @@ function element(opacity = '0.2') {
 }
 
 function timeline(effects = [{ property: 'opacity', to: 1 }], duration = 1) {
-  return { version: 1, nodes: [{ type: 'track', target: 'card', steps: [{ duration, effects }] }] };
+  return { version: 1, nodes: [{ type: 'lane', target: 'card', steps: [{ duration, effects }] }] };
 }
 
 test('captures once, rejects busy, ignores backward time, repeats, and applies the exact final frame', () => {

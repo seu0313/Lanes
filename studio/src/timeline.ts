@@ -2,8 +2,8 @@ import type { MotionDocument, MotionNode, MotionStep } from '../../react/src/cor
 
 export type Branch = 'nodes' | 'reducedMotionNodes';
 export type NodePath = readonly number[];
-export type Group = Exclude<MotionNode, { type: 'track' }>;
-export type Track = Extract<MotionNode, { type: 'track' }>;
+export type Group = Exclude<MotionNode, { type: 'lane' }>;
+export type Lane = Extract<MotionNode, { type: 'lane' }>;
 
 export interface Block {
   path: NodePath;
@@ -22,7 +22,7 @@ export function nodeAt(nodes: readonly MotionNode[], path: NodePath): MotionNode
   let node: MotionNode | undefined;
   for (const index of path) {
     node = nodes[index];
-    nodes = node && node.type !== 'track' ? node.children : [];
+    nodes = node && node.type !== 'lane' ? node.children : [];
   }
   return node;
 }
@@ -34,7 +34,7 @@ export function editNodes(
 ): readonly MotionNode[] {
   if (!parent.length) return edit(nodes);
   const [position, ...rest] = parent;
-  return nodes.map((node, index) => index === position && node.type !== 'track'
+  return nodes.map((node, index) => index === position && node.type !== 'lane'
     ? { ...node, children: editNodes(node.children, rest, edit) } : node);
 }
 
@@ -49,7 +49,7 @@ export function editNode(
 export function layoutBlocks(nodes: readonly MotionNode[]): Block[] {
   const blocks: Block[] = [];
   function visit(node: MotionNode, start: number, path: NodePath): number {
-    if (node.type === 'track') {
+    if (node.type === 'lane') {
       return node.steps.reduce((time, step, index) => {
         const end = time + step.duration;
         blocks.push({ path, index, target: node.target, start: time, end, step });
@@ -71,16 +71,16 @@ export function samePath(a: NodePath | undefined, b: NodePath) {
   return a?.length === b.length && a.every((value, index) => value === b[index]);
 }
 
-export function editTrackSteps(nodes: readonly MotionNode[], path: NodePath, edit: (steps: readonly MotionStep[]) => readonly MotionStep[]) {
-  const track = nodeAt(nodes, path);
-  if (track?.type !== 'track') return nodes;
-  const steps = edit(track.steps);
-  return steps === track.steps ? nodes : editNode(nodes, path, () => ({ ...track, steps }));
+export function editLaneSteps(nodes: readonly MotionNode[], path: NodePath, edit: (steps: readonly MotionStep[]) => readonly MotionStep[]) {
+  const lane = nodeAt(nodes, path);
+  if (lane?.type !== 'lane') return nodes;
+  const steps = edit(lane.steps);
+  return steps === lane.steps ? nodes : editNode(nodes, path, () => ({ ...lane, steps }));
 }
 
 export function setStepDuration(nodes: readonly MotionNode[], path: NodePath, index: number, duration: number) {
   const current = nodeAt(nodes, path);
-  if (!Number.isFinite(duration) || duration <= 0 || current?.type !== 'track'
+  if (!Number.isFinite(duration) || duration <= 0 || current?.type !== 'lane'
     || !current.steps[index] || current.steps[index].duration === duration) return nodes;
-  return editTrackSteps(nodes, path, steps => steps.map((step, position) => position === index ? { ...step, duration } : step));
+  return editLaneSteps(nodes, path, steps => steps.map((step, position) => position === index ? { ...step, duration } : step));
 }

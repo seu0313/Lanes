@@ -5,7 +5,7 @@ Motion Studio authors Motion JSON v1 with a standalone React editor and a local 
 ## Code map
 
 - `src/main.tsx` owns the editing session, project state, and export controls. `Canvas.tsx`, `TimelineEditor.tsx`, and `Inspector.tsx` implement its editor panels. `src/timeline.ts` contains the timeline tree and layout logic.
-- `src/project.ts` loads files, matches scene layers, and generates Motion tracks from two poses. `src/scene.ts` defines the Studio scene model used by both entry points.
+- `src/project.ts` loads files, matches scene layers, and generates Motion lanes from two poses. `src/scene.ts` defines the Studio scene model used by both entry points.
 - `src/history.ts` records project edits for undo and redo. `src/draft.ts` saves the active browser draft in IndexedDB.
 - `src/localization.ts` holds the shared English, Korean, and Japanese messages for the editor and Figma importer. `src/LocaleProvider.tsx` applies the web locale and stores the language preference.
 - `src/ContextMenu.tsx` handles keyboard navigation, focus, and placement for the canvas, layer, and timeline context menus.
@@ -20,7 +20,7 @@ Motion Studio authors Motion JSON v1 with a standalone React editor and a local 
 - Use the same compiled sampler and baselines for forward play, reverse play, and seek. Hold the playhead when paused. A running seek keeps direction and reanchors elapsed time at the requested position.
 - Keep timeline display offsets aligned with the runtime's half-open intervals and serial, parallel, and stagger timing. Changes to timing or projection belong in the Motion runtime.
 - Commit one history entry per canvas drag or clip trim. Validate resized clips against the portable runtime before committing.
-- Keep Figma capture local. Edit temporary copies only and clean them up on success or failure. Expose unsupported or ambiguous changes before generating tracks.
+- Keep Figma capture local. Edit temporary copies only and clean them up on success or failure. Expose unsupported or ambiguous changes before generating lanes.
 
 ## Validation
 

@@ -2,19 +2,19 @@ import XCTest
 @testable import Lanes
 
 final class TimelineDSLTests: XCTestCase {
-    func testTimelineGroupsAndTrackCountsShareOneSchedule() throws {
+    func testTimelineGroupsAndLaneCountsShareOneSchedule() throws {
         let timeline = Timeline(playback: .serial) {
-            Track(target: "card", playCount: 2) {
+            Lane(target: "card", playCount: 2) {
                 Motion(easing: .linear, duration: 0.5)
                     .translateX(to: 24)
                     .scale(to: 2)
                 Motion(duration: 0.25)
             }
             Timeline(playback: .parallel) {
-                Track(target: "card") { Motion(easing: .linear, duration: 0.5).translateX(to: 32) }
+                Lane(target: "card") { Motion(easing: .linear, duration: 0.5).translateX(to: 32) }
                 Timeline(playback: .stagger(delay: 0.125)) {
-                    Track(target: "title") { Motion(easing: .linear, duration: 0.25).opacity(from: 0) }
-                    Track(target: "action") { Motion(easing: .linear, duration: 0.25).translateY(from: 24) }
+                    Lane(target: "title") { Motion(easing: .linear, duration: 0.25).opacity(from: 0) }
+                    Lane(target: "action") { Motion(easing: .linear, duration: 0.25).translateY(from: 24) }
                 }
             }
         }
@@ -38,7 +38,7 @@ final class TimelineDSLTests: XCTestCase {
         let movement = Motion(easing: .linear, duration: 1).translateX(from: -10)
         let highlighted = movement.opacity(from: 0)
         let timeline = Timeline {
-            Track(target: "icon") {
+            Lane(target: "icon") {
                 Motion(duration: 0.25).translateX(to: 20)
                 movement
                 highlighted
@@ -54,8 +54,8 @@ final class TimelineDSLTests: XCTestCase {
 
     func testLongRepeatsAndExactBoundariesAtNonzeroOffsets() throws {
         let timeline = Timeline {
-            Track(target: "icon") { Motion(duration: 0.18) }
-            Track(target: "icon", playCount: 1_000_000_000) {
+            Lane(target: "icon") { Motion(duration: 0.18) }
+            Lane(target: "icon", playCount: 1_000_000_000) {
                 Motion(easing: .linear, duration: 0.7).translateX(to: 32)
             }
         }
@@ -70,26 +70,26 @@ final class TimelineDSLTests: XCTestCase {
 
     func testDSLUsesExistingValidationForCountsAndChannels() {
         XCTAssertThrowsError(try Timeline {
-            Track(target: "icon", playCount: 0) { Motion().opacity(to: 0) }
+            Lane(target: "icon", playCount: 0) { Motion().opacity(to: 0) }
         }.duration()) {
             XCTAssertEqual($0 as? MotionError, .invalidRepeatCount(0))
         }
         XCTAssertThrowsError(try Timeline {
-            Track(target: "icon", playCount: Int.max) { Motion(duration: 1).opacity(to: 0) }
+            Lane(target: "icon", playCount: Int.max) { Motion(duration: 1).opacity(to: 0) }
         }.duration()) {
             XCTAssertEqual($0 as? MotionError, .timingOverflow)
         }
         XCTAssertThrowsError(try Timeline {
-            Track(target: "icon", playCount: 2) { Motion().scale(to: 2).scaleX(to: 3) }
+            Lane(target: "icon", playCount: 2) { Motion().scale(to: 2).scaleX(to: 3) }
         }.duration()) {
             XCTAssertEqual($0 as? MotionError, .overlap(id: "icon", channel: "scaleX", previousEnd: 0.3, nextStart: 0))
         }
         XCTAssertThrowsError(try Timeline(playback: .parallel) {
-            Track(target: "icon", playCount: 2) {
+            Lane(target: "icon", playCount: 2) {
                 Motion(duration: 1).opacity(to: 0)
                 Motion(duration: 1)
             }
-            Track(target: "icon") {
+            Lane(target: "icon") {
                 Motion(duration: 1)
                 Motion(duration: 1).opacity(to: 1)
             }
@@ -97,7 +97,7 @@ final class TimelineDSLTests: XCTestCase {
             XCTAssertEqual($0 as? MotionError, .overlap(id: "icon", channel: "opacity", previousEnd: 4, nextStart: 1))
         }
         XCTAssertThrowsError(try Timeline {
-            Track(target: "icon") { Motion().opacity() }
+            Lane(target: "icon") { Motion().opacity() }
         }.duration()) {
             XCTAssertEqual($0 as? MotionError, .invalidEffectValue(id: "icon", channel: "opacity", endpoint: "from/to"))
         }

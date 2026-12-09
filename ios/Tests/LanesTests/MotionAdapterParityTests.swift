@@ -20,7 +20,7 @@ final class MotionAdapterParityTests: XCTestCase {
         let startColor = MotionColor(red: 1, green: 0.2, blue: 0, alpha: 0.25)
         let endColor = MotionColor(red: 0, green: 0.4, blue: 1, alpha: 0.75)
         let timeline = Timeline<Int> {
-            .track(1) {
+            .lane(1) {
                 Motion(duration: 1, easing: .easeInOut) {
                     MotionEffect.translateX(to: 16)
                     MotionEffect.translateY(to: -12)

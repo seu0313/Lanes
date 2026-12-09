@@ -56,12 +56,12 @@ for (const { reducedMotion, duration, baselines, samples } of expected.cases) {
 }
 
 const document = (...nodes) => ({ version: 1, nodes });
-const track = (target, ...steps) => ({ type: 'track', target, steps });
+const lane = (target, ...steps) => ({ type: 'lane', target, steps });
 const step = (duration, ...effects) => ({ duration, effects });
 
 test('scale expands before validation, adjacent spans inherit, and empty steps hold', () => {
-  const first = track('card', step(1, { property: 'scale', to: 2 }), step(0.5));
-  const second = track('card', step(1, { property: 'scaleY', to: 4 }));
+  const first = lane('card', step(1, { property: 'scale', to: 2 }), step(0.5));
+  const second = lane('card', step(1, { property: 'scaleY', to: 4 }));
   assert.throws(() => compileMotion(document({ type: 'parallel', children: [first, second] })), /Overlapping writes for card.scaleY/);
   const compiled = compileMotion(document(first, second));
   assert.equal(compiled.duration, 2.5);
@@ -72,20 +72,20 @@ test('scale expands before validation, adjacent spans inherit, and empty steps h
 
 test('rejects invalid timing, target IDs, easing, endpoints and inactive branches', () => {
   assert.throws(() => compileMotion({ version: 2, nodes: [] }), /Motion v1/);
-  assert.throws(() => compileMotion(document(track('', step(1)))), /nonempty string/);
-  assert.throws(() => compileMotion(document(track('card', step(0)))), /positive and finite/);
-  assert.throws(() => compileMotion(document(track('card', step(Number.MAX_VALUE), step(1)))), /overflows timeline time/);
+  assert.throws(() => compileMotion(document(lane('', step(1)))), /nonempty string/);
+  assert.throws(() => compileMotion(document(lane('card', step(0)))), /positive and finite/);
+  assert.throws(() => compileMotion(document(lane('card', step(Number.MAX_VALUE), step(1)))), /overflows timeline time/);
   assert.throws(() => compileMotion(document({ type: 'stagger', delay: -1, children: [] })), /nonnegative and finite/);
-  assert.throws(() => compileMotion(document(track('card', { ...step(1), easing: { type: 'spring', dampingRatio: 1, stiffness: 0 } }))), /valid easing/);
-  assert.throws(() => compileMotion(document(track('card', step(1, { property: 'opacity', to: 2 })))), /invalid for opacity/);
-  assert.throws(() => compileMotion(document(track('card', step(1, { property: 'backgroundColor', to: 0 })))), /invalid for backgroundColor/);
-  assert.throws(() => compileMotion({ ...document(), reducedMotionNodes: [track('card', step(0))] }), /reducedMotionNodes.*duration/);
-  assert.throws(() => compileMotion({ ...document(track('card', step(0))), reducedMotionNodes: [] }, { reducedMotion: true }), /nodes.*duration/);
+  assert.throws(() => compileMotion(document(lane('card', { ...step(1), easing: { type: 'spring', dampingRatio: 1, stiffness: 0 } }))), /valid easing/);
+  assert.throws(() => compileMotion(document(lane('card', step(1, { property: 'opacity', to: 2 })))), /invalid for opacity/);
+  assert.throws(() => compileMotion(document(lane('card', step(1, { property: 'backgroundColor', to: 0 })))), /invalid for backgroundColor/);
+  assert.throws(() => compileMotion({ ...document(), reducedMotionNodes: [lane('card', step(0))] }), /reducedMotionNodes.*duration/);
+  assert.throws(() => compileMotion({ ...document(lane('card', step(0))), reducedMotionNodes: [] }, { reducedMotion: true }), /nodes.*duration/);
 });
 
 test('handles arbitrary own target keys and treats a null fallback as omitted', () => {
   const doc = {
-    ...document(track('__proto__', step(1, { property: 'opacity', from: null, to: 1 }))),
+    ...document(lane('__proto__', step(1, { property: 'opacity', from: null, to: 1 }))),
     reducedMotionNodes: null,
     description: 'Unused key',
   };

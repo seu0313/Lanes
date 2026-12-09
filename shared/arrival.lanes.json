@@ -5,7 +5,7 @@
       "type": "parallel",
       "children": [
         {
-          "type": "track",
+          "type": "lane",
           "target": "card",
           "steps": [
             {
@@ -36,7 +36,7 @@
               "type": "parallel",
               "children": [
                 {
-                  "type": "track",
+                  "type": "lane",
                   "target": "badge",
                   "steps": [
                     {
@@ -46,7 +46,7 @@
                   ]
                 },
                 {
-                  "type": "track",
+                  "type": "lane",
                   "target": "title",
                   "steps": [
                     {
@@ -56,7 +56,7 @@
                   ]
                 },
                 {
-                  "type": "track",
+                  "type": "lane",
                   "target": "detail",
                   "steps": [
                     {
@@ -66,7 +66,7 @@
                   ]
                 },
                 {
-                  "type": "track",
+                  "type": "lane",
                   "target": "action",
                   "steps": [
                     {
@@ -82,7 +82,7 @@
               "delay": 0.1,
               "children": [
                 {
-                  "type": "track",
+                  "type": "lane",
                   "target": "badge",
                   "steps": [
                     {
@@ -97,7 +97,7 @@
                   ]
                 },
                 {
-                  "type": "track",
+                  "type": "lane",
                   "target": "title",
                   "steps": [
                     {
@@ -111,7 +111,7 @@
                   ]
                 },
                 {
-                  "type": "track",
+                  "type": "lane",
                   "target": "detail",
                   "steps": [
                     {
@@ -125,7 +125,7 @@
                   ]
                 },
                 {
-                  "type": "track",
+                  "type": "lane",
                   "target": "action",
                   "steps": [
                     {
@@ -150,7 +150,7 @@
       "type": "parallel",
       "children": [
         {
-          "type": "track",
+          "type": "lane",
           "target": "card",
           "steps": [
             {
@@ -161,7 +161,7 @@
           ]
         },
         {
-          "type": "track",
+          "type": "lane",
           "target": "badge",
           "steps": [
             {
@@ -172,7 +172,7 @@
           ]
         },
         {
-          "type": "track",
+          "type": "lane",
           "target": "title",
           "steps": [
             {
@@ -183,7 +183,7 @@
           ]
         },
         {
-          "type": "track",
+          "type": "lane",
           "target": "detail",
           "steps": [
             {
@@ -194,7 +194,7 @@
           ]
         },
         {
-          "type": "track",
+          "type": "lane",
           "target": "action",
           "steps": [
             {

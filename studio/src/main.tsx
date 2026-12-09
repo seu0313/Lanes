@@ -19,7 +19,7 @@ import { presetLabels, presetSteps, type Preset } from './presets';
 import { addLayer, demoProject, duplicateLayer, layerBaseline, layerKindLabels, newProject, readProject, type Project } from './project';
 import { validateScene, type Layer } from './scene';
 import { TimelineEditor, type SelectedStep } from './TimelineEditor';
-import { editNode, editNodes, editTrackSteps, nodeAt, nodesFor, setStepDuration,
+import { editNode, editNodes, editLaneSteps, nodeAt, nodesFor, setStepDuration,
   type Block, type Branch, type Group, type NodePath } from './timeline';
 import { TransitionDialog } from './TransitionDialog';
 import { usePlayhead } from './usePlayhead';
@@ -98,7 +98,7 @@ function Studio({ initial }: { initial: Project }) {
     setSelection({ path, index });
     setPanel('motion');
     const node = nodeAt(nodes, path);
-    if (node?.type === 'track') setSelected(node.target);
+    if (node?.type === 'lane') setSelected(node.target);
   }
   function playback(direction: 1 | -1) { setView('preview'); head.play(direction); }
   function seek(time: number) { setView('preview'); head.seek(time); }
@@ -292,7 +292,7 @@ function Studio({ initial }: { initial: Project }) {
 
   function applyPreset(preset: Preset, target = presetLayer) {
     if (!target || compilation.error) return;
-    appendNode({ type: 'track', target: target.id, steps: presetSteps(preset, target) });
+    appendNode({ type: 'lane', target: target.id, steps: presetSteps(preset, target) });
     setStructure(false);
     setView('preview');
     head.reset(duration);
@@ -313,14 +313,14 @@ function Studio({ initial }: { initial: Project }) {
     } catch (error) { notifyError(error); }
   }
 
-  function addNode(type: Group['type'] | 'track', root = false) {
-    const parent = !root && selection ? activeNode && activeNode.type !== 'track' ? selection.path : selection.path.slice(0, -1) : [];
-    if (type === 'track') addTrack(parent);
+  function addNode(type: Group['type'] | 'lane', root = false) {
+    const parent = !root && selection ? activeNode && activeNode.type !== 'lane' ? selection.path : selection.path.slice(0, -1) : [];
+    if (type === 'lane') addLane(parent);
     else addGroup(type, parent);
   }
 
-  function addTrack(parent: NodePath, target = project.scene.start.find(layer => layer.id === selected)?.id ?? project.scene.start[0]?.id) {
-    if (target) appendNode({ type: 'track', target, steps: [{ duration: 0.3, effects: [] }] }, parent);
+  function addLane(parent: NodePath, target = project.scene.start.find(layer => layer.id === selected)?.id ?? project.scene.start[0]?.id) {
+    if (target) appendNode({ type: 'lane', target, steps: [{ duration: 0.3, effects: [] }] }, parent);
   }
 
   function addGroup(type: Group['type'], parent: NodePath) {
@@ -331,12 +331,12 @@ function Studio({ initial }: { initial: Project }) {
   function appendNode(entry: MotionNode, parent: NodePath = []) {
     const current = currentNodes();
     const group = nodeAt(current, parent);
-    const siblings = parent.length ? group && group.type !== 'track' ? group.children : undefined : current;
+    const siblings = parent.length ? group && group.type !== 'lane' ? group.children : undefined : current;
     if (!siblings) return;
     replaceNodes(editNodes(current, parent, list => [...list, entry]));
     setSelection({ path: [...parent, siblings.length], index: 0 });
     setPanel('motion');
-    if (entry.type === 'track') setSelected(entry.target);
+    if (entry.type === 'lane') setSelected(entry.target);
   }
 
   function updateNode(update: (node: MotionNode) => MotionNode) {
@@ -354,7 +354,7 @@ function Studio({ initial }: { initial: Project }) {
     const activeNodes = currentNodes();
     const path = currentSelection.path.slice(0, -1);
     const group = path.length ? nodeAt(activeNodes, path) : undefined;
-    const siblings = group && group.type !== 'track' ? group.children : activeNodes;
+    const siblings = group && group.type !== 'lane' ? group.children : activeNodes;
     const from = currentSelection.path.at(-1);
     if (from === undefined) return;
     const to = from + amount;
@@ -412,7 +412,7 @@ function Studio({ initial }: { initial: Project }) {
     openContext(event, target.name, [
       { label: t('Edit layer'), icon: Settings2, action: () => { setView(state); selectLayer(target.id); } },
       ...(animatable ? [
-        { label: t('Add animation track'), icon: Plus, action: () => addTrack([], target.id) },
+        { label: t('Add animation lane'), icon: Plus, action: () => addLane([], target.id) },
         { label: t('Motion presets'), icon: WandSparkles, disabled: !!compilation.error,
           items: (Object.keys(presetLabels) as Preset[]).map(preset => ({
             label: t(presetLabels[preset]), action: () => applyPreset(preset, target),
@@ -433,12 +433,12 @@ function Studio({ initial }: { initial: Project }) {
     const editStep = (action: 'copy' | 'hold' | 'delete' | MotionEffect['property']) => {
       const current = currentNodes();
       if (action === 'delete') {
-        replaceNodes(editTrackSteps(current, path, steps => steps.filter((_, position) => position !== index)));
+        replaceNodes(editLaneSteps(current, path, steps => steps.filter((_, position) => position !== index)));
         setSelection({ path, index: Math.max(0, index - 1) });
         return;
       }
       const inserting = action === 'copy' || action === 'hold';
-      const next = editTrackSteps(current, path, steps => {
+      const next = editLaneSteps(current, path, steps => {
         const active = steps[index];
         if (!active) return steps;
         if (inserting) return [
@@ -468,9 +468,9 @@ function Studio({ initial }: { initial: Project }) {
     return groupTypes.map(type => ({ label: t(groupLabels[type]), action: () => addGroup(type, parent) }));
   }
 
-  function showTrackMenu(event: MenuEvent, time?: number) {
+  function showLaneMenu(event: MenuEvent, time?: number) {
     openContext(event, t('Timeline'), [
-      { label: t('Add track'), icon: Plus, disabled: !project.scene.start.length, action: () => addTrack([]) },
+      { label: t('Add lane'), icon: Plus, disabled: !project.scene.start.length, action: () => addLane([]) },
       { label: t('Add group'), icon: Layers3, items: groupMenu([]) },
       ...(time !== undefined && duration ? [null, { label: t('Seek here'), icon: Clock3, action: () => seek(time) }] : []),
     ]);
@@ -479,20 +479,20 @@ function Studio({ initial }: { initial: Project }) {
   function showNodeMenu(event: MenuEvent, path: NodePath, node: MotionNode) {
     const selected = { path, index: 0 };
     selectNode(path);
-    openContext(event, node.type === 'track' ? node.target : t(groupLabels[node.type]), [
-      ...(node.type === 'track' ? [
-        { label: t('Add step'), icon: Plus, action: () => commitStepEdit(editTrackSteps(currentNodes(), path, steps => [
+    openContext(event, node.type === 'lane' ? node.target : t(groupLabels[node.type]), [
+      ...(node.type === 'lane' ? [
+        { label: t('Add step'), icon: Plus, action: () => commitStepEdit(editLaneSteps(currentNodes(), path, steps => [
           ...steps, { duration: 0.3, effects: [] },
         ]), path, node.steps.length) },
       ] : [
-        { label: t('Add child track'), icon: Plus, disabled: !project.scene.start.length, action: () => addTrack(path) },
+        { label: t('Add child lane'), icon: Plus, disabled: !project.scene.start.length, action: () => addLane(path) },
         { label: t('Add child group'), icon: Layers3, items: groupMenu(path) },
       ]),
       null,
       { label: t('Move earlier'), icon: ArrowUp, action: () => moveNode(-1, selected) },
       { label: t('Move later'), icon: ArrowDown, action: () => moveNode(1, selected) },
       null,
-      { label: t(node.type === 'track' ? 'Delete track' : 'Delete group'), icon: Trash2, danger: true, action: () => removeNode(path) },
+      { label: t(node.type === 'lane' ? 'Delete lane' : 'Delete group'), icon: Trash2, danger: true, action: () => removeNode(path) },
     ]);
   }
 
@@ -627,7 +627,7 @@ function Studio({ initial }: { initial: Project }) {
         </div>
         <div className="inspector-scroll">
           {panel === 'layer' ? <LayerInspector key={`${state}-${selected}`} layer={layer} scene={project.scene} isEnd={state === 'end'}
-            changeLayer={changes => updateLayer(selected, changes)} remove={removeLayer} addTrack={() => addNode('track')}
+            changeLayer={changes => updateLayer(selected, changes)} remove={removeLayer} addLane={() => addNode('lane')}
             changeScene={changes => { head.pause(); setProject(previous => ({ ...previous, scene: { ...previous.scene, ...changes } })); }}/>
             : <MotionInspector key={selection?.path.join('.')} node={activeNode} stepIndex={selection?.index ?? 0}
               layers={project.scene.start} updateNode={updateNode} removeNode={removeNode} moveNode={moveNode}
@@ -647,7 +647,7 @@ function Studio({ initial }: { initial: Project }) {
         changeBranch={chooseBranch} selection={selection} select={selectNode} add={addNode} hasLayer={project.scene.start.length > 0}
         valid={!compilation.error} play={playback} seek={seek}
         structure={structure} setStructure={setStructure} presetTarget={presetLayer?.name} applyPreset={applyPreset} resize={resizeStep}
-        stepMenu={showStepMenu} nodeMenu={showNodeMenu} trackMenu={showTrackMenu}/>
+        stepMenu={showStepMenu} nodeMenu={showNodeMenu} laneMenu={showLaneMenu}/>
     </div>
 
     <footer className="workspace-footer">

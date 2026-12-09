@@ -6,18 +6,18 @@ final class MotionScheduleTests: XCTestCase {
         let includeLast = true
         let timeline = Timeline<String> {
             Timeline.serial {
-                Timeline.track("start") {
+                Timeline.lane("start") {
                     Motion(duration: 1) { .translateY(to: 10) }
                 }
                 Timeline.parallel {
-                    Timeline.track("parallel") {
+                    Timeline.lane("parallel") {
                         for _ in 0..<2 {
                             Motion(duration: 1) { .opacity(to: 0.5) }
                         }
                     }
                     Timeline.stagger(delay: 0.5) {
                         for id in ["first", "second"] {
-                            Timeline.track(id) {
+                            Timeline.lane(id) {
                                 Motion(duration: id == "first" ? 2 : 3) {
                                     for effect in [MotionEffect.translateX(to: 5), .translateZ(to: 6)] {
                                         effect
@@ -34,7 +34,7 @@ final class MotionScheduleTests: XCTestCase {
                 }
             }
             if includeLast {
-                Timeline.track("last") {
+                Timeline.lane("last") {
                     if includeLast {
                         Motion(duration: 0.5) { .translateY(to: 15) }
                     } else {
@@ -58,9 +58,9 @@ final class MotionScheduleTests: XCTestCase {
     func testDisjointChannelsAndTargetsCanRunTogether() throws {
         let timeline = Timeline<String> {
             Timeline.parallel {
-                Timeline.track("one") { Motion(duration: 1) { .scaleX(to: 4) } }
-                Timeline.track("one") { Motion(duration: 2) { .scaleY(to: 5) } }
-                Timeline.track("two") { Motion(duration: 1) { .scaleX(to: 6) } }
+                Timeline.lane("one") { Motion(duration: 1) { .scaleX(to: 4) } }
+                Timeline.lane("one") { Motion(duration: 2) { .scaleY(to: 5) } }
+                Timeline.lane("two") { Motion(duration: 1) { .scaleX(to: 6) } }
             }
         }
         let schedule = try MotionSchedule(timeline)
@@ -73,11 +73,11 @@ final class MotionScheduleTests: XCTestCase {
     func testHalfOpenIntervalsResolveEarlierEndpointDespiteTraversalOrder() throws {
         let timeline = Timeline<Int> {
             Timeline.parallel {
-                Timeline.track(0) {
+                Timeline.lane(0) {
                     Motion(duration: 2) {}
                     Motion(duration: 1) { .scale(to: 10) }
                 }
-                Timeline.track(0) {
+                Timeline.lane(0) {
                     Motion(duration: 2) { .scaleX(from: 6, to: 8) }
                 }
             }
@@ -91,8 +91,8 @@ final class MotionScheduleTests: XCTestCase {
     func testUniformScaleConflictAndDuplicateEffect() {
         let overlap = Timeline<Int> {
             Timeline.stagger(delay: 0.5) {
-                Timeline.track(1) { Motion(duration: 1) { .scale(to: 2) } }
-                Timeline.track(1) { Motion(duration: 1) { .scaleZ(to: 3) } }
+                Timeline.lane(1) { Motion(duration: 1) { .scale(to: 2) } }
+                Timeline.lane(1) { Motion(duration: 1) { .scaleZ(to: 3) } }
             }
         }
         XCTAssertThrowsError(try overlap.duration()) {
@@ -109,14 +109,14 @@ final class MotionScheduleTests: XCTestCase {
 
     func testGapsAndAffectedChannels() throws {
         let timeline = Timeline<Int> {
-            Timeline.track(1) {
+            Timeline.lane(1) {
                 Motion(duration: 1) {}
                 Motion(duration: 2) { .translateY(from: 5, to: 9) }
                 Motion(duration: 1) {}
                 Motion(duration: 1) { .translateY(to: 11) }
                 Motion(duration: 1) {}
             }
-            Timeline.track(2) {}
+            Timeline.lane(2) {}
         }
         let schedule = try MotionSchedule(timeline)
         XCTAssertEqual(schedule.duration, 6)
@@ -145,14 +145,14 @@ final class MotionScheduleTests: XCTestCase {
         XCTAssertEqual(try Timeline<Int> {
             Timeline.serial {}
             Timeline.parallel {}
-            Timeline.track(0) {}
+            Timeline.lane(0) {}
             Timeline.stagger(delay: 8) {}
         }.duration(), 0)
         XCTAssertEqual(try Timeline<Int> {
             Timeline.stagger(delay: 2) {
-                Timeline.track(0) { Motion(duration: 3) { .scale(to: 0) } }
+                Timeline.lane(0) { Motion(duration: 3) { .scale(to: 0) } }
                 Timeline.serial {}
-                Timeline.track(1) { Motion(duration: 1) { .scale(to: -1) } }
+                Timeline.lane(1) { Motion(duration: 1) { .scale(to: -1) } }
             }
         }.duration(), 5)
         XCTAssertEqual(try Timeline<Int> {
@@ -212,7 +212,7 @@ final class MotionScheduleTests: XCTestCase {
     func testTimingOverflowAndPrecisionLoss() {
         for duration in [Double.greatestFiniteMagnitude, 1] {
             let sum = Timeline<Int> {
-                Timeline.track(0) {
+                Timeline.lane(0) {
                     Motion(duration: .greatestFiniteMagnitude) {}
                     Motion(duration: duration) {}
                 }
@@ -227,7 +227,7 @@ final class MotionScheduleTests: XCTestCase {
             }
         }.duration()) { XCTAssertEqual($0 as? MotionError, .timingOverflow) }
         XCTAssertThrowsError(try Timeline<Int> {
-            Timeline.track(0) { Motion(duration: 1e16) {} }
+            Timeline.lane(0) { Motion(duration: 1e16) {} }
             Timeline.stagger(delay: 1.2) {
                 Timeline.serial {}
                 Timeline.serial {}
@@ -242,7 +242,7 @@ final class MotionScheduleTests: XCTestCase {
         @MotionEffectBuilder _ effects: () -> [MotionEffect]
     ) -> Timeline<String> {
         Timeline {
-            Timeline.track("subject") {
+            Timeline.lane("subject") {
                 Motion(duration: duration, easing: easing, effects)
             }
         }

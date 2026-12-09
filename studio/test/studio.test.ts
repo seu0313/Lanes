@@ -7,7 +7,7 @@ import { initialPlayhead, play, seek, tick } from '../src/playhead';
 import { presetLabels, presetSteps, type Preset } from '../src/presets';
 import { addLayer, demoProject, duplicateLayer, generateTransition, matchLayers, newProject, pairEffects, readProject } from '../src/project';
 import { emptyScene, hexColor, makeLayer } from '../src/scene';
-import { editNode, editNodes, editTrackSteps, layoutBlocks, nodeAt, nodesFor, setStepDuration } from '../src/timeline';
+import { editNode, editNodes, editLaneSteps, layoutBlocks, nodeAt, nodesFor, setStepDuration } from '../src/timeline';
 
 test('forward, reverse and seek produce the same Arrival frames', () => {
   for (const reducedMotion of [false, true]) {
@@ -51,12 +51,12 @@ test('layout follows existing nested schedules and edits preserve sibling paths'
   assert.equal(Math.max(...blocks.map(block => block.end)), compileMotion(project.motion).duration);
   assert.equal(blocks.find(block => block.target === 'title' && block.start > 0)?.start, 0.35);
   const root = editNodes(original, [0], list => [...list, { type: 'serial', children: [] }]);
-  const updated = editNode(root, [0, 2], group => group.type !== 'track' ? { ...group, type: 'stagger', delay: 0.3 } : group);
+  const updated = editNode(root, [0, 2], group => group.type !== 'lane' ? { ...group, type: 'stagger', delay: 0.3 } : group);
   assert.deepEqual(nodeAt(updated, [0, 2]), { type: 'stagger', delay: 0.3, children: [] });
   assert.equal(nodeAt(original, [0, 2]), undefined);
 });
 
-test('two poses produce centered translation, rotation, color and opacity in a portable track', () => {
+test('two poses produce centered translation, rotation, color and opacity in a portable lane', () => {
   const start = { ...makeLayer('card', 'Card', 'shape', 20, 30), opacity: 0, radius: 0, rotation: 0.1 };
   const end = { ...start, x: 30, y: 40, width: start.width * 2, height: start.height * 2,
     opacity: 1, rotation: 0.4, color: hexColor('#4af0bc') };
@@ -132,7 +132,7 @@ test('presets and nested trim edits remain portable timelines', () => {
   const layer = makeLayer('card', 'Card', 'shape', 0, 0);
   for (const preset of Object.keys(presetLabels) as Preset[]) {
     const steps = presetSteps(preset, layer);
-    const nodes = [{ type: 'serial', children: [{ type: 'track', target: layer.id, steps }] }] as const;
+    const nodes = [{ type: 'serial', children: [{ type: 'lane', target: layer.id, steps }] }] as const;
     const edited = setStepDuration(nodes, [0, 0], 0, 0.55);
     assert.equal(layoutBlocks(edited)[0]?.step.duration, 0.55);
     assert.equal(layoutBlocks(nodes)[0]?.step, steps[0]);
@@ -154,18 +154,18 @@ test('canvas additions center the new layer at the menu position', () => {
 });
 
 test('clip effects prevent duplicate Motion channels and preserve sibling steps', () => {
-  const track = { type: 'track', target: 'box', steps: [
+  const lane = { type: 'lane', target: 'box', steps: [
     { duration: 0.2, effects: [defaultEffect('scale')] },
     { duration: 0.3, effects: [] },
   ] } as const;
-  const [first, second] = track.steps;
+  const [first, second] = lane.steps;
   assert.equal(canAddEffect(first.effects, 'scaleX'), false);
   assert.equal(canAddEffect([defaultEffect('scaleZ')], 'scale'), false);
   assert.equal(canAddEffect(first.effects, 'opacity'), true);
-  const nodes = editTrackSteps([track], [0], () => [
+  const nodes = editLaneSteps([lane], [0], () => [
     { ...first, effects: [...first.effects, defaultEffect('opacity')] }, second,
   ]);
-  assert.equal(track.steps[0].effects.length, 1);
+  assert.equal(lane.steps[0].effects.length, 1);
   assert.equal(layoutBlocks(nodes)[1]?.step, second);
   assert.equal(compileMotion({ version: 1, nodes }).duration, 0.5);
 });
