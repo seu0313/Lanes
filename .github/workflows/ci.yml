@@ -85,7 +85,8 @@ jobs:
 
   studio-parity:
     name: Studio export parity
-    runs-on: ubuntu-latest
+    # setup-swift supports only the Ubuntu releases Swift publishes toolchains for, so pin one.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: studio

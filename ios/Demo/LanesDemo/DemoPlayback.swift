@@ -31,10 +31,11 @@ final class DemoPlayback<ID: Hashable & Sendable>: ObservableObject {
         let completion: @MainActor (MotionOutcome) -> Void = { [weak self] outcome in
             // Unbinding can finish a run during a SwiftUI update.
             Task { @MainActor [weak self] in
-                guard let self, activeRun == run else { return }
-                activeRun = nil
-                status = switch outcome {
-                case .finished: timeline.currentTime == duration ? .finished : .paused
+                // Swift 6 requires explicit self here because the enclosing closure also captures it weakly.
+                guard let self, self.activeRun == run else { return }
+                self.activeRun = nil
+                self.status = switch outcome {
+                case .finished: self.timeline.currentTime == self.duration ? .finished : .paused
                 case .cancelled: .cancelled
                 case .targetLost: .targetLost
                 }
