@@ -208,7 +208,7 @@ test('scene replay silently replaces a run and reads the current document and op
   assert.deepEqual(outcomes, [['new', 'finished']]);
 
   inputs.document = { version: 2, nodes: [] };
-  assert.throws(() => controls.play(), /Motion v1/);
+  assert.throws(() => controls.play(), /Lanes JSON v1/);
   assert.equal(clock.pending.size, 0);
   assert.equal(card.style.opacity, '0.8');
 });

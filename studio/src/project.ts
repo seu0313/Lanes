@@ -4,7 +4,7 @@ import { translator, type Translate } from './localization';
 import { clear, emptyScene, hexColor, layerId, makeLayer, validateScene, white, type Layer, type Scene } from './scene';
 
 export interface Project {
-  kind: 'motion-project';
+  kind: 'lanes-project';
   version: 1;
   name: string;
   scene: Scene;
@@ -12,7 +12,7 @@ export interface Project {
 }
 
 export function newProject(name = 'Untitled animation', scene = emptyScene()): Project {
-  return { kind: 'motion-project', version: 1, name, scene, motion: { version: 1, nodes: [] } };
+  return { kind: 'lanes-project', version: 1, name, scene, motion: { version: 1, nodes: [] } };
 }
 
 export function demoProject(t: Translate = translator('en')): Project {
@@ -37,12 +37,12 @@ export function demoProject(t: Translate = translator('en')): Project {
 }
 
 export function readProject(input: unknown, name: string): Project {
-  if (typeof input !== 'object' || input === null) throw new Error('Choose a Motion JSON or Studio project file.');
+  if (typeof input !== 'object' || input === null) throw new Error('Choose a Lanes JSON or Studio project file.');
   const file = input as Record<string, unknown>;
-  if (file.kind === 'motion-project' || file.kind === 'motion-scene') {
+  if (file.kind === 'lanes-project' || file.kind === 'lanes-scene') {
     if (file.version !== 1 || typeof file.name !== 'string') throw new Error('Unsupported Studio file version.');
     validateScene(file.scene);
-    if (file.kind === 'motion-scene') return newProject(file.name, file.scene);
+    if (file.kind === 'lanes-scene') return newProject(file.name, file.scene);
     compileMotion(file.motion);
     return { ...newProject(file.name, file.scene), motion: file.motion as MotionDocument };
   }

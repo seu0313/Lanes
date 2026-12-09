@@ -71,7 +71,7 @@ test('scale expands before validation, adjacent spans inherit, and empty steps h
 });
 
 test('rejects invalid timing, target IDs, easing, endpoints and inactive branches', () => {
-  assert.throws(() => compileMotion({ version: 2, nodes: [] }), /Motion v1/);
+  assert.throws(() => compileMotion({ version: 2, nodes: [] }), /Lanes JSON v1/);
   assert.throws(() => compileMotion(document(lane('', step(1)))), /nonempty string/);
   assert.throws(() => compileMotion(document(lane('card', step(0)))), /positive and finite/);
   assert.throws(() => compileMotion(document(lane('card', step(Number.MAX_VALUE), step(1)))), /overflows timeline time/);

@@ -50,12 +50,12 @@ figma.ui.onmessage = async (message: Capture | { type: 'ready' } | { type: 'loca
     }
     const sourcePage = figma.currentPage;
     const temporary = figma.createFrame();
-    temporary.name = 'Motion Studio (temporary export)';
+    temporary.name = 'Lanes Studio (temporary export)';
     temporary.x = figma.viewport.bounds.x - 100000;
     temporary.y = figma.viewport.bounds.y - 100000;
     try {
       const file: SceneFile = {
-        kind: 'motion-scene', version: 1, name: start.name,
+        kind: 'lanes-scene', version: 1, name: start.name,
         scene: {
           width: start.width, height: start.height, background,
           start: await captureLayers(start, temporary, ''),

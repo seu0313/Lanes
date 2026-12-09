@@ -1,24 +1,24 @@
-# Motion Studio
+# Lanes Studio
 
-Motion Studio authors Motion JSON v1 with a standalone React editor and a local Figma Design importer. It lives in `studio/` beside the runtimes it targets.
+Lanes Studio authors Lanes JSON v1 with a standalone React editor and a local Figma Design importer. It lives in `studio/` beside the runtimes it targets.
 
 ## Code map
 
 - `src/main.tsx` owns the editing session, project state, and export controls. `Canvas.tsx`, `TimelineEditor.tsx`, and `Inspector.tsx` implement its editor panels. `src/timeline.ts` contains the timeline tree and layout logic.
-- `src/project.ts` loads files, matches scene layers, and generates Motion lanes from two poses. `src/scene.ts` defines the Studio scene model used by both entry points.
+- `src/project.ts` loads files, matches scene layers, and generates lanes from two poses. `src/scene.ts` defines the Studio scene model used by both entry points.
 - `src/history.ts` records project edits for undo and redo. `src/draft.ts` saves the active browser draft in IndexedDB.
 - `src/localization.ts` holds the shared English, Korean, and Japanese messages for the editor and Figma importer. `src/LocaleProvider.tsx` applies the web locale and stores the language preference.
 - `src/ContextMenu.tsx` handles keyboard navigation, focus, and placement for the canvas, layer, and timeline context menus.
 - `src/playhead.ts` models the clock and seek behavior. `src/usePlayhead.ts` drives it with browser animation frames.
 - `figma/main.ts` captures the selection using the Figma Plugin API. `figma/ui.ts` handles the iframe and local file download. `scripts/build-figma.mjs` builds the standalone development manifest and bundles.
-- Studio imports the Motion core for validation, sampling, and projection directly from `../react/src/core.ts`, and the Arrival example from `../shared/`. Change runtime behavior there, not in Studio.
+- Studio imports the Lanes core for validation, sampling, and projection directly from `../react/src/core.ts`, and the Arrival example from `../shared/`. Change runtime behavior there, not in Studio.
 
 ## Behavior to preserve
 
-- Keep scene and Studio metadata in the editor file formats. Motion exports must load directly on iOS, Android, and React. Keep the target IDs stable and validate both motion branches through the pinned runtime.
-- Translate user interface text and diagnostics without changing imported layer names or portable Motion fields and values.
+- Keep scene and Studio metadata in the editor file formats. Lanes JSON exports must load directly on iOS, Android, and React. Keep the target IDs stable and validate both motion branches through the pinned runtime.
+- Translate user interface text and diagnostics without changing imported layer names or portable Lanes JSON fields and values.
 - Use the same compiled sampler and baselines for forward play, reverse play, and seek. Hold the playhead when paused. A running seek keeps direction and reanchors elapsed time at the requested position.
-- Keep timeline display offsets aligned with the runtime's half-open intervals and serial, parallel, and stagger timing. Changes to timing or projection belong in the Motion runtime.
+- Keep timeline display offsets aligned with the runtime's half-open intervals and serial, parallel, and stagger timing. Changes to timing or projection belong in the Lanes runtimes.
 - Commit one history entry per canvas drag or clip trim. Validate resized clips against the portable runtime before committing.
 - Keep Figma capture local. Edit temporary copies only and clean them up on success or failure. Expose unsupported or ambiguous changes before generating lanes.
 

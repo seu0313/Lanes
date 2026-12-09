@@ -32,7 +32,7 @@ export interface Scene {
 }
 
 export interface SceneFile {
-  kind: 'motion-scene';
+  kind: 'lanes-scene';
   version: 1;
   name: string;
   scene: Scene;

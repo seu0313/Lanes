@@ -94,7 +94,7 @@ test('reopening projects preserves target IDs and both branches, raw Motion gets
   assert.equal(motion.name, 'Portable');
   assert.deepEqual(new Set(motion.scene.start.map(layer => layer.id)), new Set(demo.scene.start.map(layer => layer.id)));
   assert.throws(() => readProject({ ...demo, scene: { ...demo.scene, start: [demo.scene.start[0], demo.scene.start[0]] } }, ''), /duplicate target/);
-  const scene = readProject({ kind: 'motion-scene', version: 1, name: 'Figma', scene: demo.scene }, '');
+  const scene = readProject({ kind: 'lanes-scene', version: 1, name: 'Figma', scene: demo.scene }, '');
   assert.deepEqual(scene, newProject('Figma', demo.scene));
 });
 

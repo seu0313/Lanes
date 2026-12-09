@@ -1,7 +1,7 @@
 export const languageNames = { en: 'English', ko: '한국어', ja: '日本語' } as const;
 export type Locale = keyof typeof languageNames;
 export const localeChoices = Object.keys(languageNames) as Locale[];
-export const localePreferenceKey = 'motion-studio-language';
+export const localePreferenceKey = 'lanes-studio-language';
 
 const messages = {
   Language: ['언어', '言語'],
@@ -29,15 +29,15 @@ const messages = {
   'Undo (Ctrl or ⌘ Z)': ['실행 취소 (Ctrl 또는 ⌘ Z)', '元に戻す (Ctrl または ⌘ Z)'],
   'Redo (Ctrl or ⌘ Shift Z)': ['다시 실행 (Ctrl 또는 ⌘ Shift Z)', 'やり直す (Ctrl または ⌘ Shift Z)'],
   'Open file': ['파일 열기', 'ファイルを開く'],
-  'Open Studio, Figma scene, or Motion JSON': ['Studio 프로젝트, Figma 장면 또는 Motion JSON 열기', 'Studio プロジェクト、Figma シーン、Motion JSON を開く'],
+  'Open Studio, Figma scene, or Lanes JSON': ['Studio 프로젝트, Figma 장면 또는 Lanes JSON 열기', 'Studio プロジェクト、Figma シーン、Lanes JSON を開く'],
   'Choose image asset': ['이미지 파일 선택', '画像ファイルを選択'],
   'Save project': ['프로젝트 저장', 'プロジェクトを保存'],
   'Export JSON': ['JSON 내보내기', 'JSON を書き出す'],
   'Opened {name}.': ['{name}을(를) 열었습니다.', '「{name}」を開きました。'],
   'Editable project downloaded.': ['편집용 프로젝트를 내려받았습니다.', '編集用プロジェクトをダウンロードしました。'],
-  'Motion JSON downloaded.': ['Motion JSON을 내려받았습니다.', 'Motion JSON をダウンロードしました。'],
+  'Lanes JSON downloaded.': ['Lanes JSON을 내려받았습니다.', 'Lanes JSON をダウンロードしました。'],
   'Project name': ['프로젝트 이름', 'プロジェクト名'],
-  'Drop a project, Figma scene, Motion JSON, or image': ['프로젝트, Figma 장면, Motion JSON 또는 이미지를 놓으세요', 'プロジェクト、Figma シーン、Motion JSON、画像をドロップ'],
+  'Drop a project, Figma scene, Lanes JSON, or image': ['프로젝트, Figma 장면, Lanes JSON 또는 이미지를 놓으세요', 'プロジェクト、Figma シーン、Lanes JSON、画像をドロップ'],
   'Saving draft…': ['초안 저장 중…', '下書きを保存中…'],
   'Draft saved locally': ['브라우저에 초안 저장됨', '下書きをブラウザーに保存済み'],
   'Local draft unavailable': ['브라우저에 초안을 저장할 수 없음', '下書きをブラウザーに保存できません'],
@@ -257,15 +257,15 @@ const messages = {
   'Open context menu': ['우클릭 메뉴 열기', 'コンテキストメニューを開く'],
   'Download project': ['프로젝트 내려받기', 'プロジェクトをダウンロード'],
 
-  'Motion Studio Importer': ['Motion Studio 가져오기', 'Motion Studio インポーター'],
+  'Lanes Studio Importer': ['Lanes Studio 가져오기', 'Lanes Studio インポーター'],
   'Select one or two frames, variants, or component instances.': ['프레임, 배리언트 또는 컴포넌트 인스턴스를 하나 또는 두 개 선택하세요.', 'フレーム、バリアント、コンポーネントインスタンスを 1 つか 2 つ選択してください。'],
   'Start state': ['시작 상태', '開始状態'],
   'End state': ['종료 상태', '終了状態'],
   'No end state': ['종료 상태 없음', '終了状態なし'],
   'Prepare scene': ['장면 준비', 'シーンを準備'],
   'Download scene': ['장면 내려받기', 'シーンをダウンロード'],
-  'Export your selection to open it in Motion Studio.': ['선택한 항목을 내보내 Motion Studio에서 여세요.', '選択した項目を書き出して Motion Studio で開きます。'],
-  'Open the downloaded scene in the Motion Studio web editor.': ['내려받은 장면을 Motion Studio 웹 편집기에서 여세요.', 'ダウンロードしたシーンを Motion Studio のウェブエディターで開いてください。'],
+  'Export your selection to open it in Lanes Studio.': ['선택한 항목을 내보내 Lanes Studio에서 여세요.', '選択した項目を書き出して Lanes Studio で開きます。'],
+  'Open the downloaded scene in the Lanes Studio web editor.': ['내려받은 장면을 Lanes Studio 웹 편집기에서 여세요.', 'ダウンロードしたシーンを Lanes Studio のウェブエディターで開いてください。'],
   'Preparing layer previews…': ['레이어 미리보기 준비 중…', 'レイヤーのプレビューを準備中…'],
   'Select the frames again and retry.': ['프레임을 다시 선택하고 재시도하세요.', 'フレームを選択し直して再試行してください。'],
   'Use frames with the same canvas dimensions.': ['캔버스 크기가 같은 프레임을 사용하세요.', 'キャンバスサイズが等しいフレームを使用してください。'],
@@ -283,7 +283,7 @@ const messages = {
   'This change in the rendered corner radius needs manual editing.': ['모서리 반경의 변경을 직접 편집해야 합니다.', '角の丸みの変更は手動で編集してください。'],
   'This non-uniform resize combined with rotation cannot match the end pose.': ['가로·세로 배율이 다른 크기 조절을 회전과 함께 적용하면 종료 상태를 맞출 수 없습니다.', '縦横の比率が異なるサイズ変更と回転を組み合わせると終了状態を再現できません。'],
 
-  'Choose a Motion JSON or Studio project file.': ['Motion JSON 또는 Studio 프로젝트 파일을 선택하세요.', 'Motion JSON または Studio プロジェクトファイルを選択してください。'],
+  'Choose a Lanes JSON or Studio project file.': ['Lanes JSON 또는 Studio 프로젝트 파일을 선택하세요.', 'Lanes JSON または Studio プロジェクトファイルを選択してください。'],
   'Unsupported Studio file version.': ['지원하지 않는 Studio 파일 버전입니다.', 'サポートされていない Studio ファイルのバージョンです。'],
   'The scene needs a valid canvas size and background.': ['장면에 올바른 캔버스 크기와 배경이 필요합니다.', 'シーンには有効なキャンバスサイズと背景が必要です。'],
   '{state} needs a layer list.': ['{state}에 레이어 목록이 필요합니다.', '{state}にはレイヤー一覧が必要です。'],
@@ -292,7 +292,7 @@ const messages = {
   'Choose a PNG, JPG, WebP, or GIF image.': ['PNG, JPG, WebP 또는 GIF 이미지를 선택하세요.', 'PNG、JPG、WebP、GIF の画像を選択してください。'],
   'The image could not be decoded.': ['이미지를 읽을 수 없습니다.', '画像を読み取れませんでした。'],
   'The JSON file is invalid.': ['올바른 JSON 파일이 아닙니다.', 'JSON ファイルが無効です。'],
-  'Expected a Motion v1 document': ['Motion v1 문서가 필요합니다.', 'Motion v1 ドキュメントが必要です。'],
+  'Expected a Lanes JSON v1 document': ['Lanes JSON v1 문서가 필요합니다.', 'Lanes JSON v1 ドキュメントが必要です。'],
   'Overlapping writes for {target}': ['{target}의 애니메이션 구간이 겹칩니다.', '{target} のアニメーション区間が重複しています。'],
   '{path} must be positive and finite': ['{path}에는 0보다 큰 유한한 숫자가 필요합니다.', '{path} には 0 より大きい有限の数値が必要です。'],
   '{path} must be nonnegative and finite': ['{path}에는 0 이상의 유한한 숫자가 필요합니다.', '{path} には 0 以上の有限の数値が必要です。'],

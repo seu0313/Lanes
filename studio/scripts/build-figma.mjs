@@ -12,7 +12,7 @@ const [ui, template] = await Promise.all([
 ]);
 
 const manifest = {
-  name: 'Motion Studio Importer', id, api: '1.0.0', editorType: ['figma'],
+  name: 'Lanes Studio Importer', id, api: '1.0.0', editorType: ['figma'],
   main: 'main.js', ui: 'ui.html', documentAccess: 'dynamic-page',
   networkAccess: { allowedDomains: ['none'] },
 };

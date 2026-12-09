@@ -33,7 +33,7 @@ function changeStatus(next: Message) {
 function renderLanguage() {
   const t = translator(locale);
   document.documentElement.lang = locale;
-  document.title = t('Motion Studio Importer');
+  document.title = t('Lanes Studio Importer');
   language.value = locale;
   language.setAttribute('aria-label', t('Language'));
   startLabel.textContent = t('Start state');
@@ -72,7 +72,7 @@ window.addEventListener('message', event => {
     end.replaceChildren(new Option(translator(locale)('No end state'), ''), ...frames.map(frame => new Option(frame.name, frame.id)));
     if (frames.length === 2) end.selectedIndex = 2;
     button.disabled = busy || !frames.length;
-    if (!busy) changeStatus(frames.length ? 'Export your selection to open it in Motion Studio.'
+    if (!busy) changeStatus(frames.length ? 'Export your selection to open it in Lanes Studio.'
       : 'Select one or two frames, variants, or component instances.');
   } else if (message?.type === 'result') {
     busy = false;
@@ -80,9 +80,9 @@ window.addEventListener('message', event => {
     if (url) URL.revokeObjectURL(url);
     url = URL.createObjectURL(new Blob([JSON.stringify(message.file, null, 2)], { type: 'application/json' }));
     download.href = url;
-    download.download = (String(message.file.name).trim().toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu, '-') || 'scene') + '.motion-scene.json';
+    download.download = (String(message.file.name).trim().toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu, '-') || 'scene') + '.lanes-scene.json';
     download.hidden = false;
-    changeStatus('Open the downloaded scene in the Motion Studio web editor.');
+    changeStatus('Open the downloaded scene in the Lanes Studio web editor.');
   } else if (message?.type === 'error') {
     busy = false;
     button.disabled = selection.hidden;

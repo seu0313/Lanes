@@ -220,7 +220,7 @@ function Studio({ initial }: { initial: Project }) {
       const current = liveProject.current;
       validateScene(current.scene);
       compileMotion(current.motion);
-      downloadJSON(`${fileStem(current.name)}.motion-project.json`, current);
+      downloadJSON(`${fileStem(current.name)}.lanes-project.json`, current);
       notify(t('Editable project downloaded.'));
     } catch (error) { notifyError(error); }
   }
@@ -228,8 +228,8 @@ function Studio({ initial }: { initial: Project }) {
   function exportMotion() {
     try {
       compileMotion(project.motion);
-      downloadJSON(`${fileStem(project.name)}.motion.json`, project.motion);
-      notify(t('Motion JSON downloaded.'));
+      downloadJSON(`${fileStem(project.name)}.lanes.json`, project.motion);
+      notify(t('Lanes JSON downloaded.'));
     } catch (error) { notifyError(error); }
   }
 
@@ -538,11 +538,11 @@ function Studio({ initial }: { initial: Project }) {
           <button className="icon-button" title={t('Redo (Ctrl or ⌘ Shift Z)')} aria-label={t('Redo')} disabled={!canRedo}
             onClick={() => navigateHistory('redo')}><Redo2 size={17}/></button>
         </div>
-        <button className="button" onClick={() => fileInput.current?.click()} title={t('Open Studio, Figma scene, or Motion JSON')}><FolderOpen size={16}/><span>{t('Open file')}</span></button>
+        <button className="button" onClick={() => fileInput.current?.click()} title={t('Open Studio, Figma scene, or Lanes JSON')}><FolderOpen size={16}/><span>{t('Open file')}</span></button>
         <button className="button" onClick={saveProject} disabled={!!compilation.error}><Save size={16}/><span>{t('Save project')}</span></button>
         <button className="button primary" onClick={exportMotion} disabled={!!compilation.error}><ArrowDownToLine size={16}/><span>{t('Export JSON')}</span></button>
       </div>
-      <input ref={fileInput} className="visually-hidden" aria-label={t('Open Studio, Figma scene, or Motion JSON')} type="file" accept=".json,application/json"
+      <input ref={fileInput} className="visually-hidden" aria-label={t('Open Studio, Figma scene, or Lanes JSON')} type="file" accept=".json,application/json"
         onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void openFile(file); }}/>
       <input ref={imageInput} className="visually-hidden" aria-label={t('Choose image asset')} type="file" accept="image/png,image/jpeg,image/webp,image/gif"
         onChange={event => {
@@ -653,7 +653,7 @@ function Studio({ initial }: { initial: Project }) {
     <footer className="workspace-footer">
       {compilation.error ? <span className="error-status" role="alert"><AlertCircle size={14}/>{localizeDiagnostic(t, compilation.error)}</span> :
         unbound.length ? <span className="error-status"><AlertCircle size={14}/> {t('Unbound targets: {targets}', { targets: unbound.map(target => target.id).join(', ') })}</span> :
-        <span><Circle size={9} fill="currentColor" className="ready-dot"/> Motion JSON v1</span>}
+        <span><Circle size={9} fill="currentColor" className="ready-dot"/> Lanes JSON v1</span>}
       <div className="workspace-status">
         <span className={draftStatus === 'unavailable' ? 'error-status' : ''} aria-live="polite">
           {t(draftStatus === 'saving' ? 'Saving draft…' : draftStatus === 'saved' ? 'Draft saved locally' : 'Local draft unavailable')}
@@ -662,7 +662,7 @@ function Studio({ initial }: { initial: Project }) {
           onClick={() => shortcuts.current?.showModal()}><Keyboard size={17}/></button>
       </div>
     </footer>
-    {dropping && <div className="drop-target"><div><Upload size={25}/><strong>{t('Drop a project, Figma scene, Motion JSON, or image')}</strong></div></div>}
+    {dropping && <div className="drop-target"><div><Upload size={25}/><strong>{t('Drop a project, Figma scene, Lanes JSON, or image')}</strong></div></div>}
     {context && <ContextMenu key={`${context.title}-${context.x}-${context.y}`} menu={context} close={closeContext}/>}
     {message && <div className={`notification ${message.error ? 'error' : ''}`} role={message.error ? 'alert' : 'status'}>
       {message.text}<button className="icon-button" aria-label={t('Dismiss message')} onClick={() => setMessage(undefined)}><X size={16}/></button>

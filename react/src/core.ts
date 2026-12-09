@@ -66,7 +66,7 @@ function endpoint(property: MotionProperty, value: unknown, path: string): Motio
 
 /** Validates a v1 document and returns its selected serial timeline. */
 export function compileMotion(document: unknown, options: { reducedMotion?: boolean } = {}): CompiledMotion {
-  if (!isObject(document) || document.version !== 1) throw new TypeError('Expected a Motion v1 document');
+  if (!isObject(document) || document.version !== 1) throw new TypeError('Expected a Lanes JSON v1 document');
   const standard = compileNodes(array(document.nodes, 'nodes'), 'nodes');
   const reduced = document.reducedMotionNodes == null ? undefined
     : compileNodes(array(document.reducedMotionNodes, 'reducedMotionNodes'), 'reducedMotionNodes');

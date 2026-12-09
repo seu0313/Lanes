@@ -1,6 +1,6 @@
 import Foundation
 
-/// A versioned Motion JSON document that can also be played by Android and React.
+/// A versioned Lanes JSON document that can also be played by Android and React.
 public struct MotionDocument: Decodable {
     private let standard: Timeline<String>
     private let reduced: Timeline<String>?
@@ -23,7 +23,7 @@ public struct MotionDocument: Decodable {
         let version = try container.decode(Int.self, forKey: .version)
         guard version == 1 else {
             throw DecodingError.dataCorruptedError(
-                forKey: .version, in: container, debugDescription: "Unsupported Motion document version \(version)"
+                forKey: .version, in: container, debugDescription: "Unsupported Lanes JSON document version \(version)"
             )
         }
         standard = Self.makeTimeline(try container.decode([Node].self, forKey: .nodes))

@@ -7,7 +7,7 @@ let database: Promise<IDBDatabase> | undefined;
 function openDrafts() {
   if (!database) {
     database = new Promise((resolve, reject) => {
-      const request = indexedDB.open('motion-studio', 1);
+      const request = indexedDB.open('lanes-studio', 1);
       request.onupgradeneeded = () => request.result.createObjectStore(storeName);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
@@ -23,7 +23,7 @@ export async function readDraft(): Promise<Project | undefined> {
     const request = db.transaction(storeName, 'readonly').objectStore(storeName).get(activeProject);
     request.onsuccess = () => {
       const value: Project | undefined = request.result;
-      resolve(value?.kind === 'motion-project' && value.version === 1 ? value : undefined);
+      resolve(value?.kind === 'lanes-project' && value.version === 1 ? value : undefined);
     };
     request.onerror = () => reject(request.error);
   });
